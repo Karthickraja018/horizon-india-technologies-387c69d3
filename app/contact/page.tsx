@@ -9,6 +9,7 @@ import { useState } from "react";
 import { MessageCircle, Send, Phone, Mail, MapPin, ChevronRight, Clock } from "lucide-react";
 import Link from "next/link";
 import AnimatedSection from "@/components/common/AnimatedSection";
+import { trackEvent } from "@/lib/gtag";
 
 const ContactPage = () => {
   const [form, setForm] = useState({
@@ -21,10 +22,45 @@ const ContactPage = () => {
     enquiryType: "Sales",
   });
   const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSubmitting(true);
+    
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'; // Default payload port is 3001
+      
+      const payloadMessage = `Enquiry Type: ${form.enquiryType}\nPrefer Demo: ${form.preferDemo ? 'Yes' : 'No'}\n\nMessage:\n${form.message}`;
+      
+      const res = await fetch(`${apiUrl}/api/leads`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: form.name,
+          company: form.company,
+          phone: form.phone,
+          email: form.email,
+          message: payloadMessage,
+        }),
+      });
+      
+      if (res.ok) {
+        setSubmitted(true);
+        trackEvent("generate_lead", {
+          enquiry_type: form.enquiryType,
+          prefer_demo: form.preferDemo,
+        });
+      } else {
+        console.error('Failed to submit form', await res.text());
+        // Handle error gracefully if needed
+      }
+    } catch (err) {
+      console.error('Error submitting lead:', err);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -169,9 +205,10 @@ const ContactPage = () => {
                       
                       <button
                         type="submit"
-                        className="btn-primary px-8 py-3.5 shadow-sm rounded-lg"
+                        disabled={isSubmitting}
+                        className="btn-primary px-8 py-3.5 shadow-sm rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        Submit Enquiry
+                        {isSubmitting ? 'Submitting...' : 'Submit Enquiry'}
                       </button>
                     </div>
                   </form>
@@ -211,6 +248,7 @@ const ContactPage = () => {
                     href="https://wa.me/919751458300?text=Hi%20I%20am%20interested%20in%20your%20products"
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackEvent("whatsapp_click", { source: "contact_page" })}
                     className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-3 text-sm font-bold text-white hover:bg-[#20bd5a] transition-colors shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-background"
                   >
                     <MessageCircle className="w-4 h-4" /> WhatsApp

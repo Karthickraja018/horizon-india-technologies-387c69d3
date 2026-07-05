@@ -33,7 +33,7 @@ export function mapCategory(payloadCategory: PayloadCategory, productCount = 0):
     slug: payloadCategory.slug,
     name: payloadCategory.name,
     description: payloadCategory.description || '',
-    icon: SLUG_TO_ICON_NAME[payloadCategory.slug] || 'Package',
+    icon: payloadCategory.icon || SLUG_TO_ICON_NAME[payloadCategory.slug] || 'Package',
     image: `/images/categories/${payloadCategory.slug}.png`,
     productCount,
   };
@@ -128,9 +128,20 @@ export async function getCategories(): Promise<Category[]> {
     }
 
     // Map and filter out categories with 0 products
-    return categories
+    const mappedCategories = categories
       .map((cat) => mapCategory(cat, countMap[cat.id] || 0))
       .filter((cat) => cat.productCount > 0);
+      
+    // Sort by sortOrder if available in the raw payload category
+    mappedCategories.sort((a, b) => {
+      const catA = categories.find(c => c.slug === a.slug);
+      const catB = categories.find(c => c.slug === b.slug);
+      const orderA = catA?.sortOrder ?? 999;
+      const orderB = catB?.sortOrder ?? 999;
+      return orderA - orderB;
+    });
+
+    return mappedCategories;
   } catch (error) {
     console.error('Error fetching categories:', error);
     return [];

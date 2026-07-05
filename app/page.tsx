@@ -3,6 +3,7 @@ import TrustBar from "@/components/home/TrustBar";
 import CategoriesGrid from "@/components/home/CategoriesGrid";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import ServicesSection from "@/components/home/ServicesSection";
+import Testimonials from "@/components/home/Testimonials";
 import CTABand from "@/components/home/CTABand";
 import type { Metadata } from "next";
 
@@ -27,6 +28,7 @@ export default async function HomePage() {
       <FeaturedProducts products={featuredProducts.length > 0 ? featuredProducts : undefined} />
       <CategoriesGrid categories={categories.length > 0 ? categories : undefined} />
       <ServicesSection />
+      <Testimonials />
       <CTABand />
     </>
   );

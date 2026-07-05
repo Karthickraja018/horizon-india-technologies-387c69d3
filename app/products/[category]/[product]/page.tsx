@@ -9,6 +9,8 @@ import ProductFamilyClient from "@/components/products/ProductFamilyClient";
 import ComparisonTable from "@/components/products/ComparisonTable";
 import AnimatedSection from "@/components/common/AnimatedSection";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.horizonindiatechnologies.com";
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -93,11 +95,26 @@ export default async function ProductPage({
     })) || []
   };
 
+  const breadcrumbStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Catalogue", item: `${SITE_URL}/products` },
+      { "@type": "ListItem", position: 3, name: cat.name, item: `${SITE_URL}/products/${cat.slug}` },
+      { "@type": "ListItem", position: 4, name: product.name, item: `${SITE_URL}/products/${cat.slug}/${product.slug}` },
+    ],
+  };
+
   return (
     <div className="bg-background min-h-screen pt-8 md:pt-16 pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData) }}
       />
       <div className="container mx-auto px-6 lg:px-12">
         <AnimatedSection>

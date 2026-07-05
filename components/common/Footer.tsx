@@ -128,6 +128,7 @@ const Footer = () => (
                   { to: "/contact", label: "Contact & Locations" },
                   { to: "/about#certifications", label: "Certifications" },
                   { to: "/about#clients", label: "Clients" },
+                  { to: "/faq", label: "FAQs" },
                 ].map((l) => (
                   <li key={l.to}>
                     <Link

@@ -15,6 +15,12 @@ export interface PayloadCategory {
   slug: string;
   description?: string | null;
   heroImage?: (number | null) | PayloadMedia;
+  icon?: string | null;
+  status?: 'active' | 'draft' | null;
+  featured?: boolean | null;
+  sortOrder?: number | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   updatedAt: string;
   createdAt: string;
 }
