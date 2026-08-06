@@ -11,9 +11,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Horizon India Technologies | Industrial Testing Equipment",
   description:
-    "Industrial testing equipment supplier in Tamil Nadu with sales, service, and NABL-accredited calibration support. Serving automotive, aerospace, foundry, and manufacturing industries.",
+    "Industrial testing equipment supplier in Tamil Nadu with sales, service, and precision calibration support. Serving automotive, aerospace, foundry, and manufacturing industries.",
   keywords:
-    "industrial testing equipment, material testing, metrology, calibration, Tamil Nadu, Chennai, Karur, Coimbatore, NABL",
+    "industrial testing equipment, material testing, metrology, calibration, Tamil Nadu, Chennai, Karur, Coimbatore",
   icons: {
     icon: "/favicon.ico",
   },
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     siteName: "Horizon India Technologies",
     title: "Horizon India Technologies | Industrial Testing Equipment",
     description:
-      "Industrial testing equipment supplier in Tamil Nadu with sales, service, and NABL-accredited calibration support.",
+      "Industrial testing equipment supplier in Tamil Nadu with sales, service, and precision calibration support.",
     url: SITE_URL,
   },
 };
@@ -34,7 +34,7 @@ const organizationStructuredData = {
   url: SITE_URL,
   logo: `${SITE_URL}/favicon.ico`,
   description:
-    "NABL-accredited supplier of material testing, metrology, and quality control equipment across Tamil Nadu and South India.",
+    "Precision supplier of material testing, metrology, and quality control equipment across Tamil Nadu and South India.",
   email: "horizonindiatechnologies@gmail.com",
   telephone: "+91-97514-58300",
   address: [

@@ -3,8 +3,8 @@
 import { motion } from "framer-motion";
 
 const stats = [
-  { value: "25+", label: "Years Experience" },
-  { value: "NABL", label: "Accredited Lab" },
+  { value: "3000+", label: "Clients Served" },
+  { value: "300+", label: "Projects Completed" },
   { value: "24h", label: "Response SLA" },
   { value: "5", label: "States Covered" },
 ];

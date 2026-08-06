@@ -12,7 +12,6 @@ import CTABand from "@/components/home/CTABand";
 import AnimatedSection from "@/components/common/AnimatedSection";
 
 const credentials = [
-  { icon: Award, label: "NABL Accredited", desc: "ISO/IEC 17025 compliant calibration laboratory" },
   { icon: Building2, label: "Regional Hubs", desc: "Headquartered in Karur, with a branch in Coimbatore" },
   { icon: Users, label: "Expert Engineers", desc: "Factory-trained technicians across Tamil Nadu" },
   { icon: MapPin, label: "Wide Coverage", desc: "Serving TN, Karnataka, Kerala, AP, and Telangana" },
@@ -39,9 +38,7 @@ export default function AboutPage() {
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1] mb-6">
                 Engineered for <br/> <span className="text-muted-foreground">Accuracy.</span>
               </h1>
-              <p className="text-xl text-muted-foreground max-w-lg leading-relaxed">
-                Horizon India Technologies is the trusted partner for precision industrial testing equipment, metrology, and accredited calibration services across South India.
-              </p>
+                Horizon India Technologies is the trusted partner for precision industrial testing equipment, metrology, and calibration services across South India.
             </div>
             <div className="bg-muted/30 border border-border p-8 lg:p-12 rounded-xl relative overflow-hidden">
               <div className="absolute inset-0 bg-hero-accent/5 opacity-50"></div>
@@ -64,7 +61,7 @@ export default function AboutPage() {
             <h2 className="text-3xl md:text-4xl font-bold text-foreground">Our Footprint & Accreditation</h2>
           </div>
           
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {credentials.map((c, i) => (
               <div key={i} className="bg-card border border-border p-8 rounded-xl hover:border-hero-accent/30 transition-colors group">
                 <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center mb-6 group-hover:bg-hero-accent/10 group-hover:text-hero-accent transition-colors">
@@ -93,7 +90,6 @@ export default function AboutPage() {
                 {[
                   { year: "2015", title: "Foundation in Karur", desc: "Started as a regional service provider for mechanical testing equipment." },
                   { year: "2018", title: "Metrology Division", desc: "Expanded portfolio to include digital metrology tools and profile projectors." },
-                  { year: "2021", title: "NABL Accreditation", desc: "Achieved ISO/IEC 17025 standard for our calibration laboratory." },
                   { year: "2023", title: "Coimbatore Expansion", desc: "Opened second branch to serve the growing automotive and foundry sectors." }
                 ].map((item, idx) => (
                   <div key={idx} className="relative">

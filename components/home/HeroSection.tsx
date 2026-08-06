@@ -43,7 +43,7 @@ const HeroSection = () => {
           {/* Left Column: Text & CTAs */}
           <div className="max-w-2xl text-left">
             <AnimatedSection>
-              <span className="text-xs font-bold tracking-widest uppercase text-hero-accent block mb-4 md:mb-6">NABL Accredited Laboratory</span>
+              <span className="text-xs font-bold tracking-widest uppercase text-hero-accent block mb-4 md:mb-6">Reliable Testing Equipment</span>
               <h1 className="text-[2.5rem] sm:text-5xl lg:text-[3.5rem] font-bold tracking-tighter text-foreground leading-[1.05] mb-6 break-words min-w-0" style={{ overflowWrap: 'anywhere' }}>
                 Tamil Nadu's Trusted Material Testing <span className="text-hero-accent block md:inline mt-1 md:mt-0">Equipment Supplier.</span>
               </h1>
@@ -68,15 +68,7 @@ const HeroSection = () => {
                 </Link>
               </div>
 
-              {/* Trust Indicators */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6 pt-6 md:pt-8 border-t border-border/60">
-                {["NABL Accredited", "ISO/IEC 17025", "25+ Years Exp."].map((text, i) => (
-                  <div key={i} className="flex items-center gap-2.5 text-[13px] sm:text-sm font-bold uppercase tracking-wider text-foreground">
-                     <CheckCircle2 className="w-4 h-4 text-hero-accent" />
-                     {text}
-                  </div>
-                ))}
-              </div>
+              {/* Trust Indicators removed */}
             </AnimatedSection>
           </div>
 

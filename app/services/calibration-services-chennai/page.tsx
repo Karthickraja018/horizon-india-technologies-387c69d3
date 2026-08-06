@@ -11,11 +11,11 @@ import { Download, ShieldCheck, ChevronRight, Send, CheckCircle2 } from "lucide-
 import AnimatedSection from "@/components/common/AnimatedSection";
 
 const calibrationRows = [
-  { equipment: "Hardness Testers", standard: "ASTM E18 / IS 1586", certificate: "NABL", turnaround: "24-48 hrs" },
-  { equipment: "Universal Testing Machines", standard: "ASTM E4", certificate: "NABL", turnaround: "48-72 hrs" },
-  { equipment: "Impact Testing Machines", standard: "ASTM E23 / IS 1757", certificate: "NABL", turnaround: "48-72 hrs" },
-  { equipment: "Metrology Instruments", standard: "ISO 17025 Traceable", certificate: "NABL", turnaround: "24-72 hrs" },
-  { equipment: "NDT Instruments", standard: "ASTM / ISO Methods", certificate: "NABL", turnaround: "48-96 hrs" },
+  { equipment: "Hardness Testers", standard: "ASTM E18 / IS 1586", turnaround: "24-48 hrs" },
+  { equipment: "Universal Testing Machines", standard: "ASTM E4", turnaround: "48-72 hrs" },
+  { equipment: "Impact Testing Machines", standard: "ASTM E23 / IS 1757", turnaround: "48-72 hrs" },
+  { equipment: "Metrology Instruments", standard: "Standard Traceable", turnaround: "24-72 hrs" },
+  { equipment: "NDT Instruments", standard: "ASTM / ISO Methods", turnaround: "48-96 hrs" },
 ];
 
 const witnessBodies = ["IBR", "Lloyds", "TUV", "BVQI", "DNV", "RITES"];
@@ -51,12 +51,12 @@ export default function CalibrationServicesChennaiPage() {
         {/* Hero */}
         <AnimatedSection className="mb-20">
           <div className="max-w-4xl">
-            <span className="eyebrow text-hero-accent block mb-4">NABL & ISO/IEC 17025</span>
+            <span className="eyebrow text-hero-accent block mb-4">Precision Services</span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1] mb-6">
-              Accredited Calibration Services for South India.
+              Precision Calibration Services for South India.
             </h1>
             <p className="text-xl text-muted-foreground leading-relaxed">
-              Ensure audit readiness and manufacturing precision. Fast, traceable, and accredited calibration support across Chennai, Coimbatore, and Tamil Nadu.
+              Ensure audit readiness and manufacturing precision. Fast, traceable calibration support across Chennai, Coimbatore, and Tamil Nadu.
             </p>
           </div>
         </AnimatedSection>
@@ -75,7 +75,6 @@ export default function CalibrationServicesChennaiPage() {
                   <tr className="bg-muted/50 border-b border-border">
                     <th className="px-6 py-4 font-bold text-foreground uppercase tracking-widest text-[11px]">Equipment Type</th>
                     <th className="px-6 py-4 font-bold text-foreground uppercase tracking-widest text-[11px]">Calibration Standard</th>
-                    <th className="px-6 py-4 font-bold text-foreground uppercase tracking-widest text-[11px]">Certificate</th>
                     <th className="px-6 py-4 font-bold text-foreground uppercase tracking-widest text-[11px]">Turnaround</th>
                   </tr>
                 </thead>
@@ -84,7 +83,6 @@ export default function CalibrationServicesChennaiPage() {
                     <tr key={row.equipment} className="hover:bg-muted/20 transition-colors">
                       <td className="px-6 py-4 font-semibold text-foreground whitespace-nowrap">{row.equipment}</td>
                       <td className="px-6 py-4 text-muted-foreground">{row.standard}</td>
-                      <td className="px-6 py-4 text-hero-accent font-semibold">{row.certificate}</td>
                       <td className="px-6 py-4 text-muted-foreground">{row.turnaround}</td>
                     </tr>
                   ))}
@@ -117,7 +115,7 @@ export default function CalibrationServicesChennaiPage() {
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16">
             
             {/* Form */}
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-12 max-w-3xl mx-auto w-full">
               <span className="eyebrow text-hero-accent block mb-3">Service Request</span>
               <h2 className="text-3xl font-bold text-foreground mb-8">Schedule a Calibration</h2>
               
@@ -189,30 +187,7 @@ export default function CalibrationServicesChennaiPage() {
               </div>
             </div>
 
-            {/* Sidebar Download */}
-            <aside className="lg:col-span-5 h-fit lg:sticky lg:top-24 mt-12 lg:mt-0">
-              <div className="bg-hero-accent/5 border border-hero-accent/20 rounded-xl p-8 lg:p-10">
-                <span className="eyebrow text-hero-accent block mb-3">Download</span>
-                <h3 className="text-2xl font-bold text-foreground mb-4">NABL Scope Certificate</h3>
-                <p className="text-muted-foreground leading-relaxed mb-8">
-                  Download our official NABL scope certificate for your vendor qualification process, QA records, and audit documentation.
-                </p>
-                <a href="/nabl-scope-certificate.pdf" download className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-hero-accent px-6 py-4 text-sm font-bold text-white hover:bg-hero-accent/90 transition-colors shadow-lg shadow-hero-accent/20 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-background">
-                  <Download className="w-5 h-5" /> Download PDF Certificate
-                </a>
-                
-                <div className="mt-8 pt-8 border-t border-hero-accent/20 space-y-4">
-                  <p className="flex items-start gap-3 text-sm text-foreground font-medium">
-                    <ShieldCheck className="w-5 h-5 text-hero-accent shrink-0" /> 
-                    <span>ISO/IEC 17025 aligned workflows ensuring complete traceability.</span>
-                  </p>
-                  <p className="flex items-start gap-3 text-sm text-foreground font-medium">
-                    <ShieldCheck className="w-5 h-5 text-hero-accent shrink-0" /> 
-                    <span>Pan-South India coverage with quick turnaround capabilities.</span>
-                  </p>
-                </div>
-              </div>
-            </aside>
+            {/* Sidebar Download Removed */}
             
           </div>
         </AnimatedSection>

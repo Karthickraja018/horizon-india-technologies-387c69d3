@@ -142,7 +142,7 @@ const Header = () => {
                   </h3>
                   <div className="flex flex-col gap-2">
                     <Link href="/services/calibration-services-chennai" className="text-sm text-foreground hover:text-hero-accent transition-colors flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
-                      <Wrench className="w-3.5 h-3.5 text-muted-foreground" /> NABL Calibration
+                      <Wrench className="w-3.5 h-3.5 text-muted-foreground" /> Calibration Services
                     </Link>
                     <Link href="/services" className="text-sm text-foreground hover:text-hero-accent transition-colors flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
                       <ShieldCheck className="w-3.5 h-3.5 text-muted-foreground" /> Annual Maintenance

@@ -16,7 +16,7 @@ const testimonials = [
   },
   {
     quote:
-      "We rely on their NABL-accredited calibration for our in-house lab equipment. Documentation and traceability have always been audit-ready.",
+      "We rely on their calibration for our in-house lab equipment. Documentation and traceability have always been audit-ready.",
     name: "Lab In-Charge",
     company: "Foundry & castings unit, Karur",
   },

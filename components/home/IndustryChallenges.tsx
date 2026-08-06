@@ -15,14 +15,13 @@ const problems = [
   {
     icon: FileWarning,
     title: "Audit & compliance gaps",
-    desc: "Missing NABL traceability documentation during customer or regulatory audits.",
+    desc: "Missing traceability documentation during customer or regulatory audits.",
   },
 ];
 
 const solutions = [
-  "Single-vendor sales, AMC, and NABL calibration",
+  "Single-vendor sales and calibration",
   "24-hour engineer dispatch across South India",
-  "ISO/IEC 17025 traceable certificates",
   "Genuine spares & retrofit upgradation",
 ];
 
@@ -71,7 +70,7 @@ const IndustryChallenges = () => (
               ))}
             </ul>
             <div className="mt-6 pt-5 border-t border-border">
-              <p className="text-hero-muted text-xs uppercase tracking-wider">25+ years · 5 states · NABL accredited</p>
+              <p className="text-hero-muted text-xs uppercase tracking-wider">Serving across 5 states</p>
             </div>
           </div>
         </AnimatedSection>

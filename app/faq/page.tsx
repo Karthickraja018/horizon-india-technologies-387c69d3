@@ -7,14 +7,10 @@ import CTABand from "@/components/home/CTABand";
 export const metadata: Metadata = {
   title: "FAQs | Horizon India Technologies",
   description:
-    "Answers to common questions about material testing equipment, NABL calibration, servicing, and buying from Horizon India Technologies.",
+    "Answers to common questions about material testing equipment, calibration, servicing, and buying from Horizon India Technologies.",
 };
 
 const faqs = [
-  {
-    q: "What is NABL accreditation and why does it matter for calibration?",
-    a: "NABL (National Accreditation Board for Testing and Calibration Laboratories) accreditation, aligned to ISO/IEC 17025, confirms that a calibration lab's processes, traceability, and measurement uncertainty are independently verified. Calibration certificates from an NABL-accredited lab are accepted by auditors, customers, and certification bodies without further verification.",
-  },
   {
     q: "How do I choose between a digital, analogue, or touchscreen hardness tester?",
     a: "Analogue testers suit basic pass/fail checks on a budget. Digital models add direct numeric readouts and better repeatability for QA documentation. Touchscreen/motorized models add automated test cycles, statistics, and data export — useful for higher-throughput labs or ISO-audited environments. Share your test standard (ASTM/ISO/JIS) and daily sample volume and our engineers will recommend a configuration.",

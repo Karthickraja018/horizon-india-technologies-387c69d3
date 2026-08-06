@@ -104,7 +104,7 @@ const Footer = () => (
             <FooterSection title="Services">
               <ul className="flex flex-col gap-3">
                 {[
-                  { to: "/services/calibration-services-chennai", label: "NABL Calibration" },
+                  { to: "/services/calibration-services-chennai", label: "Calibration Services" },
                   { to: "/services", label: "Annual Maintenance" },
                   { to: "/services", label: "Installation & Training" },
                   { to: "/services", label: "Equipment Repair" },

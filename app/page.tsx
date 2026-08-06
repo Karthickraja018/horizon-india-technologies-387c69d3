@@ -12,7 +12,7 @@ import { getFeaturedProducts, getCategories } from "@/lib/api";
 export const metadata: Metadata = {
   title: "Horizon India Technologies | Industrial Testing Equipment Supplier Tamil Nadu",
   description:
-    "Horizon India Technologies – trusted supplier of material testing, metrology & quality control equipment in Tamil Nadu. NABL-accredited calibration services.",
+    "Horizon India Technologies – trusted supplier of material testing, metrology & quality control equipment in Tamil Nadu. Precision calibration services.",
 };
 
 export default async function HomePage() {

@@ -21,7 +21,7 @@ const services: ServiceItem[] = [
   {
     id: "calibration",
     icon: ShieldCheck,
-    title: "NABL Calibration",
+    title: "Precision Calibration",
     description: "Accredited calibration with certificates accepted for ISO 9001 and IATF 16949 compliance.",
     to: "/services/calibration-services-chennai",
   },

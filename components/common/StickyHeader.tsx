@@ -32,7 +32,7 @@ const StickyHeader = () => {
   }, []);
 
   const trustIndicators = useMemo(
-    () => ["NABL Ready", "ISO Support", "24h Response"],
+    () => ["Quality Assured", "Expert Support", "24h Response"],
     [],
   );
 

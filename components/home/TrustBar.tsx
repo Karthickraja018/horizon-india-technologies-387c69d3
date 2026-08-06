@@ -4,8 +4,6 @@ import { Award, Building2, Clock3, MapPin, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 
 const items = [
-  { icon: Clock3, label: "25+ Years of Industrial Expertise" },
-  { icon: Award, label: "NABL Accredited Calibration Lab" },
   { icon: Building2, label: "3000+ Clients Served" },
   { icon: MapPin, label: "Pan-India Supply Available" },
   { icon: ShieldCheck, label: "Same-Day Inquiry Response" },
