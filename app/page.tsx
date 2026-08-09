@@ -25,7 +25,7 @@ export default async function HomePage() {
     <>
       <HeroSection />
       <TrustBar />
-      <FeaturedProducts products={featuredProducts.length > 0 ? featuredProducts : undefined} />
+      {/* <FeaturedProducts products={featuredProducts.length > 0 ? featuredProducts : undefined} /> */}
       <CategoriesGrid categories={categories.length > 0 ? categories : undefined} />
       <ServicesSection />
       <Testimonials />
