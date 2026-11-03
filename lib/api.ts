@@ -1,7 +1,8 @@
 import type { PayloadProduct, PayloadCategory, PayloadService } from "@/types/payload";
 import type { Product, Category } from "@/types";
+import { categories as fallbackCategories, products as fallbackProducts } from "@/constants/data";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 function getMediaUrl(media: any): string {
   if (!media) return '';
@@ -25,7 +26,9 @@ const SLUG_TO_ICON_NAME: Record<string, string> = {
   "civil-lab": "Building2",
   "microscopes": "Microscope",
   "cutting-tools": "Scissors",
+  "sample-preparation": "Scissors",
   "projectors": "Projector",
+  "profile-projector": "Projector",
 };
 
 export function mapCategory(payloadCategory: PayloadCategory, productCount = 0): Category {
@@ -101,7 +104,7 @@ export function mapProduct(payloadProduct: PayloadProduct): Product {
 
 /**
  * Returns all categories that have at least one product, with accurate productCount.
- * Empty categories are excluded from the result.
+ * Empty categories are excluded from the result. Falls back to static categories if API is unavailable.
  */
 export async function getCategories(): Promise<Category[]> {
   try {
@@ -110,10 +113,11 @@ export async function getCategories(): Promise<Category[]> {
       fetch(`${API_URL}/api/categories?depth=1&limit=100`, { next: { revalidate: 60 } }),
       fetch(`${API_URL}/api/products?depth=1&limit=500`, { next: { revalidate: 60 } }),
     ]);
-    if (!catRes.ok) return [];
+    if (!catRes.ok) return fallbackCategories;
 
     const catData = await catRes.json();
     const categories: PayloadCategory[] = catData.docs;
+    if (!categories || categories.length === 0) return fallbackCategories;
 
     // Build a count map: categoryId -> count
     const countMap: Record<number, number> = {};
@@ -141,32 +145,36 @@ export async function getCategories(): Promise<Category[]> {
       return orderA - orderB;
     });
 
-    return mappedCategories;
+    return mappedCategories.length > 0 ? mappedCategories : fallbackCategories;
   } catch (error) {
-    console.error('Error fetching categories:', error);
-    return [];
+    console.error('Error fetching categories, falling back to local data:', error);
+    return fallbackCategories;
   }
 }
 
 export async function getProducts(categorySlug?: string): Promise<Product[]> {
   try {
     const res = await fetch(`${API_URL}/api/products?depth=2&limit=100`, { next: { revalidate: 60 } });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      return categorySlug ? fallbackProducts.filter(p => p.categorySlug === categorySlug) : fallbackProducts;
+    }
     const data = await res.json();
     let mapped: Product[] = data.docs.map(mapProduct);
     if (categorySlug) {
       mapped = mapped.filter((p) => p.categorySlug === categorySlug);
     }
-    return mapped;
+    return mapped.length > 0
+      ? mapped
+      : (categorySlug ? fallbackProducts.filter(p => p.categorySlug === categorySlug) : fallbackProducts);
   } catch (error) {
-    console.error('Error fetching products:', error);
-    return [];
+    console.error('Error fetching products, falling back to local data:', error);
+    return categorySlug ? fallbackProducts.filter(p => p.categorySlug === categorySlug) : fallbackProducts;
   }
 }
 
 /**
  * Returns products marked isFeatured=true, up to the given limit.
- * Falls back to the first `limit` products if none are featured.
+ * Falls back to local featured products if API is unavailable.
  */
 export async function getFeaturedProducts(limit = 6): Promise<Product[]> {
   try {
@@ -179,27 +187,30 @@ export async function getFeaturedProducts(limit = 6): Promise<Product[]> {
       const data = await res.json();
       if (data.docs.length > 0) return data.docs.map(mapProduct);
     }
-    // Fallback: return first `limit` products
+    // Fallback to all products from API
     const fallbackRes = await fetch(`${API_URL}/api/products?depth=2&limit=${limit}`, { next: { revalidate: 60 } });
-    if (!fallbackRes.ok) return [];
-    const fallbackData = await fallbackRes.json();
-    return fallbackData.docs.map(mapProduct);
+    if (fallbackRes.ok) {
+      const fallbackData = await fallbackRes.json();
+      if (fallbackData.docs.length > 0) return fallbackData.docs.map(mapProduct);
+    }
+    return fallbackProducts.filter(p => p.isFeatured).slice(0, limit);
   } catch (error) {
-    console.error('Error fetching featured products:', error);
-    return [];
+    console.error('Error fetching featured products, falling back to local data:', error);
+    return fallbackProducts.filter(p => p.isFeatured).slice(0, limit);
   }
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   try {
     const res = await fetch(`${API_URL}/api/products?where[slug][equals]=${slug}&depth=2`, { next: { revalidate: 60 } });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (data.docs.length === 0) return null;
-    return mapProduct(data.docs[0]);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.docs.length > 0) return mapProduct(data.docs[0]);
+    }
+    return fallbackProducts.find(p => p.slug === slug) || null;
   } catch (error) {
-    console.error('Error fetching product by slug:', error);
-    return null;
+    console.error('Error fetching product by slug, falling back to local data:', error);
+    return fallbackProducts.find(p => p.slug === slug) || null;
   }
 }
 

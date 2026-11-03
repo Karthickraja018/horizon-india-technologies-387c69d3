@@ -16,7 +16,9 @@ const SLUG_ICON_MAP: Record<string, React.ElementType> = {
   "civil-lab": Building2,
   "microscopes": Microscope,
   "cutting-tools": Scissors,
+  "sample-preparation": Scissors,
   "projectors": Projector,
+  "profile-projector": Projector,
 };
 
 interface CategoriesGridProps {

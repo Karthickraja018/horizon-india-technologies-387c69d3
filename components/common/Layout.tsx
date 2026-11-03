@@ -18,7 +18,7 @@ const Layout = ({ children, categories }: LayoutProps) => {
     <div className="min-h-screen flex flex-col">
       <Navbar categories={categories} />
       <ScrollToTop />
-      <main className="flex-1 pt-[88px] pb-20 md:pb-0">
+      <main className="flex-1 pt-[72px] pb-20 md:pb-0">
         {children}
       </main>
       <Footer />

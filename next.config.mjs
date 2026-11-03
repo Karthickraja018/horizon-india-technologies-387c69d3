@@ -7,6 +7,10 @@ const nextConfig = {
         hostname: 'res.cloudinary.com',
       },
       {
+        protocol: 'https',
+        hostname: '**.supabase.co',
+      },
+      {
         protocol: 'http',
         hostname: 'localhost',
         port: '3000',
