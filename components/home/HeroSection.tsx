@@ -22,6 +22,7 @@ const slides = [
     category: "FEATURED TESTING EQUIPMENT",
     title: "Universal Testing Machine",
     description: "High-precision tensile, compression and flexural testing solutions designed for industrial and laboratory applications.",
+    capabilities: ["Tensile Testing", "Compression Testing", "Flexural Testing"],
     image: utmImage,
     primaryCta: { label: "Request a Quote", productName: "Universal Testing Machine" },
     secondaryCta: { label: "View Product", href: "/products" }
@@ -31,6 +32,7 @@ const slides = [
     category: "PRECISION METROLOGY",
     title: "Coordinate Measuring Machine",
     description: "Advanced dimensional inspection solutions for accurate measurement of complex and critical industrial components.",
+    capabilities: ["Dimensional Inspection", "Reverse Engineering", "Quality Control"],
     image: cmmImage, 
     primaryCta: { label: "Request a Quote", productName: "Coordinate Measuring Machine" },
     secondaryCta: { label: "View Product", href: "/products" }
@@ -40,6 +42,7 @@ const slides = [
     category: "MATERIAL TESTING",
     title: "Hardness Testing Machine",
     description: "Reliable and accurate hardness testing solutions for quality control and material analysis.",
+    capabilities: ["Rockwell Hardness", "Brinell Hardness", "Vickers Micro-Hardness"],
     image: hardnessImage,
     primaryCta: { label: "Request a Quote", productName: "Hardness Testing Machine" },
     secondaryCta: { label: "View Product", href: "/products" }
@@ -49,6 +52,7 @@ const slides = [
     category: "MATERIAL ANALYSIS",
     title: "Metallurgical Microscope",
     description: "High-quality microscopic analysis for examining material structures and identifying defects.",
+    capabilities: ["Microstructural Analysis", "Grain Size Measurement", "Defect Identification"],
     image: microscopeImage,
     primaryCta: { label: "Request a Quote", productName: "Metallurgical Microscope" },
     secondaryCta: { label: "View Product", href: "/products" }
@@ -92,22 +96,22 @@ const HeroSection = () => {
       onMouseLeave={() => setIsHovered(false)}
       aria-roledescription="carousel"
     >
-      {/* Background Image (Static subtle background) */}
-      <div className="absolute inset-0 z-0 opacity-100">
+      {/* Background Image (Subtle, blurred atmospheric background) */}
+      <div className="absolute inset-0 z-0 opacity-100 mix-blend-luminosity">
         <Image
           src={industrialLabHero}
           alt="Industrial Lab Background"
           fill
-          className="object-cover object-center grayscale-[30%] opacity-15"
+          className="object-cover object-center grayscale opacity-[0.08] blur-[4px]"
           priority
         />
         {/* Gradients to blend text and ensure legibility */}
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/95 via-45% to-background/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/95 via-45% to-background/30" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/20" />
       </div>
 
       <div className="container mx-auto px-6 lg:px-12 relative z-10 w-full flex-grow flex flex-col justify-center">
-        <div className="relative min-h-[500px] lg:min-h-[450px] w-full flex flex-col justify-center">
+        <div className="relative min-h-[500px] lg:min-h-[500px] w-full flex flex-col justify-center">
           <AnimatePresence mode="wait">
             <motion.div 
               key={currentSlide}
@@ -115,7 +119,7 @@ const HeroSection = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.5, ease: "easeInOut" }}
-              className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center w-full"
+              className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center w-full"
             >
               {/* Left Column: Text & CTAs */}
               <div className="max-w-2xl text-left order-1 flex flex-col justify-center pt-4 lg:pt-0">
@@ -141,10 +145,26 @@ const HeroSection = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.3 }}
-                  className="text-sm sm:text-base md:text-lg lg:text-xl text-muted-foreground leading-relaxed mb-6 sm:mb-8 lg:mb-10 max-w-xl"
+                  className="text-sm sm:text-base md:text-lg lg:text-xl text-muted-foreground leading-relaxed mb-5 max-w-xl"
                 >
                   {slides[currentSlide].description}
                 </motion.p>
+                
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.35 }}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-8 lg:mb-10 text-[11px] sm:text-xs font-bold tracking-widest text-muted-foreground uppercase"
+                >
+                  {slides[currentSlide].capabilities.map((cap, idx) => (
+                    <div key={idx} className="flex items-center gap-4">
+                      <span>{cap}</span>
+                      {idx < slides[currentSlide].capabilities.length - 1 && (
+                        <span className="w-1 h-1 rounded-full bg-border" />
+                      )}
+                    </div>
+                  ))}
+                </motion.div>
                 
                 <motion.div 
                   initial={{ opacity: 0, y: 10 }}
@@ -170,9 +190,9 @@ const HeroSection = () => {
               </div>
 
               {/* Right Column: Product Image */}
-              <div className="order-2 flex items-center justify-center relative h-[250px] sm:h-[350px] lg:h-[500px] w-full">
+              <div className="order-2 flex items-center justify-center relative h-[300px] sm:h-[400px] lg:h-[550px] w-full">
                 {/* Decorative background blob/glow for the product */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-hero-accent/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4/5 h-4/5 bg-hero-accent/10 rounded-full blur-[80px] pointer-events-none" />
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95, y: 10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -182,7 +202,7 @@ const HeroSection = () => {
                   <Image
                     src={slides[currentSlide].image}
                     alt={slides[currentSlide].title}
-                    className="object-contain drop-shadow-2xl max-w-[90%] lg:max-w-[80%] max-h-[100%] lg:max-h-[90%]"
+                    className="object-contain drop-shadow-2xl w-full h-full p-2 lg:p-4 hover:scale-[1.02] transition-transform duration-700"
                     priority
                   />
                 </motion.div>
