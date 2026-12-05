@@ -6,6 +6,7 @@ import { getCategories, getProducts } from "@/lib/api";
 import { sortCatalogue, toCatalogueItem } from "@/lib/catalogue";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
+import { categoryCounts } from "@/lib/counts";
 
 type Params = { category: string };
 type SearchParams = { type?: string; std?: string | string[] };
@@ -49,7 +50,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       <PageHeader
         crumbs={[{ name: "Catalogue", href: "/products" }, { name: cat.name }]}
         path={`/products/${cat.slug}`}
-        eyebrow={`${cat.productCount} products · ${cat.modelCount} models`}
+        eyebrow={categoryCounts(cat)}
         title={cat.name}
         lead={cat.description || undefined}
       />

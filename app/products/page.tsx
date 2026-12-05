@@ -11,6 +11,7 @@ import { industriesWithCounts } from "@/lib/industries";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { categoryCounts } from "@/lib/counts";
 
 type SearchParams = { view?: string; q?: string; category?: string; industry?: string };
 
@@ -54,7 +55,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         title="Testing and inspection equipment"
         lead={
           categories.length > 0
-            ? `${stats.models} models in ${stats.instruments} instrument families across ${stats.categories} categories.`
+            ? `${stats.models} instrument models in ${stats.instruments} product families across ${stats.categories} categories${
+                stats.accessoryListings > 0 ? `, plus ${stats.accessoryListings} accessory ranges` : ""
+              }.`
             : undefined
         }
       >
@@ -117,7 +120,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                       </Link>
                     </h2>
                     <p className="mt-1 text-sm tabular-nums text-muted-foreground">
-                      {cat.productCount} {cat.productCount === 1 ? "product" : "products"} · {cat.modelCount} {cat.modelCount === 1 ? "model" : "models"}
+                      {categoryCounts(cat)}
                     </p>
                     {cat.description && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted-foreground">{cat.description}</p>}
 

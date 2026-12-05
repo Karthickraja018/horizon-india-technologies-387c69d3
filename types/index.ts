@@ -34,6 +34,8 @@ export interface Product {
   features: string[];
   /** Family-level specifications, canonicalised. */
   specs: SpecRow[];
+  /** Specification labels the CMS marks as "confirm with model/quotation" (no value is shown for them). */
+  unconfirmed: string[];
   applications: string[];
   standardsSupported: string[];
   variants: ProductVariant[];
@@ -54,8 +56,10 @@ export interface ProductVariant {
   id: string;
   modelName: string;
   type?: string;
-  /** Model specifications merged over the family's, canonicalised. */
+  /** Model specifications merged over the family's, canonicalised; `varies` marks model-specific rows. */
   specs: SpecRow[];
+  /** Specification labels to be confirmed with the quotation for this model. */
+  unconfirmed: string[];
   shortDescription?: string;
   features: string[];
   standards: string[];
@@ -79,10 +83,14 @@ export interface Category {
   name: string;
   description: string;
   icon: string;
-  /** Product families in the category. */
+  /** Catalogue listings in the category (instrument families plus accessory listings). See lib/counts. */
   productCount: number;
-  /** Models across those families (a family without models counts as one). */
+  /** Instrument families in the category. */
+  instrumentCount: number;
+  /** Instrument models across those families; accessory items are not models. */
   modelCount: number;
+  /** Accessory listings in the category. */
+  accessoryListingCount: number;
   image?: string;
   seoTitle?: string;
   seoDescription?: string;

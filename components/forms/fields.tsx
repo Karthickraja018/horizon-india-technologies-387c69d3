@@ -1,7 +1,10 @@
 "use client";
 
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { CONTACT, whatsappLink } from "@/lib/site";
+import { trackEvent } from "@/lib/gtag";
 
 const control =
   "w-full rounded-md border bg-background px-3.5 text-[15px] text-foreground placeholder:text-muted-foreground/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:border-ring disabled:opacity-60";
@@ -123,12 +126,61 @@ export function Honeypot({ value, onChange }: { value: string; onChange: (v: str
   );
 }
 
-/** Live region for submission errors. */
-export function FormAlert({ message }: { message: string }) {
+/**
+ * Live region for submission errors. When the enquiry did not reach us (server or network
+ * failure), it offers to send the same details on WhatsApp, or to call, so nothing typed is lost.
+ */
+export function FormAlert({
+  message,
+  failure,
+  whatsappText,
+}: {
+  message: string;
+  failure?: "validation" | "delivery" | null;
+  /** Pre-filled WhatsApp message with what the visitor typed. */
+  whatsappText?: string;
+}) {
   if (!message) return null;
+  const delivery = failure === "delivery";
   return (
-    <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-      {message}
+    <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm">
+      <p className="font-semibold text-destructive">{message}</p>
+      {delivery && (
+        <p className="mt-1 text-foreground">
+          Try again, or{" "}
+          {whatsappText && (
+            <>
+              <a
+                href={whatsappLink(whatsappText)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent("whatsapp_click", { source: "form_error" })}
+                className="font-semibold text-accent underline underline-offset-2"
+              >
+                send these details on WhatsApp
+              </a>{" "}
+              or{" "}
+            </>
+          )}
+          call{" "}
+          <a href={CONTACT.phoneHref} className="font-semibold text-accent underline underline-offset-2">
+            {CONTACT.phoneDisplay}
+          </a>
+          .
+        </p>
+      )}
     </div>
+  );
+}
+
+/** Short data-handling notice under every enquiry form. */
+export function PrivacyNote() {
+  return (
+    <p className="text-xs leading-relaxed text-muted-foreground">
+      We use these details only to respond to your enquiry.{" "}
+      <Link href="/privacy" className="font-medium text-foreground underline underline-offset-2">
+        How we handle enquiry data
+      </Link>
+    </p>
   );
 }

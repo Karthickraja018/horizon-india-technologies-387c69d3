@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useQuoteModal } from "@/providers/QuoteModalContext";
 import { useEnquiry } from "@/hooks/use-enquiry";
-import { FormAlert, Honeypot, SelectField, TextAreaField, TextField } from "@/components/forms/fields";
+import { FormAlert, Honeypot, PrivacyNote, SelectField, TextAreaField, TextField } from "@/components/forms/fields";
 import EnquirySuccess from "@/components/forms/EnquirySuccess";
 import type { Category } from "@/types";
 
@@ -25,8 +25,8 @@ const emptyContact = { name: "", company: "", phone: "", email: "" };
  * a product page passes the product, model and category so the lead arrives with context.
  */
 export default function QuoteFormModal({ categories = [] }: { categories?: Category[] }) {
-  const { isOpen, closeQuoteModal, prefill } = useQuoteModal();
-  const { status, errors, message, submit, reset } = useEnquiry();
+  const { isOpen, closeQuoteModal, prefill, returnFocus } = useQuoteModal();
+  const { status, failure, errors, message, reference, submit, reset } = useEnquiry();
 
   const [category, setCategory] = useState("");
   const [product, setProduct] = useState("");
@@ -75,7 +75,15 @@ export default function QuoteFormModal({ categories = [] }: { categories?: Categ
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => (open ? undefined : closeQuoteModal())}>
-      <DialogContent className="z-[60] w-full max-w-xl max-h-[92vh] overflow-y-auto border-border !top-auto !bottom-0 !translate-y-0 !rounded-b-none !rounded-t-xl sm:!top-[50%] sm:!bottom-auto sm:!translate-y-[-50%] sm:!rounded-lg">
+      <DialogContent
+        onCloseAutoFocus={(e) => {
+          const el = returnFocus.current;
+          if (el && el.isConnected) {
+            e.preventDefault();
+            el.focus();
+          }
+        }}
+        className="z-[60] w-full max-w-xl max-h-[92vh] overflow-y-auto border-border !top-auto !bottom-0 !translate-y-0 !rounded-b-none !rounded-t-xl sm:!top-[50%] sm:!bottom-auto sm:!translate-y-[-50%] sm:!rounded-lg">
         <DialogHeader className="pr-10 text-left">
           <DialogTitle className="font-heading text-xl font-bold text-primary">{title}</DialogTitle>
           <DialogDescription>
@@ -87,6 +95,7 @@ export default function QuoteFormModal({ categories = [] }: { categories?: Categ
 
         {status === "success" ? (
           <EnquirySuccess
+            reference={reference}
             whatsappText={`Hi, I just sent a ${type === "consultation" ? "consultation" : "quotation"} request${product ? ` for ${product}` : ""} on your website.`}
             onReset={closeQuoteModal}
             resetLabel="Close"
@@ -149,12 +158,25 @@ export default function QuoteFormModal({ categories = [] }: { categories?: Categ
               <TextField label="E-mail" required type="email" autoComplete="email" value={contact.email} onChange={set("email")} error={errors.email} />
             </fieldset>
 
-            <FormAlert message={status === "error" ? message : ""} />
+            <FormAlert
+              message={status === "error" ? message : ""}
+              failure={failure}
+              whatsappText={`Quotation request
+Product: ${product || prefill?.productName || ""}
+Quantity: ${quantity}
+Industry: ${industry}
+Name: ${contact.name}
+Company: ${contact.company}
+Phone: ${contact.phone}
+E-mail: ${contact.email}
+
+${notes}`}
+            />
 
             <button type="submit" disabled={status === "submitting"} className="btn-primary h-12 w-full text-[15px] disabled:opacity-60">
               {status === "submitting" ? "Sending..." : type === "consultation" ? "Send request" : "Request quotation"}
             </button>
-            <p className="text-xs text-muted-foreground">We use these details only to respond to this enquiry.</p>
+            <PrivacyNote />
           </form>
         )}
       </DialogContent>

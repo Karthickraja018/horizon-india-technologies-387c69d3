@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
 import { useEnquiry } from "@/hooks/use-enquiry";
-import { FormAlert, Honeypot, TextAreaField, TextField } from "@/components/forms/fields";
+import { FormAlert, Honeypot, PrivacyNote, TextAreaField, TextField } from "@/components/forms/fields";
 import EnquirySuccess from "@/components/forms/EnquirySuccess";
 import { ENQUIRY_TYPES, type EnquiryType } from "@/lib/enquiry";
 import { cn } from "@/lib/utils";
@@ -12,15 +11,17 @@ const OPTIONS: EnquiryType[] = ["quote", "service", "consultation", "general"];
 
 const empty = { name: "", company: "", phone: "", email: "", message: "" };
 
-/** General contact form. `?type=service` (etc.) preselects the enquiry type, e.g. from the services page. */
-export default function ContactForm() {
-  const params = useSearchParams();
-  const initial = params.get("type") as EnquiryType | null;
+/**
+ * General contact form. The page passes `?type=service` (etc.) as `initialType`, so the form
+ * renders on the server with the right option selected.
+ */
+export default function ContactForm({ initialType }: { initialType?: string }) {
+  const initial = initialType as EnquiryType | undefined;
   const [type, setType] = useState<EnquiryType>(initial && OPTIONS.includes(initial) ? initial : "quote");
   const [form, setForm] = useState(empty);
   const [wantsDemo, setWantsDemo] = useState(false);
   const [website, setWebsite] = useState("");
-  const { status, errors, message, submit, reset } = useEnquiry();
+  const { status, failure, errors, message, reference, submit, reset } = useEnquiry();
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -30,6 +31,7 @@ export default function ContactForm() {
   if (status === "success") {
     return (
       <EnquirySuccess
+        reference={reference}
         whatsappText={`Hi, I sent a ${ENQUIRY_TYPES[type].toLowerCase()} on your website. Name: ${form.name}.`}
         onReset={() => {
           setForm(empty);
@@ -101,10 +103,20 @@ export default function ContactForm() {
         </label>
       )}
 
-      <FormAlert message={status === "error" ? message : ""} />
+      <FormAlert
+        message={status === "error" ? message : ""}
+        failure={failure}
+        whatsappText={`${ENQUIRY_TYPES[type]}
+Name: ${form.name}
+Company: ${form.company}
+Phone: ${form.phone}
+E-mail: ${form.email}
+
+${form.message}`}
+      />
 
       <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted-foreground">We use these details only to respond to your enquiry.</p>
+        <PrivacyNote />
         <button type="submit" disabled={status === "submitting"} className="btn-primary h-12 px-8 text-[15px] disabled:opacity-60">
           {status === "submitting" ? "Sending..." : "Send enquiry"}
         </button>

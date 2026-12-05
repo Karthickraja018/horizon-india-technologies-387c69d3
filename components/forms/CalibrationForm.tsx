@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useEnquiry } from "@/hooks/use-enquiry";
-import { FormAlert, Honeypot, SelectField, TextAreaField, TextField } from "@/components/forms/fields";
+import { FormAlert, Honeypot, PrivacyNote, SelectField, TextAreaField, TextField } from "@/components/forms/fields";
 import EnquirySuccess from "@/components/forms/EnquirySuccess";
 
 const emptyEquipment = { equipment: "", make: "", serialNumber: "", quantity: "1", location: "", preferredDate: "" };
@@ -14,7 +14,7 @@ export default function CalibrationForm({ equipmentTypes }: { equipmentTypes: st
   const [notes, setNotes] = useState("");
   const [contact, setContact] = useState(emptyContact);
   const [website, setWebsite] = useState("");
-  const { status, errors, message, submit, reset } = useEnquiry();
+  const { status, failure, errors, message, reference, submit, reset } = useEnquiry();
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -25,6 +25,7 @@ export default function CalibrationForm({ equipmentTypes }: { equipmentTypes: st
     return (
       <EnquirySuccess
         title="Calibration request received"
+        reference={reference}
         whatsappText={`Hi, I sent a calibration request for ${equipment.equipment}${equipment.make ? ` (${equipment.make})` : ""} at ${equipment.location}.`}
         onReset={() => {
           setEquipment(emptyEquipment);
@@ -103,7 +104,22 @@ export default function CalibrationForm({ equipmentTypes }: { equipmentTypes: st
         <TextField label="E-mail" required type="email" autoComplete="email" value={contact.email} onChange={setC("email")} error={errors.email} />
       </fieldset>
 
-      <FormAlert message={status === "error" ? message : ""} />
+      <FormAlert
+        message={status === "error" ? message : ""}
+        failure={failure}
+        whatsappText={`Calibration request
+Equipment: ${equipment.equipment} x ${equipment.quantity}
+Make / model: ${equipment.make}
+Serial no.: ${equipment.serialNumber}
+Location: ${equipment.location}
+Preferred date: ${equipment.preferredDate}
+Name: ${contact.name}
+Company: ${contact.company}
+Phone: ${contact.phone}
+E-mail: ${contact.email}
+
+${notes}`}
+      />
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">We confirm scope, method and schedule with you before any work starts.</p>
@@ -111,6 +127,7 @@ export default function CalibrationForm({ equipmentTypes }: { equipmentTypes: st
           {status === "submitting" ? "Sending..." : "Request calibration"}
         </button>
       </div>
+      <PrivacyNote />
     </form>
   );
 }

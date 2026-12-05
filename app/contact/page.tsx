@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import PageHeader from "@/components/common/PageHeader";
 import ContactForm from "@/components/forms/ContactForm";
@@ -12,7 +11,7 @@ export const metadata = pageMetadata({
   path: "/contact",
 });
 
-export default function ContactPage() {
+export default function ContactPage({ searchParams }: { searchParams: { type?: string } }) {
   return (
     <>
       <PageHeader
@@ -29,9 +28,7 @@ export default function ContactPage() {
             <h2 id="form-title" className="font-heading text-2xl font-bold text-primary mb-6">
               Send an enquiry
             </h2>
-            <Suspense fallback={<div className="h-[560px] rounded-lg border border-border bg-surface" />}>
-              <ContactForm />
-            </Suspense>
+            <ContactForm initialType={typeof searchParams.type === "string" ? searchParams.type : undefined} />
           </section>
 
           <aside aria-labelledby="direct-title" className="lg:col-span-5 flex flex-col gap-6">

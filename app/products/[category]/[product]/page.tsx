@@ -68,7 +68,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
     description: product.shortDescription || product.description,
     url: absoluteUrl(path),
     image: product.gallery.map((g) => g.src),
-    category: [product.category, product.subCategory].filter(Boolean).join(" > "),
+    category: Array.from(new Set([product.category, product.subCategory].filter(Boolean))).join(" > "),
     ...(brand ? { brand } : {}),
     ...(product.variants.length > 1
       ? {

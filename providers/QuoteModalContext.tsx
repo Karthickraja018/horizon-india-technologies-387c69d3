@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 
 export interface QuotePrefill {
   /** CMS product id, so the lead links to the product. */
@@ -17,6 +17,8 @@ interface QuoteModalContextValue {
   prefill: QuotePrefill | null;
   openQuoteModal: (prefill?: QuotePrefill) => void;
   closeQuoteModal: () => void;
+  /** Element focused when the dialog opened; focus goes back to it on close. */
+  returnFocus: MutableRefObject<HTMLElement | null>;
 }
 
 const QuoteModalContext = createContext<QuoteModalContextValue | undefined>(undefined);
@@ -24,8 +26,11 @@ const QuoteModalContext = createContext<QuoteModalContextValue | undefined>(unde
 export const QuoteModalProvider = ({ children }: { children: ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [prefill, setPrefill] = useState<QuotePrefill | null>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
 
   const openQuoteModal = useCallback((nextPrefill?: QuotePrefill) => {
+    // The dialog is opened from many buttons without a Radix trigger, so remember the opener.
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setPrefill(nextPrefill ?? null);
     setIsOpen(true);
   }, []);
@@ -40,6 +45,7 @@ export const QuoteModalProvider = ({ children }: { children: ReactNode }) => {
       prefill,
       openQuoteModal,
       closeQuoteModal,
+      returnFocus,
     }),
     [isOpen, prefill, openQuoteModal, closeQuoteModal],
   );

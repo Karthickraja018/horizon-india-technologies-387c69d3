@@ -62,7 +62,12 @@ const organization = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const categories = await getCategories();
+  // Navigation only: if the CMS is down, render the shell without the category menu
+  // instead of failing every page. Pages handle their own data errors.
+  const categories = await getCategories().catch((error) => {
+    console.error(error);
+    return [];
+  });
 
   return (
     <html lang="en-IN" className={`${inter.variable} ${manrope.variable}`}>

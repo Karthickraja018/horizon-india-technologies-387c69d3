@@ -66,7 +66,7 @@ export default function ExploreEquipment({ categories, curated, byCategory, filt
           <p className="text-[15px] text-muted-foreground" aria-live="polite">
             {active ? (
               <>
-                Showing <span className="font-semibold text-foreground">{items.length}</span> of {active.productCount} {active.name.toLowerCase()} products
+                Showing <span className="font-semibold text-foreground">{items.length}</span> of {active.instrumentCount} {active.name.toLowerCase()} products
               </>
             ) : (
               <>A selection across {categories.length} categories</>

@@ -1,5 +1,6 @@
 import type { Category, Product } from "@/types";
-import { keySpecs, type SpecRow } from "@/lib/specs";
+import { familyKeySpecs, type SummarySpec } from "@/lib/specs";
+import { tally } from "@/lib/counts";
 import { extractStandardCodes } from "@/lib/utils";
 
 /** The slice of a product family that listings, search and cards need. Small enough to ship to the client. */
@@ -13,9 +14,10 @@ export interface CatalogueItem {
   subCategory?: string;
   brand?: string;
   image?: string;
-  /** Model names of the family's models, or its single model code. */
+  /** Model names of the family's models, or its single model code (items, for accessory listings). */
   models: string[];
-  keySpecs: SpecRow[];
+  /** Family-level summary: shared values and ranges across models, never one model's figure. */
+  keySpecs: SummarySpec[];
   /** Canonical standard codes, e.g. "ASTM E10". */
   standards: string[];
   applications: string[];
@@ -25,8 +27,6 @@ export interface CatalogueItem {
 
 export function toCatalogueItem(p: Product): CatalogueItem {
   const models = p.variants.map((v) => v.modelName).filter(Boolean);
-  // A family's card summarises its featured (or first) model, which is what the page opens on.
-  const lead = p.variants.find((v) => v.featuredVariant) || p.variants[0];
   const standardsText = [...p.standardsSupported, ...p.variants.flatMap((v) => v.standards)].join(" ; ");
   return {
     id: p.id,
@@ -39,7 +39,7 @@ export function toCatalogueItem(p: Product): CatalogueItem {
     brand: p.brand || undefined,
     image: p.image || undefined,
     models: models.length > 0 ? models : p.model ? [p.model] : [],
-    keySpecs: keySpecs(lead ? lead.specs : p.specs, 3),
+    keySpecs: familyKeySpecs(p.specs, p.variants.map((v) => v.specs), 3),
     standards: extractStandardCodes(standardsText),
     applications: p.applications,
     isAccessory: p.isAccessory,
@@ -83,19 +83,26 @@ export function matchesQuery(item: CatalogueItem, query: string): boolean {
 }
 
 export interface CatalogueStats {
-  /** Product families that are instruments (not accessory listings). */
+  /** Instrument families (accessory listings excluded). */
   instruments: number;
-  /** Models across all families. */
+  /** Instrument models across those families. Accessory items are not models. */
   models: number;
+  /** Every catalogue listing, accessory listings included. */
+  listings: number;
+  accessoryListings: number;
   categories: number;
   brands: string[];
 }
 
+/** Site-wide numbers, defined in lib/counts so every page states the same figures. */
 export function catalogueStats(products: Product[], categories: Category[]): CatalogueStats {
   const brands = Array.from(new Set(products.map((p) => p.brand).filter((b): b is string => Boolean(b)))).sort();
+  const t = tally(products.map((p) => ({ isAccessory: p.isAccessory, variantCount: p.variants.length })));
   return {
-    instruments: products.filter((p) => !p.isAccessory).length,
-    models: products.reduce((n, p) => n + Math.max(p.variants.length, 1), 0),
+    instruments: t.instruments,
+    models: t.models,
+    listings: t.listings,
+    accessoryListings: t.accessoryListings,
     categories: categories.length,
     brands,
   };

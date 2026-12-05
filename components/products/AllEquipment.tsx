@@ -70,7 +70,10 @@ export default function AllEquipment({ items, categories, industries, initial }:
     setIndustry("");
   };
 
-  const filterPanel = (
+  // Rendered twice (desktop sidebar, phone disclosure). Each copy needs its own radio group
+  // names: radios sharing a name form one group across the page, and the hidden copy would
+  // otherwise untick the visible one.
+  const filterPanel = (scope: "side" | "sheet") => (
     <div className="flex flex-col gap-7">
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-foreground">Category</legend>
@@ -82,7 +85,7 @@ export default function AllEquipment({ items, categories, industries, initial }:
                 <label className="flex min-h-[40px] cursor-pointer items-center gap-3 rounded-md px-2 text-[15px] hover:bg-surface has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
                   <input
                     type="radio"
-                    name="category"
+                    name={`${scope}-category`}
                     value={c.slug}
                     checked={category === c.slug}
                     onChange={() => setCategory(c.slug)}
@@ -105,7 +108,7 @@ export default function AllEquipment({ items, categories, industries, initial }:
                 <label className="flex min-h-[40px] cursor-pointer items-center gap-3 rounded-md px-2 text-[15px] hover:bg-surface has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
                   <input
                     type="radio"
-                    name="industry"
+                    name={`${scope}-industry`}
                     value={i.slug}
                     checked={industry === i.slug}
                     onChange={() => setIndustry(i.slug)}
@@ -152,13 +155,13 @@ export default function AllEquipment({ items, categories, industries, initial }:
 
       <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:gap-10">
         <aside aria-label="Filters" className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-[96px]">{filterPanel}</div>
+          <div className="sticky top-[96px]">{filterPanel("side")}</div>
         </aside>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <p className="text-[15px] text-muted-foreground" aria-live="polite">
-              <span className="font-semibold tabular-nums text-foreground">{results.length}</span> {results.length === 1 ? "product" : "products"}
+              <span className="font-semibold tabular-nums text-foreground">{results.length}</span> {results.length === 1 ? "result" : "results"}
               {q.trim() && (
                 <>
                   {" "}for <span className="font-medium text-foreground">&ldquo;{q.trim()}&rdquo;</span>
@@ -178,7 +181,7 @@ export default function AllEquipment({ items, categories, industries, initial }:
           </div>
 
           <div id="mobile-filters" hidden={!filtersOpen} className="border-b border-border py-5 lg:hidden">
-            {filterPanel}
+            {filterPanel("sheet")}
           </div>
 
           {activeFilters.length > 0 && (
@@ -215,11 +218,7 @@ export default function AllEquipment({ items, categories, industries, initial }:
                     item={item}
                     showCategory={!category}
                     priority={i < 4}
-                    compare={{
-                      selected: compare.has(item.id),
-                      disabled: !compare.has(item.id) && compare.full,
-                      onToggle: () => compare.toggle({ id: item.id, name: item.name }),
-                    }}
+                    compare={compare.controlFor(item)}
                   />
                 </li>
               ))}

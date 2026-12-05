@@ -71,6 +71,7 @@ export default function Footer({ categories = [] }: { categories?: Category[] })
                 { href: "/about", label: "About us" },
                 { href: "/contact", label: "Contact" },
                 { href: "/faq", label: "FAQ" },
+                { href: "/privacy", label: "Privacy" },
               ]}
             />
             <section aria-labelledby="footer-offices">

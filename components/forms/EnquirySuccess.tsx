@@ -4,11 +4,14 @@ import { CONTACT, whatsappLink } from "@/lib/site";
 /** Shown in place of a form once the enquiry is saved. Focus moves here so screen readers announce it. */
 export default function EnquirySuccess({
   title = "Enquiry received",
+  reference,
   whatsappText,
   onReset,
   resetLabel = "Send another enquiry",
 }: {
   title?: string;
+  /** Lead reference from the CMS, when it returned one. */
+  reference?: string;
   /** Message pre-filled if the visitor also wants to follow up on WhatsApp. */
   whatsappText: string;
   onReset?: () => void;
@@ -24,6 +27,12 @@ export default function EnquirySuccess({
       <CheckCircle2 className="h-8 w-8 text-success" aria-hidden />
       <div>
         <h3 className="font-heading text-xl font-bold text-primary">{title}</h3>
+        {reference && (
+          <p className="mt-1.5 text-[15px] text-foreground">
+            Reference <span className="font-mono font-semibold tracking-wide">{reference}</span>
+            <span className="text-muted-foreground">. Quote it when you contact us about this enquiry.</span>
+          </p>
+        )}
         <p className="mt-1.5 text-sm text-muted-foreground">
           Our team will reply by phone or e-mail. For anything urgent, call{" "}
           <a href={CONTACT.phoneHref} className="font-semibold text-foreground underline underline-offset-2">
@@ -34,7 +43,7 @@ export default function EnquirySuccess({
       </div>
       <div className="flex flex-wrap gap-3">
         <a
-          href={whatsappLink(whatsappText)}
+          href={whatsappLink(reference ? `${whatsappText} Reference ${reference}.` : whatsappText)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-semibold text-foreground hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

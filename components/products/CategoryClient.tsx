@@ -202,7 +202,7 @@ export default function CategoryClient({
         <div className="w-full min-w-0 flex-1">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[15px] text-muted-foreground" aria-live="polite">
-              <span className="font-semibold tabular-nums text-foreground">{results.length}</span> {results.length === 1 ? "product" : "products"}
+              <span className="font-semibold tabular-nums text-foreground">{results.length}</span> {results.length === 1 ? "result" : "results"}
               {activeType && <> in {activeType}</>}
               {selectedStandards.length > 0 && <> meeting {selectedStandards.join(" or ")}</>}
             </p>
@@ -229,11 +229,7 @@ export default function CategoryClient({
                     item={item}
                     headingLevel="h2"
                     priority={i < 3}
-                    compare={{
-                      selected: compare.has(item.id),
-                      disabled: !compare.has(item.id) && compare.full,
-                      onToggle: () => compare.toggle({ id: item.id, name: item.name }),
-                    }}
+                    compare={compare.controlFor(item)}
                   />
                 </li>
               ))}

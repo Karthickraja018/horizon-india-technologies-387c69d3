@@ -10,7 +10,7 @@ export default function CompareTray({
   onRemove,
   onClear,
 }: {
-  items: { id: string; name: string }[];
+  items: { id: string; name: string; categoryName: string }[];
   onRemove: (id: string) => void;
   onClear: () => void;
 }) {
@@ -26,6 +26,7 @@ export default function CompareTray({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <p className="mr-1 text-sm font-semibold text-foreground" aria-live="polite">
             Compare {items.length}/{MAX_COMPARE}
+            <span className="font-normal text-muted-foreground"> · {items[0].categoryName}</span>
           </p>
           <ul className="flex min-w-0 flex-wrap gap-2">
             {items.map((i) => (

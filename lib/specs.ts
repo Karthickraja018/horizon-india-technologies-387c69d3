@@ -13,6 +13,11 @@ export interface SpecRow {
   /** Display label for the canonical id. */
   label: string;
   value: string;
+  /**
+   * Set on a model's rows when the family has several models: true when this value differs
+   * between models (it is specific to the model), false when every model shares it.
+   */
+  varies?: boolean;
 }
 
 /** Synonym groups: canonical id, display label, and every raw label (lower-cased) that means it. */
@@ -77,14 +82,59 @@ export function canonicalSpec(rawLabel: string, value = ""): { id: string; label
   return { id: slugId(rawLabel), label: sentenceCase(rawLabel) };
 }
 
-/** Raw CMS rows to canonical rows. The first row for an id wins; later duplicates are dropped. */
-export function normaliseSpecRows(rows: { label?: string | null; value?: string | null }[] | null | undefined): SpecRow[] {
+/**
+ * Values that only say the figure is not known yet ("Confirm selected model", "Model-dependent",
+ * "As per customer requirement"). They are not specifications, so they are not shown as values;
+ * pages say instead that these items are confirmed with the quotation. Values that carry
+ * information plus a qualifier ("Charpy / Izod, model-dependent") are kept.
+ */
+const PLACEHOLDER = /^(confirm\b.*|model[\s-]*dependent\.?|as per (customer|client|user) requirements?\.?|on request\.?|to be (confirmed|advised)\.?|tb[ca]\.?|n\/?a\.?|-+)$/i;
+
+export function isPlaceholderValue(value: string): boolean {
+  return PLACEHOLDER.test(value.trim());
+}
+
+/** Canonical labels of rows whose value is a placeholder, for a "confirmed with quotation" note. */
+export function unconfirmedLabels(rows: { label?: string | null; value?: string | null }[] | null | undefined): string[] {
+  const out: string[] = [];
+  for (const row of rows || []) {
+    const label = (row.label || "").trim();
+    if (!label || !isPlaceholderValue(row.value || "")) continue;
+    const { label: canonical } = canonicalSpec(label, row.value || "");
+    if (!out.includes(canonical)) out.push(canonical);
+  }
+  return out;
+}
+
+/** A label that is only a quantity ("70–90 mm", "0.05 mm", "1.25 mm/turn"). */
+const QUANTITY_LABEL = /^[±~]?\d[\d.,]*(\s*[–-]\s*\d[\d.,]*)?\s*[a-zµ°%]*(\/[a-z]+)?$/i;
+
+/**
+ * Rows whose label and value columns were shifted when the sheet was typed in: the label is a
+ * measured quantity, or is the product's own model code while the value is a plain label
+ * ("SET-20" / "Sample width", "70–90 mm" / "Sample thickness"). Showing them would pair values
+ * with the wrong quantities, so they are left out until the CMS row is corrected.
+ */
+export function isMisalignedRow(label: string, value: string, modelCodes: string[] = []): boolean {
+  if (QUANTITY_LABEL.test(label.trim())) return true;
+  const isCode = modelCodes.some((m) => m && m.trim().toLowerCase() === label.trim().toLowerCase());
+  return isCode && !/\d/.test(value);
+}
+
+/**
+ * Raw CMS rows to canonical rows. The first row for an id wins; later duplicates, placeholder
+ * values and misaligned rows are dropped. `modelCodes` are the product's model names.
+ */
+export function normaliseSpecRows(
+  rows: { label?: string | null; value?: string | null }[] | null | undefined,
+  modelCodes: string[] = [],
+): SpecRow[] {
   const out: SpecRow[] = [];
   const seen = new Set<string>();
   for (const row of rows || []) {
     const label = (row.label || "").trim();
     const value = (row.value || "").trim();
-    if (!label || !value) continue;
+    if (!label || !value || isPlaceholderValue(value) || isMisalignedRow(label, value, modelCodes)) continue;
     const { id, label: canonicalLabel } = canonicalSpec(label, value);
     if (!id || seen.has(id)) continue;
     seen.add(id);
@@ -169,7 +219,8 @@ export function keySpecs(rows: SpecRow[], limit = 4): SpecRow[] {
   const picked: SpecRow[] = [];
   for (const id of KEY_SPEC_PRIORITY) {
     const row = byId.get(id);
-    if (row && row.value.length <= 64) picked.push(row);
+    // The same figure under two labels ("Capacity" and "Charpy capacity", both 300 J) is shown once.
+    if (row && row.value.length <= 64 && !picked.some((p) => p.value === row.value)) picked.push(row);
     if (picked.length >= limit) break;
   }
   return picked;
@@ -187,4 +238,94 @@ export function canonicalBrand(brand?: string | null): string {
   const b = (brand || "").trim();
   if (!b) return "";
   return BRAND_ALIASES[b.toLowerCase()] ?? b;
+}
+
+/**
+ * Marks each model's rows as model-specific (`varies: true`) or shared by every model of the
+ * family (`varies: false`). Families with one model are left unmarked.
+ */
+export function markVariation(models: SpecRow[][]): SpecRow[][] {
+  if (models.length < 2) return models;
+  const key = (v: string) => v.trim().toLowerCase();
+  return models.map((rows) =>
+    rows.map((row) => {
+      const same = models.every((other) => {
+        const match = other.find((r) => r.id === row.id);
+        return match !== undefined && key(match.value) === key(row.value);
+      });
+      return { ...row, varies: !same };
+    }),
+  );
+}
+
+export interface SummarySpec extends SpecRow {
+  /**
+   * "model": the family's only model. "shared": every model has this value.
+   * "range": the span across the family's models (from the family record, or min to max of the models' values).
+   */
+  scope: "model" | "shared" | "range";
+}
+
+/** "5 kN", "0.25 N", "100 Nm" -> number and unit; anything else -> null. */
+function parseQuantity(value: string): { n: number; unit: string } | null {
+  const m = value.trim().match(/^(\d+(?:[.,]\d+)?)\s*([A-Za-zµ°%]+(?:\/[A-Za-z]+)?)$/);
+  if (!m) return null;
+  return { n: Number(m[1].replace(",", ".")), unit: m[2] };
+}
+
+const formatNumber = (n: number) => String(Number(n.toFixed(4)));
+
+/** Family-level value for a spec: the authored family row, else min–max of the models when all share a unit. */
+function familyRange(id: string, familyRows: SpecRow[], values: string[]): string | null {
+  const family = familyRows.find((r) => r.id === id);
+  const keys = new Set(values.map((v) => v.trim().toLowerCase()));
+  // A family row that differs from the models' own values and reads as a span ("5–100 kN",
+  // "10X–100X (model dependent)", "Up to 1500X") is the authored family summary. A differing
+  // single figure is not trusted (it may contradict the models), so the models decide.
+  const readsAsSpan = (v: string) => /\d\s*(?:[a-zµ°%]+\s*)?[–-]\s*\d|\bto\b|\bup to\b|model[\s-]*dependent|\band\b/i.test(v);
+  if (family && !keys.has(family.value.trim().toLowerCase()) && readsAsSpan(family.value)) {
+    return family.value.replace(/\s*\((?:model[\s-]*dependent|depending on model)\)\s*$/i, "").trim();
+  }
+  const parsed = values.map(parseQuantity);
+  if (parsed.some((q) => q === null)) return null;
+  const qs = parsed as { n: number; unit: string }[];
+  if (new Set(qs.map((q) => q.unit)).size !== 1) return null;
+  const min = Math.min(...qs.map((q) => q.n));
+  const max = Math.max(...qs.map((q) => q.n));
+  const unit = qs[0].unit;
+  // Magnification is written against the number ("10X"); other units take a space ("5 kN").
+  if (/^x$/i.test(unit)) {
+    return min === max ? `${formatNumber(min)}${unit}` : `${formatNumber(min)}${unit}–${formatNumber(max)}${unit}`;
+  }
+  return min === max ? `${formatNumber(min)} ${unit}` : `${formatNumber(min)}–${formatNumber(max)} ${unit}`;
+}
+
+/**
+ * Card summary for a product family. A family with several models is summarised at family level:
+ * shared values as they are, varying values as the family's range, and anything that cannot be
+ * stated for the whole family is left out. One model's figure is never shown as the family's.
+ */
+export function familyKeySpecs(familyRows: SpecRow[], models: SpecRow[][], limit = 3): SummarySpec[] {
+  if (models.length <= 1) {
+    return keySpecs(models[0] ?? familyRows, limit).map((r) => ({ ...r, scope: "model" as const }));
+  }
+  const picked: SummarySpec[] = [];
+  for (const id of KEY_SPEC_PRIORITY) {
+    if (picked.length >= limit) break;
+    const rows = models.map((m) => m.find((r) => r.id === id));
+    const present = rows.filter((r): r is SpecRow => Boolean(r));
+    if (present.length === 0) continue;
+    const label = present[0].label;
+    const values = present.map((r) => r.value);
+    const allHave = present.length === models.length;
+    const repeated = (v: string) => picked.some((p) => p.value === v);
+    if (allHave && new Set(values.map((v) => v.trim().toLowerCase())).size === 1) {
+      if (values[0].length <= 64 && !repeated(values[0])) picked.push({ id, label, value: values[0], scope: "shared" });
+      continue;
+    }
+    if (!allHave) continue;
+    const range = familyRange(id, familyRows, values);
+    if (range && range.length <= 64 && !repeated(range)) picked.push({ id, label, value: range, scope: "range" });
+  }
+  return picked;
 }

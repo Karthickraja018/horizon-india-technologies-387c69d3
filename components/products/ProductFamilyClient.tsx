@@ -8,6 +8,8 @@ import AccessoriesList from "@/components/products/AccessoriesList";
 import SpecsTable from "@/components/products/SpecsTable";
 import ComparisonTable from "@/components/products/ComparisonTable";
 import ProductGallery from "@/components/products/ProductGallery";
+import ShareLink from "@/components/products/ShareLink";
+import AddToQuoteButton from "@/components/quote/AddToQuoteButton";
 import { keySpecs } from "@/lib/specs";
 import { CONTACT, whatsappLink } from "@/lib/site";
 import { cn, toSlug } from "@/lib/utils";
@@ -37,6 +39,7 @@ export default function ProductFamilyClient({ product, initialVariant }: { produ
   };
 
   const specs = selected ? selected.specs : product.specs;
+  const unconfirmed = selected ? selected.unconfirmed : product.unconfirmed;
   const summary = keySpecs(specs, 4);
   const images = selected && selected.images.length > 0 ? [...selected.images, ...product.gallery] : product.gallery;
   const features = selected && selected.features.length > 0 ? selected.features : product.features;
@@ -85,7 +88,7 @@ export default function ProductFamilyClient({ product, initialVariant }: { produ
           {lead && <p className="mt-5 text-base leading-relaxed text-foreground md:text-lg">{lead}</p>}
 
           {summary.length > 0 && (
-            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border" aria-label={`Key specifications for ${currentModel}`}>
+            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border [&>div:last-child:nth-child(odd)]:col-span-2" aria-label={`Key specifications for ${currentModel}`}>
               {summary.map((s) => (
                 <div key={s.id} className="bg-background p-3.5 sm:p-4">
                   <dt className="text-sm text-muted-foreground">{s.label}</dt>
@@ -136,47 +139,62 @@ export default function ProductFamilyClient({ product, initialVariant }: { produ
             </fieldset>
           )}
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-6 flex flex-col gap-3">
             <QuoteButton
               productId={product.id}
               productName={product.name}
               model={currentModel}
               category={product.category}
-              className="btn-primary h-12 flex-1 px-5 text-[15px]"
+              className="btn-primary h-12 w-full px-5 text-[15px]"
             >
               Request a quote{currentModel.length <= 22 ? ` for ${currentModel}` : ""}
             </QuoteButton>
             <div className="flex gap-3">
+              <AddToQuoteButton
+                className="flex-1"
+                item={{
+                  productId: product.id,
+                  productName: product.name,
+                  href: `/products/${product.categorySlug}/${product.slug}`,
+                  variantId: selected?.id,
+                  model: currentModel,
+                  accessoryOptions: accessories.filter((a) => a.category === "optional").map((a) => a.name),
+                }}
+              />
               <a
                 href={whatsappLink(`Hi, I'd like a quote for the ${product.name} (model ${currentModel}).`)}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Ask on WhatsApp"
                 onClick={() => trackEvent("whatsapp_click", { source: "product_page", product: product.name, model: currentModel })}
-                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-md border border-border px-5 text-[15px] font-semibold text-foreground hover:border-primary/40 sm:flex-none"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border px-4 text-[15px] font-semibold text-foreground hover:border-primary/40"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
+                <MessageCircle className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">WhatsApp</span>
               </a>
               <a
                 href={CONTACT.phoneHref}
                 aria-label={`Call ${CONTACT.phoneDisplay}`}
-                className="inline-flex h-12 w-12 items-center justify-center rounded-md border border-border text-foreground hover:border-primary/40"
+                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border text-foreground hover:border-primary/40"
               >
                 <Phone className="h-4 w-4" aria-hidden />
               </a>
             </div>
           </div>
 
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <ShareLink title={product.name} model={variants.length > 1 ? currentModel : undefined} />
           {pdfUrl && (
             <a
               href={pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackEvent("datasheet_download", { product: product.name, model: currentModel })}
-              className="mt-4 inline-flex items-center gap-2 self-start rounded-sm text-sm font-semibold text-accent hover:text-accent-hover hover:underline underline-offset-2"
+              className="inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-accent hover:text-accent-hover hover:underline underline-offset-2"
             >
               <Download className="h-4 w-4" aria-hidden /> Download datasheet (PDF)
             </a>
           )}
+          </div>
 
           {facts.length > 0 && (
             <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-t border-border pt-5">
@@ -223,9 +241,20 @@ export default function ProductFamilyClient({ product, initialVariant }: { produ
         </p>
         <div className="max-w-4xl">
           {specs.length > 0 ? (
-            <SpecsTable key={activeId} rows={specs} caption={`Specifications of ${product.name}, model ${currentModel}`} />
+            <SpecsTable
+              key={activeId}
+              rows={specs}
+              caption={`Specifications of ${product.name}, model ${currentModel}`}
+              modelName={currentModel}
+              modelCount={variants.length}
+            />
           ) : (
             <p className="text-[15px] text-muted-foreground">Detailed specifications are available on request.</p>
+          )}
+          {unconfirmed.length > 0 && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Confirmed with your quotation for the supplied configuration: {unconfirmed.join(", ").toLowerCase()}.
+            </p>
           )}
         </div>
       </section>

@@ -113,3 +113,70 @@ These were removed from the site or not added, pending evidence:
 - Opening hours in the LocalBusiness structured data (Mon-Sat 09:00-18:00).
 - LinkedIn company page URL.
 - Production domain: set `NEXT_PUBLIC_SITE_URL` once `horizonindiatechnologies.com` resolves.
+
+---
+
+# Second pass (5 December 2026): data integrity, quotations, production readiness
+
+## Catalogue counts: one definition
+
+Counts come from `lib/counts.ts` and nowhere else.
+
+| Term | Definition | Live value |
+|---|---|---|
+| Catalogue listing | One CMS `products` document | 51 |
+| Product (instrument) family | A listing that is an instrument | 45 |
+| Accessory range | A listing whose name or type says "accessor" | 6 (23 items) |
+| Model | A `productVariants` record of an instrument family; a family with none is one model | 99 |
+| Category | Published category with at least one listing | 7 |
+
+The previous site showed **123 models**: 99 instrument models + 23 accessory items stored as
+variants + 1 for "Auxiliary Objective Lenses", which has no variants and was counted as one
+model. Category model counts had the same error.
+
+## Confirmed data defects (fix in the CMS)
+
+| Defect | Where | Effect on the site now |
+|---|---|---|
+| Model ID FIT-300EN is used by two different variant records (ids 127, 128) of two different families: *Digital Impact Testing Machine* and *Analogue Impact Testing Machine*. *Double Stand Digital Impact Testing Machine* has model code "DSITM / FIT-300EN". The source sheet (`catalog.json`, Excel rows 77–78) has the same values. | `productVariants` 127, 128; product 72 | Both pages show model FIT-300EN. Needs the manufacturer's model list to correct. |
+| Erichsen Cupping SET-20 family spec table is shifted one column (labels hold values: "70–90 mm" → "Sample thickness"); the last value (approx. weight) is missing. Same in the source sheet. | product 56 `specTable` | Misaligned rows are hidden; only the model's two correct rows show. |
+| End Quench FEQ-25 model spec row is "FEQ-25" → "Test method". | variant of product 65 | Row hidden. |
+| 25 spec values are placeholders ("Confirm selected model", "Model-dependent", "Confirm by model", "As per customer requirement"), almost all on the impact testers. | products 67, 70, 71, 72, 73, 74 and their variants | Not shown as values; the page says those items are confirmed with the quotation. |
+| Fatigue Testing Machine family says "Maximum bending moment 2 Nm" while its models are 20 Nm and 40 Nm. | product 48 | Card shows no load figure rather than a contradictory one. |
+| Impact testers list the same figure as both "Capacity" and "Charpy capacity" (300 J). | products 70, 71 | Shown once on cards; both rows remain in the spec table. |
+| Brand spelled four ways (FMI, Fine Manufacturing Industries, Fine Manufacturing, Fine). | several products | Displayed as FMI; CMS unchanged. |
+
+### Units and manufacturer documentation
+
+Units in the CMS are internally consistent (no `KN`/`KGF`/`NM` variants; 718 rows scanned).
+They could not be verified against manufacturer documentation: the only manufacturer documents
+in `reference-materials/` are Rockwell testers (FIE RASNE-TS; Fine TRS/TRSN series), and the
+catalogue contains no Rockwell products. `GENERAL CATALOGUE.docx` is images without extractable
+figures. No datasheet was attached because none matches a catalogue model.
+
+## Site changes in this pass
+
+- Cards summarise a multi-model family at family level: shared values, or the range across models
+  (AC Servo UTM shows 5–100 kN, not F-5's 5 kN), captioned "Across N models". Nothing that cannot
+  be stated for the whole family is shown.
+- Product pages split specifications into "Specific to model X" and "Common to all N models".
+- Comparison is limited to one category and excludes accessory ranges; each column picks its model
+  (`?m<id>=<model>`); mixed-category links explain what was left out.
+- CMS errors now throw instead of returning empty data, so an outage keeps serving the last good
+  page (ISR) or shows `app/error.tsx`, instead of turning every product into a 404.
+- Quote list (`/quote`): products with model, quantity and optional accessories, stored in the
+  browser and sent as one lead through `/api/enquiry`.
+- Enquiries: lead reference from the CMS id (`HIT-000123`), duplicate suppression (submission id
+  and content fingerprint, 15 min, per server instance), WhatsApp/phone fallback with the typed
+  details when delivery fails, privacy note and `/privacy` page.
+- Contact form renders on the server (it previously rendered only after JavaScript loaded because
+  it read the query string on the client).
+- Accessibility fixes: quote dialog returns focus to its opener; "All equipment" filter radios no
+  longer share a group name between the sidebar and the phone sheet (the hidden copy unticked the
+  visible one).
+
+## CMS migration implications
+
+None. No collection schema changed. Quote-list lines, models, quantities, accessories and the
+submission id are written into the existing `leads.message` text; the lead's `product`
+relationship links the first line's product.

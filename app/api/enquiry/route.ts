@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { formatLeadMessage, validateEnquiry, type EnquiryInput } from "@/lib/enquiry";
 
@@ -24,6 +25,33 @@ function throttled(ip: string): boolean {
   recent.set(ip, hits);
   if (recent.size > 5000) recent.clear();
   return hits.length > MAX_PER_WINDOW;
+}
+
+// Duplicate suppression: the same submission id, or the same person sending the same text
+// within a few minutes, is answered with the first result instead of storing a second lead.
+// Per instance, like the throttle; the client also disables the button while sending.
+const DEDUPE_MS = 15 * 60 * 1000;
+const done = new Map<string, { at: number; reference?: string }>();
+
+function remembered(keys: string[]): { reference?: string } | null {
+  const now = Date.now();
+  for (const [k, v] of Array.from(done.entries())) if (now - v.at > DEDUPE_MS) done.delete(k);
+  for (const k of keys) {
+    const hit = done.get(k);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function fingerprint(d: EnquiryInput): string {
+  const basis = [d.type, d.email, d.phone.replace(/\D/g, ""), d.message, d.product?.id, d.product?.model, JSON.stringify(d.items ?? []), JSON.stringify(d.calibration ?? {})].join("|");
+  return "fp:" + createHash("sha256").update(basis).digest("hex");
+}
+
+/** Lead reference shown to the visitor, from the CMS record id ("HIT-000123"). */
+function referenceFrom(json: any): string | undefined {
+  const id = json?.doc?.id;
+  return typeof id === "number" || (typeof id === "string" && /^\d+$/.test(id)) ? `HIT-${String(id).padStart(6, "0")}` : undefined;
 }
 
 export async function POST(req: NextRequest) {
@@ -54,6 +82,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const keys = [fingerprint(data), ...(data.submissionId ? [`id:${data.submissionId}`] : [])];
+  const previous = remembered(keys);
+  if (previous) {
+    return NextResponse.json({ ok: true, reference: previous.reference, duplicate: true }, { status: 200 });
+  }
+
   const lead: Record<string, unknown> = {
     name: data.name,
     company: data.company || undefined,
@@ -61,8 +95,11 @@ export async function POST(req: NextRequest) {
     email: data.email,
     message: formatLeadMessage(data),
   };
-  if (data.product?.id) lead.product = Number(data.product.id);
+  // The lead's single "Product interest" link: the product enquired about, or the first quote-list line.
+  const productId = data.product?.id || data.items?.find((i) => i.productId)?.productId;
+  if (productId) lead.product = Number(productId);
 
+  let reference: string | undefined;
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (INGEST_KEY) headers["x-leads-key"] = INGEST_KEY;
@@ -80,6 +117,7 @@ export async function POST(req: NextRequest) {
         { status: 502 },
       );
     }
+    reference = referenceFrom(await res.json().catch(() => null));
   } catch (error) {
     console.error("Lead forwarding failed", error);
     return NextResponse.json(
@@ -88,5 +126,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  return NextResponse.json({ ok: true }, { status: 201 });
+  const now = Date.now();
+  keys.forEach((k) => done.set(k, { at: now, reference }));
+  return NextResponse.json({ ok: true, reference }, { status: 201 });
 }

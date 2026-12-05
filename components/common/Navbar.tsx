@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, Phone, X } from "lucide-react";
+import { ChevronDown, ClipboardList, Menu, Phone, X } from "lucide-react";
 import BrandLogo from "@/components/common/BrandLogo";
 import { useQuoteModal } from "@/providers/QuoteModalContext";
+import { useQuoteBasket } from "@/providers/QuoteBasketContext";
 import { CONTACT } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Category } from "@/types";
@@ -23,6 +24,7 @@ const LINKS = [
 export default function Navbar({ categories = [] }: { categories?: Category[] }) {
   const pathname = usePathname() || "/";
   const { openQuoteModal } = useQuoteModal();
+  const { lines } = useQuoteBasket();
   const [menuOpen, setMenuOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const productsRef = useRef<HTMLDivElement>(null);
@@ -148,6 +150,20 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
             <Phone className="h-4 w-4 text-accent" aria-hidden />
             {CONTACT.phoneDisplay}
           </a>
+          <Link
+            href="/quote"
+            aria-current={pathname === "/quote" ? "page" : undefined}
+            className="relative inline-flex h-10 items-center gap-2 rounded-md px-2.5 text-[15px] font-semibold text-primary hover:bg-surface"
+          >
+            <ClipboardList className="h-5 w-5 text-accent" aria-hidden />
+            <span className="sr-only md:not-sr-only">Quote list</span>
+            {lines.length > 0 && (
+              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold tabular-nums text-white">
+                {lines.length}
+                <span className="sr-only"> {lines.length === 1 ? "product" : "products"}</span>
+              </span>
+            )}
+          </Link>
           <button
             type="button"
             onClick={() => openQuoteModal()}
