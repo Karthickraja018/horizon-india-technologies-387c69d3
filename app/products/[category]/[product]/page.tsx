@@ -21,7 +21,10 @@ export async function generateMetadata({
   const product = await getProductBySlug(params.product);
   if (!product) return {};
   const currentVariant = searchParams?.variant;
-  const selectedVariant = product.variants?.find((v: any) => v.modelName === currentVariant || v.id === currentVariant);
+  const toSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const selectedVariant = currentVariant
+    ? product.variants?.find((v: any) => v.id === currentVariant || toSlug(v.modelName || "") === toSlug(currentVariant))
+    : undefined;
   const titleSuffix = selectedVariant ? ` - ${selectedVariant.modelName}` : "";
   const title = product.seo?.title || `${product.name}${titleSuffix} | Horizon India Technologies`;
   return {
@@ -132,7 +135,7 @@ export default async function ProductPage({
         </AnimatedSection>
 
         <AnimatedSection>
-          <ProductFamilyClient product={product} />
+          <ProductFamilyClient product={product} initialVariant={searchParams?.variant} />
         </AnimatedSection>
 
         {product.variants && product.variants.length > 1 && (

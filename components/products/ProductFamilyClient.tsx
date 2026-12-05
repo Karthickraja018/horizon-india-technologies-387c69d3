@@ -12,10 +12,18 @@ import QuoteButton from '@/components/products/QuoteButton';
 import AccessoriesList from '@/components/products/AccessoriesList';
 import SpecsTable from '@/components/products/SpecsTable';
 
-export default function ProductFamilyClient({ product }: { product: any }) {
-  const [activeVariantId, setActiveVariantId] = useState<string>(
-    product.variants?.[0]?.id || ''
-  );
+const toSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+export default function ProductFamilyClient({ product, initialVariant }: { product: any; initialVariant?: string }) {
+  const [activeVariantId, setActiveVariantId] = useState<string>(() => {
+    const variants: any[] = product.variants || [];
+    const wanted = initialVariant ? toSlug(initialVariant) : '';
+    const match =
+      (wanted && variants.find((v) => v.id === initialVariant || toSlug(v.modelName || '') === wanted)) ||
+      variants.find((v) => v.featuredVariant) ||
+      variants[0];
+    return match?.id || '';
+  });
 
   const selectedVariant = product.variants?.find((v: any) => v.id === activeVariantId) || product.variants?.[0] || {};
   const currentModel = selectedVariant.modelName || product.modelCode || product.name;
@@ -132,7 +140,10 @@ export default function ProductFamilyClient({ product }: { product: any }) {
                     onChange={(e) => setActiveVariantId(e.target.value)}
                   >
                     {product.variants.map((v: any) => (
-                      <option key={v.id} value={v.id}>{v.modelName} — {v.type}</option>
+                      <option key={v.id} value={v.id}>
+                        {v.modelName}
+                        {v.type ? ` — ${v.type.length > 60 ? `${v.type.slice(0, 57)}…` : v.type}` : ''}
+                      </option>
                     ))}
                   </select>
                 </div>

@@ -115,7 +115,7 @@ const CategoriesGrid = ({ categories = [] }: CategoriesGridProps) => {
             >
               <div className="flex gap-6 min-w-max">
                 {categories.map((cat) => {
-                  const imageSrc = CATEGORY_IMAGE_MAP[cat.slug] || cat.image || '/placeholder.svg';
+                  const imageSrc = cat.image || CATEGORY_IMAGE_MAP[cat.slug] || '/placeholder.svg';
 
                   return (
                     <Link

@@ -23,15 +23,22 @@ const ContactPage = () => {
   });
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
+
+  const payloadMessage = `Enquiry Type: ${form.enquiryType}\nPrefer Demo: ${form.preferDemo ? 'Yes' : 'No'}\n\nMessage:\n${form.message}`;
+  // If the API is unreachable, the visitor can still send what they typed.
+  const whatsappFallbackUrl = `https://wa.me/919751458300?text=${encodeURIComponent(
+    `Name: ${form.name}\nCompany: ${form.company}\nPhone: ${form.phone}\nEmail: ${form.email}\n${payloadMessage}`,
+  )}`;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+    setSubmitFailed(false);
+
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'; // Default payload port is 3001
-      
-      const payloadMessage = `Enquiry Type: ${form.enquiryType}\nPrefer Demo: ${form.preferDemo ? 'Yes' : 'No'}\n\nMessage:\n${form.message}`;
-      
+
       const res = await fetch(`${apiUrl}/api/leads`, {
         method: 'POST',
         headers: {
@@ -54,10 +61,11 @@ const ContactPage = () => {
         });
       } else {
         console.error('Failed to submit form', await res.text());
-        // Handle error gracefully if needed
+        setSubmitFailed(true);
       }
     } catch (err) {
       console.error('Error submitting lead:', err);
+      setSubmitFailed(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -184,7 +192,30 @@ const ContactPage = () => {
                         placeholder="Tell us about the equipment or standard you are looking to test..."
                       />
                     </div>
-                    
+
+                    {submitFailed && (
+                      <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
+                        <p className="font-bold text-foreground mb-1">Your enquiry was not sent.</p>
+                        <p className="text-muted-foreground">
+                          Please try again,{" "}
+                          <a
+                            href={whatsappFallbackUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => trackEvent("whatsapp_click", { source: "contact_form_error" })}
+                            className="font-semibold text-hero-accent underline"
+                          >
+                            send it on WhatsApp
+                          </a>
+                          , or call{" "}
+                          <a href="tel:+919751458300" className="font-semibold text-hero-accent underline">
+                            +91 97514 58300
+                          </a>
+                          .
+                        </p>
+                      </div>
+                    )}
+
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-4 border-t border-border">
                       <label className="flex items-center gap-3 cursor-pointer group">
                         <div className="relative flex items-center justify-center">

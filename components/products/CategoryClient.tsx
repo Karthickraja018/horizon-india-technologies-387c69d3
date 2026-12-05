@@ -29,6 +29,14 @@ export default function CategoryClient({ category, products }: { category: any, 
 
   const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
+  // Sub-category filters come from the catalog data (e.g. "Brinell Hardness Testers").
+  const subCategoryCounts = products.reduce<Record<string, number>>((acc, p) => {
+    if (p.subCategory) acc[p.subCategory] = (acc[p.subCategory] || 0) + 1;
+    return acc;
+  }, {});
+  const subCategories = Object.keys(subCategoryCounts).sort();
+  const typeFilters = subCategories.length > 1 ? ["All", ...subCategories] : [];
+
   // Find all unique standards in current products
   const dynamicStandards = Array.from(
     new Set(
@@ -51,19 +59,9 @@ export default function CategoryClient({ category, products }: { category: any, 
   };
 
   const filteredProducts = products.filter((product) => {
-    // 1. Filter by Active Filter (Type of model)
-    if (activeFilter !== "All") {
-      const searchString = `
-        ${product.name || ""} 
-        ${product.description || ""} 
-        ${product.model || ""} 
-        ${product.modelCode || ""}
-        ${Object.values(product.specifications || {}).join(" ")}
-      `.toLowerCase();
-      
-      if (!searchString.includes(activeFilter.toLowerCase())) {
-        return false;
-      }
+    // 1. Filter by sub-category
+    if (activeFilter !== "All" && product.subCategory !== activeFilter) {
+      return false;
     }
 
     // 2. Filter by Selected Industry Standards
@@ -127,6 +125,7 @@ export default function CategoryClient({ category, products }: { category: any, 
           
           {/* Mobile Filter Dropdown */}
           <div className="lg:hidden w-full mb-6 space-y-4">
+            {typeFilters.length > 0 && (
             <div>
               <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Filter by Type</label>
               <div className="relative">
@@ -135,9 +134,9 @@ export default function CategoryClient({ category, products }: { category: any, 
                   onChange={(e) => setActiveFilter(e.target.value)}
                   className="w-full appearance-none bg-background border border-border rounded-lg px-4 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-hero-accent transition-all shadow-sm"
                 >
-                  {["All", "Digital", "Analogue", "Touchscreen", "Automatic"].map((filter) => (
+                  {typeFilters.map((filter) => (
                     <option key={filter} value={filter}>
-                      {filter === "All" ? "All Models" : `${filter} Models`}
+                      {filter === "All" ? `All Products (${products.length})` : `${filter} (${subCategoryCounts[filter]})`}
                     </option>
                   ))}
                 </select>
@@ -146,6 +145,7 @@ export default function CategoryClient({ category, products }: { category: any, 
                 </div>
               </div>
             </div>
+            )}
 
             {/* Mobile Standards Filter */}
             <div className="border-t border-border pt-4">
@@ -203,21 +203,27 @@ export default function CategoryClient({ category, products }: { category: any, 
                   </button>
                 )}
               </div>
+              {typeFilters.length > 0 && (
               <div className="flex flex-col gap-2">
-                {["All", "Digital", "Analogue", "Touchscreen", "Automatic"].map((filter) => (
+                {typeFilters.map((filter) => (
                   <button
                     key={filter}
                     onClick={() => setActiveFilter(filter)}
-                    className={`text-left px-3 py-2 rounded-md text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    aria-pressed={activeFilter === filter}
+                    className={`flex items-center justify-between gap-3 text-left px-3 py-2 rounded-md text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       activeFilter === filter 
                         ? "bg-muted text-foreground font-semibold" 
                         : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                     }`}
                   >
-                    {filter}
+                    <span>{filter === "All" ? "All Products" : filter}</span>
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {filter === "All" ? products.length : subCategoryCounts[filter]}
+                    </span>
                   </button>
                 ))}
               </div>
+              )}
             </div>
 
             <div className="border-t border-border pt-8">
@@ -322,6 +328,11 @@ export default function CategoryClient({ category, products }: { category: any, 
                       {/* Card Content */}
                       <div className="p-4 md:p-6 flex flex-col flex-1 border-t border-border">
                         <div className="flex-1">
+                          {product.subCategory && (
+                            <p className="text-[10px] uppercase tracking-widest text-hero-accent mb-1 font-semibold">
+                              {product.subCategory}
+                            </p>
+                          )}
                           <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1.5 font-semibold">
                             {product.model || product.modelCode}
                           </p>

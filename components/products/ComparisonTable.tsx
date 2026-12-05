@@ -11,10 +11,8 @@ export default function ComparisonTable({ variants }: { variants: any[] }) {
     if (variant.minorLoads) allSpecKeys.add('Minor Loads');
     if (variant.resolution) allSpecKeys.add('Resolution');
     
-    // Add custom spec table fields
-    if (variant.specTable) {
-      variant.specTable.forEach((spec: any) => allSpecKeys.add(spec.label));
-    }
+    // Add custom spec fields (mapped by lib/api as a label -> value record)
+    Object.keys(variant.specifications || {}).forEach((label) => allSpecKeys.add(label));
   });
 
   const specKeysArray = Array.from(allSpecKeys);
@@ -46,10 +44,7 @@ export default function ComparisonTable({ variants }: { variants: any[] }) {
                   else if (key === 'Major Loads' && v.majorLoads) val = v.majorLoads;
                   else if (key === 'Minor Loads' && v.minorLoads) val = v.minorLoads;
                   else if (key === 'Resolution' && v.resolution) val = v.resolution;
-                  else if (v.specTable) {
-                    const spec = v.specTable.find((s: any) => s.label === key);
-                    if (spec) val = spec.value;
-                  }
+                  else if (v.specifications?.[key]) val = v.specifications[key];
 
                   return (
                     <td key={`${v.id}-${key}`} className="p-4 text-hero-foreground">
