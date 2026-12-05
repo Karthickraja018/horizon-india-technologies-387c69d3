@@ -1,6 +1,5 @@
-"use client";
-
-import { useQuoteModal } from "@/providers/QuoteModalContext";
+import ConsultButton from "@/components/forms/ConsultButton";
+import { CONTACT } from "@/lib/site";
 
 interface InlineCtaBlockProps {
   title: string;
@@ -9,33 +8,21 @@ interface InlineCtaBlockProps {
   secondaryCta: string;
 }
 
-const InlineCtaBlock = ({ title, description, primaryCta, secondaryCta }: InlineCtaBlockProps) => {
-  const { openQuoteModal } = useQuoteModal();
-
+export default function InlineCtaBlock({ title, description, primaryCta, secondaryCta }: InlineCtaBlockProps) {
   return (
-    <div className="surface-card p-6 md:p-8">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+    <div className="rounded-lg border border-border bg-surface p-6 md:p-8">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl">
-          <p className="label-eyebrow mb-2">Consultation</p>
-          <h3 className="text-xl md:text-2xl font-bold text-hero-headline leading-tight">{title}</h3>
-          <p className="text-hero-muted text-sm mt-2">{description}</p>
+          <h2 className="font-heading text-xl md:text-2xl font-bold leading-tight text-primary">{title}</h2>
+          <p className="mt-2 text-[15px] text-muted-foreground">{description}</p>
         </div>
-
-        <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => openQuoteModal()}
-            className="btn-primary text-sm px-5 py-2.5 animate-button-scale"
-          >
-            {primaryCta}
-          </button>
-          <a href="tel:+919751458300" className="btn-outline text-sm px-5 py-2.5 animate-button-scale">
+        <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row">
+          <ConsultButton className="btn-primary h-11 px-5 text-sm">{primaryCta}</ConsultButton>
+          <a href={CONTACT.phoneHref} className="btn-outline h-11 px-5 text-sm">
             {secondaryCta}
           </a>
         </div>
       </div>
     </div>
   );
-};
-
-export default InlineCtaBlock;
+}

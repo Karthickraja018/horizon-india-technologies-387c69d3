@@ -1,189 +1,139 @@
-import Link from "next/link";
-import ProductPhoto from "@/components/products/ProductPhoto";
-import { getProductBySlug, getCategories, getProducts } from "@/lib/api";
-import { ChevronRight } from "lucide-react";
+import { notFound, permanentRedirect } from "next/navigation";
+import Breadcrumbs from "@/components/common/Breadcrumbs";
+import JsonLd from "@/components/common/JsonLd";
 import InlineCtaBlock from "@/components/forms/InlineCtaBlock";
-import type { Metadata } from "next";
-import QuoteButton from "@/components/products/QuoteButton";
+import ProductCard from "@/components/products/ProductCard";
 import ProductFamilyClient from "@/components/products/ProductFamilyClient";
-import ComparisonTable from "@/components/products/ComparisonTable";
-import AnimatedSection from "@/components/common/AnimatedSection";
+import { getCategories, getProductBySlug, getProducts } from "@/lib/api";
+import { toCatalogueItem } from "@/lib/catalogue";
+import { pageMetadata } from "@/lib/seo";
+import { SITE_NAME, absoluteUrl } from "@/lib/site";
+import { keySpecs } from "@/lib/specs";
+import { findVariant } from "@/lib/variants";
+import { toSlug } from "@/lib/utils";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.horizonindiatechnologies.com";
+type Params = { category: string; product: string };
+type SearchParams = { variant?: string };
 
-export async function generateMetadata({
-  params,
-  searchParams,
-}: {
-  params: { product: string };
-  searchParams?: { variant?: string };
-}): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const product = await getProductBySlug(params.product);
   if (!product) return {};
-  const currentVariant = searchParams?.variant;
-  const toSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-  const selectedVariant = currentVariant
-    ? product.variants?.find((v: any) => v.id === currentVariant || toSlug(v.modelName || "") === toSlug(currentVariant))
-    : undefined;
-  const titleSuffix = selectedVariant ? ` - ${selectedVariant.modelName}` : "";
-  const title = product.seo?.title || `${product.name}${titleSuffix} | Horizon India Technologies`;
-  return {
-    title,
-    description: product.seo?.description || product.shortDescription || product.description,
-    keywords: product.seo?.keywords,
-    openGraph: {
-      title,
-      description: product.seo?.description || product.shortDescription || product.description,
-      images: product.seo?.ogImage ? [{ url: product.seo.ogImage }] : [],
-    },
-  };
+  const variant = searchParams.variant ? findVariant(product, searchParams.variant) : undefined;
+  const model = variant?.modelName || product.model;
+  const specs = keySpecs(variant?.specs || product.specs, 2)
+    .map((s) => `${s.label}: ${s.value}`)
+    .join(". ");
+  const description =
+    product.seo?.description ||
+    [product.shortDescription || product.name, specs].filter(Boolean).join(" ").slice(0, 300);
+  return pageMetadata({
+    title: product.seo?.title || (model && !product.name.includes(model) ? `${product.name} ${model}` : product.name),
+    description,
+    // Every model URL (?variant=) canonicalises to the family page.
+    path: `/products/${product.categorySlug || params.category}/${product.slug}`,
+    image: product.seo?.ogImage || product.image || undefined,
+  });
 }
 
-export default async function ProductPage({
-  params,
-  searchParams,
-}: {
-  params: { category: string; product: string };
-  searchParams?: { variant?: string };
-}) {
-  const categorySlug = params.category;
-  const productSlug = params.product;
+export default async function ProductPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+  const product = await getProductBySlug(params.product);
+  if (!product) notFound();
 
-  const categories = await getCategories();
-  const product = await getProductBySlug(productSlug);
-
-  if (!product) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="text-center">
-          <h1 className="mb-4 text-4xl font-bold">404</h1>
-          <p className="mb-4 text-xl text-muted-foreground">Product not found</p>
-          <Link href="/products" className="text-primary underline hover:text-primary/90">
-            Back to Products
-          </Link>
-        </div>
-      </div>
-    );
+  // One URL per product: a product reached under the wrong category moves to its own.
+  if (product.categorySlug && product.categorySlug !== params.category) {
+    const qs = searchParams.variant ? `?variant=${encodeURIComponent(searchParams.variant)}` : "";
+    permanentRedirect(`/products/${product.categorySlug}/${product.slug}${qs}`);
   }
 
-  const cat = categories.find((c) => c.slug === categorySlug) || {
-    slug: categorySlug,
-    name: product.category || categorySlug,
-    description: '',
-    icon: 'Package',
-    image: '',
-    productCount: 0,
-  };
+  const [categories, siblings] = await Promise.all([getCategories(), getProducts(product.categorySlug)]);
+  const cat = categories.find((c) => c.slug === product.categorySlug);
+  const path = `/products/${product.categorySlug}/${product.slug}`;
 
-  const allProds = await getProducts(categorySlug);
-  const relatedProducts = allProds
-    .filter((item) => item.id !== product.id)
-    .slice(0, 3);
+  // Same type first, then the rest of the category; instruments before accessory listings.
+  const related = siblings
+    .filter((p) => p.id !== product.id)
+    .sort(
+      (a, b) =>
+        Number(b.subCategory === product.subCategory) - Number(a.subCategory === product.subCategory) ||
+        Number(a.isAccessory) - Number(b.isAccessory),
+    )
+    .slice(0, 4)
+    .map(toCatalogueItem);
 
-  // Generate structured data for ProductGroup
-  const structuredData = {
+  const brand = product.brand ? { "@type": "Brand", name: product.brand } : undefined;
+  const structured = {
     "@context": "https://schema.org",
-    "@type": "ProductGroup",
-    "name": product.name,
-    "description": product.shortDescription || product.description,
-    "brand": {
-      "@type": "Brand",
-      "name": product.brand || "FIE"
-    },
-    "hasVariant": product.variants?.map((v: any) => ({
-      "@type": "Product",
-      "name": v.modelName,
-      "model": v.modelName,
-      "description": v.shortDescription || product.shortDescription,
-    })) || []
-  };
-
-  const breadcrumbStructuredData = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Catalogue", item: `${SITE_URL}/products` },
-      { "@type": "ListItem", position: 3, name: cat.name, item: `${SITE_URL}/products/${cat.slug}` },
-      { "@type": "ListItem", position: 4, name: product.name, item: `${SITE_URL}/products/${cat.slug}/${product.slug}` },
-    ],
+    "@type": product.variants.length > 1 ? "ProductGroup" : "Product",
+    name: product.name,
+    description: product.shortDescription || product.description,
+    url: absoluteUrl(path),
+    image: product.gallery.map((g) => g.src),
+    category: [product.category, product.subCategory].filter(Boolean).join(" > "),
+    ...(brand ? { brand } : {}),
+    ...(product.variants.length > 1
+      ? {
+          productGroupID: product.slug,
+          hasVariant: product.variants.map((v) => ({
+            "@type": "Product",
+            name: `${product.name} ${v.modelName}`,
+            model: v.modelName,
+            sku: v.modelName,
+            url: absoluteUrl(`${path}?variant=${toSlug(v.modelName)}`),
+            ...(brand ? { brand } : {}),
+            additionalProperty: keySpecs(v.specs, 4).map((s) => ({ "@type": "PropertyValue", name: s.label, value: s.value })),
+          })),
+        }
+      : {
+          model: product.variants[0]?.modelName || product.model || undefined,
+          additionalProperty: keySpecs(product.variants[0]?.specs || product.specs, 4).map((s) => ({
+            "@type": "PropertyValue",
+            name: s.label,
+            value: s.value,
+          })),
+        }),
+    manufacturer: brand ? { "@type": "Organization", name: product.brand } : undefined,
+    seller: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
   };
 
   return (
-    <div className="bg-background min-h-screen pt-6 md:pt-10 pb-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData) }}
-      />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-12">
-        <AnimatedSection>
-          <div className="flex items-center flex-wrap gap-1.5 text-xs font-medium text-muted-foreground mb-6 md:mb-10">
-            <Link href="/" className="hover:text-hero-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">Home</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <Link href="/products" className="hover:text-hero-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">Catalogue</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <Link href={`/products/${cat.slug}`} className="hover:text-hero-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
-              {cat.name}
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-foreground">{product.name}</span>
-          </div>
-        </AnimatedSection>
-
-        <AnimatedSection>
-          <ProductFamilyClient
-            product={product}
-            initialVariant={searchParams?.variant}
-            comparison={
-              (product.variants?.length || 0) > 1 ? <ComparisonTable variants={product.variants || []} /> : undefined
-            }
-          />
-        </AnimatedSection>
-
-
-        {relatedProducts.length > 0 && (
-          <AnimatedSection className="mt-16 md:mt-24 pt-12 md:pt-16 border-t border-border">
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6 md:mb-8">More in {cat.name}</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-              {relatedProducts.map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/products/${item.categorySlug}/${item.slug}`}
-                  className="group bg-card border border-border rounded-xl overflow-hidden flex flex-col transition-all duration-300 hover:border-hero-accent/50 hover:shadow-card-hover outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <ProductPhoto
-                    src={item.image}
-                    alt={item.name}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"
-                    interactive
-                  />
-                  <div className="p-6 flex flex-col flex-1 border-t border-border">
-                    {item.subCategory && <p className="text-xs font-medium text-hero-accent mb-1">{item.subCategory}</p>}
-                    <h3 className="text-lg font-bold text-foreground group-hover:text-hero-accent transition-colors leading-snug mb-1">
-                      {item.name}
-                    </h3>
-                    <p className="text-muted-foreground text-xs mt-1 line-clamp-1">{item.model}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </AnimatedSection>
-        )}
-
-        <AnimatedSection className="mt-16 md:mt-24">
-          <InlineCtaBlock
-            title="Need help choosing a test method?"
-            description="Share your sample type, throughput and target standard. We'll recommend the right machine and accessories."
-            primaryCta="Get a recommendation"
-            secondaryCta="Call an engineer"
-          />
-        </AnimatedSection>
+    <div className="mx-auto max-w-[1320px] px-4 pb-16 pt-6 sm:px-6 md:pt-8 lg:px-8">
+      <JsonLd data={structured} />
+      <div className="mb-6 md:mb-8">
+        <Breadcrumbs
+          currentPath={path}
+          items={[
+            { name: "Catalogue", href: "/products" },
+            { name: cat?.name || product.category, href: `/products/${product.categorySlug}` },
+            { name: product.name },
+          ]}
+        />
       </div>
 
+      <ProductFamilyClient product={product} initialVariant={searchParams.variant} />
+
+      {related.length > 0 && (
+        <section aria-labelledby="related-title" className="mt-16 border-t border-border pt-12 md:mt-20 md:pt-14">
+          <h2 id="related-title" className="mb-6 font-heading text-2xl font-bold text-primary md:text-3xl">
+            More in {cat?.name || product.category}
+          </h2>
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {related.map((item) => (
+              <li key={item.id}>
+                <ProductCard item={item} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="mt-16 md:mt-20">
+        <InlineCtaBlock
+          title="Need help choosing a test method?"
+          description="Share your sample type, throughput and target standard. We will recommend the right machine and accessories."
+          primaryCta="Get a recommendation"
+          secondaryCta="Call an engineer"
+        />
+      </div>
     </div>
   );
 }

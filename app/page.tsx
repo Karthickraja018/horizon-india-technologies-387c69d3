@@ -1,46 +1,47 @@
-import HomeDiscovery, { type CatalogueItem } from "@/components/home/HomeDiscovery";
-import TrustBar from "@/components/home/TrustBar";
+import HomeDiscovery from "@/components/home/HomeDiscovery";
+import CredibilityStrip from "@/components/home/CredibilityStrip";
+import IndustriesSection from "@/components/home/IndustriesSection";
 import ServicesSection from "@/components/home/ServicesSection";
-import Testimonials from "@/components/home/Testimonials";
 import CTABand from "@/components/home/CTABand";
-import type { Metadata } from "next";
-
 import { getCategories, getProducts } from "@/lib/api";
+import { catalogueStats, curatedSelection, sortCatalogue, toCatalogueItem, type CatalogueItem } from "@/lib/catalogue";
+import { industriesWithCounts } from "@/lib/industries";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Horizon India Technologies | Industrial Testing Equipment Supplier Tamil Nadu",
-  description:
-    "Horizon India Technologies – trusted supplier of material testing, metrology & quality control equipment in Tamil Nadu. Precision calibration services.",
+export const metadata = {
+  ...pageMetadata({
+    title: "Material Testing Equipment Supplier in Tamil Nadu",
+    description:
+      "Hardness testers, universal testing machines, impact testers, microscopes and profile projectors, with installation, calibration and service from Karur and Coimbatore.",
+    path: "/",
+  }),
+  // The home page uses the full default title rather than the "| Horizon..." template.
+  title: { absolute: "Horizon India Technologies | Material Testing Equipment, Tamil Nadu" },
 };
+
+const PER_CATEGORY = 4;
 
 export default async function HomePage() {
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
+  const items = sortCatalogue(products.filter((p) => p.categorySlug).map(toCatalogueItem));
+  const stats = catalogueStats(products, categories);
 
-  // Only what the home page lists and searches, so the client bundle stays small.
-  const catalogue: CatalogueItem[] = products.map((p) => {
-    const variantModels = (p.variants || []).map((v) => v.modelName).filter(Boolean);
-    return {
-      id: p.id,
-      name: p.name,
-      slug: p.slug,
-      categorySlug: p.categorySlug,
-      categoryName: p.category,
-      subCategory: p.subCategory || undefined,
-      image: typeof p.image === "string" && p.image ? p.image : undefined,
-      models: variantModels.length > 0 ? variantModels : p.model ? [p.model] : [],
-    };
-  });
+  // Largest range first in the showcase: it is the most common enquiry.
+  const showcase = [...categories].sort((a, b) => b.modelCount - a.modelCount);
 
-  // Instruments before accessory listings; otherwise the API's alphabetical order.
-  const isAccessory = (item: CatalogueItem) => /accessor/i.test(item.name);
-  catalogue.sort((a, b) => Number(isAccessory(a)) - Number(isAccessory(b)));
+  // Only what the home page shows is sent to the browser.
+  const byCategory: Record<string, CatalogueItem[]> = {};
+  for (const c of showcase) {
+    const inCat = items.filter((i) => i.categorySlug === c.slug && !i.isAccessory);
+    byCategory[c.slug] = [...inCat.filter((i) => i.isFeatured), ...inCat.filter((i) => !i.isFeatured)].slice(0, PER_CATEGORY);
+  }
 
   return (
     <>
-      <HomeDiscovery categories={categories} products={catalogue} />
-      <TrustBar />
+      <HomeDiscovery categories={showcase} curated={curatedSelection(items, showcase, 8)} byCategory={byCategory} stats={stats} />
+      <CredibilityStrip stats={stats} />
+      <IndustriesSection industries={industriesWithCounts(items)} />
       <ServicesSection />
-      <Testimonials />
       <CTABand />
     </>
   );

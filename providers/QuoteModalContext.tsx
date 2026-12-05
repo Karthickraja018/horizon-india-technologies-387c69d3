@@ -3,9 +3,13 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
 export interface QuotePrefill {
+  /** CMS product id, so the lead links to the product. */
+  productId?: string;
   productName?: string;
   model?: string;
   category?: string;
+  /** Defaults to a product quotation. */
+  type?: "quote" | "consultation";
 }
 
 interface QuoteModalContextValue {

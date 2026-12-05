@@ -1,79 +1,61 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import ProductPhoto from "@/components/products/ProductPhoto";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, Download, MessageCircle, Phone } from "lucide-react";
 import QuoteButton from "@/components/products/QuoteButton";
 import AccessoriesList from "@/components/products/AccessoriesList";
 import SpecsTable from "@/components/products/SpecsTable";
+import ComparisonTable from "@/components/products/ComparisonTable";
+import ProductGallery from "@/components/products/ProductGallery";
+import { keySpecs } from "@/lib/specs";
+import { CONTACT, whatsappLink } from "@/lib/site";
 import { cn, toSlug } from "@/lib/utils";
 import { trackEvent } from "@/lib/gtag";
+import { findVariant } from "@/lib/variants";
+import type { Product } from "@/types";
 
-const CHIP_LIMIT = 12; // more variants than this fall back to a dropdown
+const CHIP_LIMIT = 12; // more models than this use a select
 
 type Section = { id: string; label: string };
 
-export default function ProductFamilyClient({
-  product,
-  initialVariant,
-  comparison,
-}: {
-  product: any;
-  initialVariant?: string;
-  /** Server-rendered model comparison, shown right after the specifications. */
-  comparison?: ReactNode;
-}) {
-  const variants: any[] = product.variants || [];
+export default function ProductFamilyClient({ product, initialVariant }: { product: Product; initialVariant?: string }) {
+  const variants = product.variants;
+  const [activeId, setActiveId] = useState(() => findVariant(product, initialVariant)?.id || "");
+  const selected = variants.find((v) => v.id === activeId) || variants[0];
+  const currentModel = selected?.modelName || product.model || product.name;
 
-  const [activeVariantId, setActiveVariantId] = useState<string>(() => {
-    const wanted = initialVariant ? toSlug(initialVariant) : "";
-    const match =
-      (wanted && variants.find((v) => v.id === initialVariant || toSlug(v.modelName || "") === wanted)) ||
-      variants.find((v) => v.featuredVariant) ||
-      variants[0];
-    return match?.id || "";
-  });
-
-  const selectedVariant = variants.find((v) => v.id === activeVariantId) || variants[0] || {};
-  const currentModel = selectedVariant.modelName || product.model || product.name;
-
-  // Keep ?variant= in the URL so a configuration can be shared or bookmarked.
+  // Keep ?variant= in the URL so a model can be shared, bookmarked or quoted.
   const selectVariant = (id: string) => {
-    setActiveVariantId(id);
+    setActiveId(id);
     const v = variants.find((x) => x.id === id);
-    if (v && typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.searchParams.set("variant", toSlug(v.modelName || v.id));
-      window.history.replaceState(null, "", url.toString());
-    }
+    if (!v) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("variant", toSlug(v.modelName || v.id));
+    window.history.replaceState(window.history.state, "", url.toString());
+    trackEvent("select_model", { product: product.name, model: v.modelName });
   };
 
-  const specifications = useMemo(() => {
-    const own: Record<string, string> = { ...(selectedVariant.specifications || {}) };
-    if (selectedVariant.majorLoads && !own["Test loads"]) own["Test loads"] = selectedVariant.majorLoads;
-    if (selectedVariant.minorLoads && !own["Minor loads"]) own["Minor loads"] = selectedVariant.minorLoads;
-    if (selectedVariant.resolution && !own["Resolution"]) own["Resolution"] = selectedVariant.resolution;
-    const inherited = Object.fromEntries(Object.entries(product.specifications || {}).filter(([k]) => !(k in own)));
-    return { ...own, ...inherited } as Record<string, string>;
-  }, [selectedVariant, product.specifications]);
+  const specs = selected ? selected.specs : product.specs;
+  const summary = keySpecs(specs, 4);
+  const images = selected && selected.images.length > 0 ? [...selected.images, ...product.gallery] : product.gallery;
+  const features = selected && selected.features.length > 0 ? selected.features : product.features;
+  const standards = (selected && selected.standards.length > 0 ? selected.standards : product.standardsSupported).filter(Boolean);
+  const accessories = selected && selected.accessories.length > 0 ? selected.accessories : product.accessories;
+  const pdfUrl = selected?.pdfUrl || product.pdfUrl;
+  const lead = selected?.shortDescription || product.shortDescription;
 
-  const variantImages: any[] = selectedVariant.images || [];
-  const heroImage = variantImages[0]?.media?.url || variantImages[0]?.image?.url || product.image;
+  const comparisonColumns = useMemo(
+    () => variants.map((v) => ({ id: v.id, title: v.modelName, subtitle: v.type, specs: v.specs })),
+    [variants],
+  );
 
-  const features: string[] =
-    selectedVariant.features?.length > 0 ? selectedVariant.features.map((f: any) => f.feature ?? f) : product.features || [];
-
-  const standards: string[] = (
-    selectedVariant.standards?.length > 0 ? selectedVariant.standards.map((s: any) => s.standard ?? s) : product.standardsSupported || []
-  ).filter((s: string) => s && s.trim());
-
-  const applications: string[] = (Array.isArray(product.applications) ? product.applications : []).filter((a: string) => a && a.trim());
-
-  const accessories = selectedVariant.accessories?.length > 0 ? selectedVariant.accessories : product.accessories || [];
-  const pdfUrl = selectedVariant.downloadablePDF?.url || product.pdf?.url;
-
-  const description = selectedVariant.shortDescription || product.shortDescription;
+  const sections: Section[] = [
+    { id: "specifications", label: "Specifications" },
+    ...(variants.length > 1 ? [{ id: "compare", label: "Compare models" }] : []),
+    ...(accessories.length > 0 ? [{ id: "accessories", label: "Accessories" }] : []),
+    ...(product.applications.length > 0 || standards.length > 0 ? [{ id: "applications", label: "Applications & standards" }] : []),
+  ];
 
   const facts = [
     { label: "Brand", value: product.brand },
@@ -81,100 +63,68 @@ export default function ProductFamilyClient({
     { label: "Models", value: variants.length > 1 ? String(variants.length) : "" },
   ].filter((f) => f.value);
 
-  const sections: Section[] = [
-    { id: "specifications", label: "Specifications" },
-    ...(comparison ? [{ id: "compare", label: "Compare models" }] : []),
-    ...(accessories.length > 0 ? [{ id: "accessories", label: "Accessories" }] : []),
-    ...(applications.length > 0 || standards.length > 0 ? [{ id: "applications", label: "Applications" }] : []),
-  ];
-
-  const whatsappHref = `https://wa.me/919751458300?text=${encodeURIComponent(
-    `Hi, I'd like a quote for the ${product.name} (${currentModel}).`,
-  )}`;
-
   return (
     <>
-      <div className="grid lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-        {/* Image */}
-        <div className="lg:col-span-6 lg:sticky lg:top-28">
-          <ProductPhoto
-            key={heroImage}
-            src={heroImage}
-            alt={`${product.name}, model ${currentModel}`}
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="sm:aspect-square border border-border rounded-xl"
-            inset="lg"
-            priority
-          />
+      <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:sticky lg:top-[96px] lg:col-span-6">
+          <ProductGallery images={images} title={`${product.name}, model ${currentModel}`} />
         </div>
 
-        {/* Details */}
-        <div className="lg:col-span-6 flex flex-col min-w-0">
-          {product.categorySlug && (
-            <Link
-              href={`/products/${product.categorySlug}`}
-              className="self-start text-sm font-medium text-hero-accent hover:text-hero-accent-hover mb-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {product.subCategory || product.category}
+        <div className="flex min-w-0 flex-col lg:col-span-6">
+          {product.subCategory && (
+            <Link href={`/products/${product.categorySlug}?type=${encodeURIComponent(product.subCategory)}`} className="self-start text-sm font-semibold text-accent hover:text-accent-hover hover:underline underline-offset-2">
+              {product.subCategory}
             </Link>
           )}
-          <h1 className="text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-foreground leading-[1.1] mb-3">{product.name}</h1>
-          <p className="text-sm text-muted-foreground mb-6">
+          <h1 className="mt-2 font-heading text-3xl font-bold leading-[1.1] tracking-tight text-primary sm:text-4xl [text-wrap:balance]">{product.name}</h1>
+          <p className="mt-2 text-[15px] text-muted-foreground" aria-live="polite">
             Model <span className="font-semibold text-foreground">{currentModel}</span>
+            {selected?.type && <> · {selected.type}</>}
           </p>
 
-          {description && <p className="text-base md:text-lg text-foreground leading-relaxed mb-4">{description}</p>}
-          {product.description && product.description !== description && (
-            <p className="text-sm md:text-base text-muted-foreground leading-relaxed mb-6 max-w-prose">{product.description}</p>
-          )}
+          {lead && <p className="mt-5 text-base leading-relaxed text-foreground md:text-lg">{lead}</p>}
 
-          {facts.length > 0 && (
-            <dl className="flex flex-wrap gap-x-8 gap-y-3 py-4 mb-6 border-y border-border">
-              {facts.map((f) => (
-                <div key={f.label}>
-                  <dt className="text-xs text-muted-foreground">{f.label}</dt>
-                  <dd className="text-sm font-semibold text-foreground">{f.value}</dd>
+          {summary.length > 0 && (
+            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border" aria-label={`Key specifications for ${currentModel}`}>
+              {summary.map((s) => (
+                <div key={s.id} className="bg-background p-3.5 sm:p-4">
+                  <dt className="text-sm text-muted-foreground">{s.label}</dt>
+                  <dd className="mt-0.5 font-heading text-[15px] font-bold leading-snug text-primary sm:text-base">{s.value}</dd>
                 </div>
               ))}
             </dl>
           )}
 
-          {/* Model selector */}
           {variants.length > 1 && (
-            <fieldset className="mb-6">
-              <legend className="text-sm font-semibold text-foreground mb-3">
+            <fieldset className="mt-6">
+              <legend className="mb-3 text-sm font-semibold text-foreground">
                 Choose a model <span className="font-normal text-muted-foreground">({variants.length})</span>
               </legend>
               {variants.length <= CHIP_LIMIT ? (
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Model">
+                <div className="flex flex-wrap gap-2">
                   {variants.map((v) => {
-                    const on = v.id === activeVariantId;
+                    const on = v.id === activeId;
                     return (
-                      <button
+                      <label
                         key={v.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        onClick={() => selectVariant(v.id)}
                         className={cn(
-                          "inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg border text-sm font-semibold text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                          on
-                            ? "border-hero-accent bg-hero-accent/10 text-foreground"
-                            : "border-border bg-background text-foreground hover:border-hero-accent/50",
+                          "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-md border px-3.5 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                          on ? "border-primary bg-primary/[0.04] text-primary" : "border-border text-foreground hover:border-primary/40",
                         )}
                       >
-                        {on && <Check className="w-3.5 h-3.5 text-hero-accent shrink-0" aria-hidden />}
+                        <input type="radio" name="model" value={v.id} checked={on} onChange={() => selectVariant(v.id)} className="sr-only" />
+                        {on && <Check className="h-4 w-4 shrink-0" aria-hidden />}
                         {v.modelName}
-                      </button>
+                      </label>
                     );
                   })}
                 </div>
               ) : (
                 <select
                   aria-label="Model"
-                  className="w-full h-12 px-3.5 bg-background border border-border rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-hero-accent"
-                  value={activeVariantId}
+                  value={activeId}
                   onChange={(e) => selectVariant(e.target.value)}
+                  className="h-12 w-full rounded-md border border-input bg-background px-3.5 text-[15px] font-medium"
                 >
                   {variants.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -183,53 +133,71 @@ export default function ProductFamilyClient({
                   ))}
                 </select>
               )}
-              {selectedVariant.type && (
-                <p className="mt-3 text-sm text-muted-foreground" aria-live="polite">
-                  {selectedVariant.type}
-                </p>
-              )}
             </fieldset>
           )}
 
-          {/* Actions */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-8">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <QuoteButton
+              productId={product.id}
               productName={product.name}
               model={currentModel}
               category={product.category}
-              className="flex-1 btn-primary h-12 text-sm"
+              className="btn-primary h-12 flex-1 px-5 text-[15px]"
             >
-              Request a quote for {currentModel.length > 22 ? "this model" : currentModel}
+              Request a quote{currentModel.length <= 22 ? ` for ${currentModel}` : ""}
             </QuoteButton>
             <div className="flex gap-3">
               <a
-                href={whatsappHref}
+                href={whatsappLink(`Hi, I'd like a quote for the ${product.name} (model ${currentModel}).`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackEvent("whatsapp_click", { source: "product_page", product: product.name })}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 h-12 px-5 rounded-md border border-border bg-card text-sm font-semibold text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => trackEvent("whatsapp_click", { source: "product_page", product: product.name, model: currentModel })}
+                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-md border border-border px-5 text-[15px] font-semibold text-foreground hover:border-primary/40 sm:flex-none"
               >
-                <MessageCircle className="w-4 h-4 text-[#25D366]" aria-hidden /> WhatsApp
+                <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
               </a>
               <a
-                href="tel:+919751458300"
-                aria-label="Call Horizon India Technologies"
-                className="inline-flex items-center justify-center h-12 w-12 rounded-md border border-border bg-card text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                href={CONTACT.phoneHref}
+                aria-label={`Call ${CONTACT.phoneDisplay}`}
+                className="inline-flex h-12 w-12 items-center justify-center rounded-md border border-border text-foreground hover:border-primary/40"
               >
-                <Phone className="w-4 h-4" aria-hidden />
+                <Phone className="h-4 w-4" aria-hidden />
               </a>
             </div>
           </div>
 
+          {pdfUrl && (
+            <a
+              href={pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent("datasheet_download", { product: product.name, model: currentModel })}
+              className="mt-4 inline-flex items-center gap-2 self-start rounded-sm text-sm font-semibold text-accent hover:text-accent-hover hover:underline underline-offset-2"
+            >
+              <Download className="h-4 w-4" aria-hidden /> Download datasheet (PDF)
+            </a>
+          )}
+
+          {facts.length > 0 && (
+            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-t border-border pt-5">
+              {facts.map((f) => (
+                <div key={f.label}>
+                  <dt className="text-sm text-muted-foreground">{f.label}</dt>
+                  <dd className="text-[15px] font-semibold text-foreground">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
           {features.length > 0 && (
-            <section aria-labelledby="features-heading">
-              <h2 id="features-heading" className="text-base font-semibold text-foreground mb-4">
+            <section aria-labelledby="features-heading" className="mt-8">
+              <h2 id="features-heading" className="text-base font-semibold text-foreground">
                 Key features
               </h2>
-              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
-                {features.map((f, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-sm text-foreground leading-relaxed">
-                    <Check className="w-4 h-4 mt-0.5 text-hero-accent shrink-0" aria-hidden />
+              <ul className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                {features.map((f) => (
+                  <li key={f} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-foreground">
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden />
                     <span>{f}</span>
                   </li>
                 ))}
@@ -237,59 +205,56 @@ export default function ProductFamilyClient({
             </section>
           )}
 
-          {pdfUrl && (
-            <a
-              href={pdfUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-8 self-start inline-flex items-center gap-2 text-sm font-semibold text-hero-accent hover:text-hero-accent-hover rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Download className="w-4 h-4" aria-hidden /> Download brochure (PDF)
-            </a>
+          {product.description && product.description !== lead && (
+            <p className="mt-8 max-w-prose text-[15px] leading-relaxed text-muted-foreground">{product.description}</p>
           )}
         </div>
       </div>
 
-      {/* In-page navigation */}
       {sections.length > 1 && <SectionNav sections={sections} />}
 
-      <section id="specifications" className="scroll-mt-40 pt-12 md:pt-16">
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Specifications</h2>
-        <p className="text-sm text-muted-foreground mb-6 md:mb-8">
-          For model <span className="font-semibold text-foreground">{currentModel}</span>
+      <section id="specifications" aria-labelledby="specs-title" className="scroll-mt-[136px] pt-10 md:pt-14">
+        <h2 id="specs-title" className="font-heading text-2xl font-bold text-primary md:text-3xl">
+          Specifications
+        </h2>
+        <p className="mb-6 mt-1.5 text-[15px] text-muted-foreground">
+          Model <span className="font-semibold text-foreground">{currentModel}</span>
           {variants.length > 1 && ". Choose another model above to update this table."}
         </p>
         <div className="max-w-4xl">
-          {Object.keys(specifications).length > 0 ? (
-            <SpecsTable key={activeVariantId} specifications={specifications} />
+          {specs.length > 0 ? (
+            <SpecsTable key={activeId} rows={specs} caption={`Specifications of ${product.name}, model ${currentModel}`} />
           ) : (
-            <p className="text-sm text-muted-foreground">Detailed specifications are available on request.</p>
+            <p className="text-[15px] text-muted-foreground">Detailed specifications are available on request.</p>
           )}
         </div>
       </section>
 
-      {comparison && (
-        <section id="compare" className="scroll-mt-40 pt-16 md:pt-20">
-          {comparison}
+      {variants.length > 1 && (
+        <section id="compare" aria-labelledby="compare-title" className="scroll-mt-[136px] pt-12 md:pt-16">
+          <h2 id="compare-title" className="mb-2 font-heading text-2xl font-bold text-primary md:text-3xl">
+            Compare models
+          </h2>
+          <ComparisonTable columns={comparisonColumns} caption={`Specification comparison of ${variants.length} ${product.name} models`} firstColumnLabel="Model" />
         </section>
       )}
 
       {accessories.length > 0 && (
-        <section id="accessories" className="scroll-mt-40 pt-16 md:pt-20">
+        <section id="accessories" className="scroll-mt-[136px] pt-12 md:pt-16">
           <AccessoriesList accessories={accessories} />
         </section>
       )}
 
-      {(applications.length > 0 || standards.length > 0) && (
-        <section id="applications" className="scroll-mt-40 pt-16 md:pt-20 grid md:grid-cols-2 gap-10 lg:gap-16">
-          {applications.length > 0 && (
+      {(product.applications.length > 0 || standards.length > 0) && (
+        <section id="applications" className="scroll-mt-[136px] grid gap-10 pt-12 md:grid-cols-2 md:pt-16 lg:gap-16">
+          {product.applications.length > 0 && (
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6">Applications</h2>
-              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
-                {applications.map((a, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-sm text-foreground leading-relaxed">
-                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-hero-accent shrink-0" aria-hidden />
-                    {a.trim()}
+              <h2 className="mb-5 font-heading text-2xl font-bold text-primary">Applications</h2>
+              <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                {product.applications.map((a) => (
+                  <li key={a} className="flex items-start gap-2.5 text-[15px] text-foreground">
+                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
+                    {a}
                   </li>
                 ))}
               </ul>
@@ -297,11 +262,11 @@ export default function ProductFamilyClient({
           )}
           {standards.length > 0 && (
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6">Standards</h2>
+              <h2 className="mb-5 font-heading text-2xl font-bold text-primary">Standards</h2>
               <ul className="flex flex-wrap gap-2">
-                {standards.map((s, i) => (
-                  <li key={i} className="inline-flex items-center px-3 py-1.5 rounded-md border border-border bg-card text-sm font-medium text-foreground">
-                    {s.trim()}
+                {standards.map((s) => (
+                  <li key={s} className="inline-flex items-center rounded-md border border-border px-3 py-1.5 text-sm font-medium text-foreground">
+                    {s}
                   </li>
                 ))}
               </ul>
@@ -324,33 +289,26 @@ function SectionNav({ sections }: { sections: Section[] }) {
         const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible[0]) setActive(visible[0].target.id);
       },
-      { rootMargin: "-160px 0px -55% 0px" },
+      { rootMargin: "-140px 0px -55% 0px" },
     );
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [sections]);
 
   return (
-    <nav
-      aria-label="On this page"
-      className="sticky top-[88px] z-30 mt-12 md:mt-16 -mx-4 sm:-mx-6 lg:-mx-12 px-4 sm:px-6 lg:px-12 bg-background/95 backdrop-blur border-y border-border"
-    >
-      <ul className="flex gap-1 overflow-x-auto scrollbar-none">
+    <nav aria-label="On this page" className="sticky top-[72px] z-30 -mx-4 mt-10 border-y border-border bg-background px-4 sm:-mx-6 sm:px-6 md:mt-14 lg:-mx-8 lg:px-8">
+      <ul className="scrollbar-none flex gap-1 overflow-x-auto">
         {sections.map((s) => (
           <li key={s.id} className="shrink-0">
             <a
               href={`#${s.id}`}
               aria-current={active === s.id ? "true" : undefined}
               className={cn(
-                "relative inline-flex items-center h-12 px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                active === s.id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                "relative inline-flex h-12 items-center px-3 text-sm font-medium",
+                active === s.id ? "text-primary after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-accent" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {s.label}
-              <span
-                className={cn("absolute left-3 right-3 bottom-0 h-0.5 rounded-full transition-colors", active === s.id ? "bg-hero-accent" : "bg-transparent")}
-                aria-hidden
-              />
             </a>
           </li>
         ))}

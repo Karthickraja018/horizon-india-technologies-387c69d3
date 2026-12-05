@@ -1,197 +1,125 @@
-"use client";
-
-/* Hallmark · component: CalibrationPage · genre: modern-minimal · theme: catalog (preserved) 
- * states: default · hover · focus 
- * contrast: pass
- */
-
-import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { Download, ShieldCheck, ChevronRight, Send, CheckCircle2 } from "lucide-react";
-import AnimatedSection from "@/components/common/AnimatedSection";
+import PageHeader from "@/components/common/PageHeader";
+import CalibrationForm from "@/components/forms/CalibrationForm";
+import { pageMetadata } from "@/lib/seo";
+import { CONTACT } from "@/lib/site";
 
-const calibrationRows = [
-  { equipment: "Hardness Testers", standard: "ASTM E18 / IS 1586", turnaround: "24-48 hrs" },
-  { equipment: "Universal Testing Machines", standard: "ASTM E4", turnaround: "48-72 hrs" },
-  { equipment: "Impact Testing Machines", standard: "ASTM E23 / IS 1757", turnaround: "48-72 hrs" },
-  { equipment: "Metrology Instruments", standard: "Standard Traceable", turnaround: "24-72 hrs" },
-  { equipment: "NDT Instruments", standard: "ASTM / ISO Methods", turnaround: "48-96 hrs" },
+export const metadata = pageMetadata({
+  title: "Calibration Services in Chennai, Coimbatore & Tamil Nadu",
+  description:
+    "Request calibration of hardness testers, universal testing machines, impact testers and measuring instruments in Chennai, Coimbatore, Karur and across Tamil Nadu.",
+  path: "/services/calibration-services-chennai",
+});
+
+/**
+ * Scope rows carried over from the previous page. Turnaround times and accreditation /
+ * witnessing claims were removed pending owner verification (see docs/website-audit.md).
+ */
+const SCOPE = [
+  { equipment: "Hardness testers", standard: "ASTM E18 / IS 1586" },
+  { equipment: "Universal testing machines", standard: "ASTM E4" },
+  { equipment: "Impact testing machines", standard: "ASTM E23 / IS 1757" },
+  { equipment: "Metrology instruments", standard: "Traceable to national standards" },
 ];
 
-const witnessBodies = ["IBR", "Lloyds", "TUV", "BVQI", "DNV", "RITES"];
+const STEPS = [
+  { title: "Send equipment details", body: "Type, make, model, serial number and where it is installed." },
+  { title: "Scope confirmed", body: "We confirm the scales or ranges, reference method, schedule and quotation in writing." },
+  { title: "Calibration", body: "Carried out at your site or ours, depending on the equipment." },
+  { title: "Report issued", body: "You receive the calibration report for your quality records." },
+];
 
-export default function CalibrationServicesChennaiPage() {
-  const [form, setForm] = useState({
-    equipmentName: "",
-    serialNo: "",
-    location: "",
-    urgency: "Standard",
-  });
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSubmitted(true);
-  };
-
+export default function CalibrationServicesPage() {
   return (
-    <div className="bg-background min-h-screen pt-8 md:pt-16 pb-16">
-      <div className="container mx-auto px-6 lg:px-12">
-        {/* Breadcrumb */}
-        <AnimatedSection>
-          <div className="flex items-center flex-wrap gap-2 text-xs font-medium text-muted-foreground mb-12">
-            <Link href="/" className="hover:text-hero-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">Home</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <Link href="/services" className="hover:text-hero-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">Services</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-foreground">Calibration</span>
-          </div>
-        </AnimatedSection>
+    <>
+      <PageHeader
+        crumbs={[{ name: "Services", href: "/services" }, { name: "Calibration" }]}
+        path="/services/calibration-services-chennai"
+        eyebrow="Calibration services"
+        title="Calibration of testing and measuring equipment in Tamil Nadu"
+        lead="For hardness testers, universal testing machines, impact testers and measuring instruments in Chennai, Coimbatore, Karur and surrounding industrial areas."
+      />
 
-        {/* Hero */}
-        <AnimatedSection className="mb-20">
-          <div className="max-w-4xl">
-            <span className="eyebrow text-hero-accent block mb-4">Precision Services</span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1] mb-6">
-              Precision Calibration Services for South India.
-            </h1>
-            <p className="text-xl text-muted-foreground leading-relaxed">
-              Ensure audit readiness and manufacturing precision. Fast, traceable calibration support across Chennai, Coimbatore, and Tamil Nadu.
-            </p>
-          </div>
-        </AnimatedSection>
-
-        {/* Scope Table */}
-        <AnimatedSection className="mb-24 pt-16 border-t border-border">
-          <div className="mb-10">
-            <span className="eyebrow text-hero-accent block mb-3">Scope of Calibration</span>
-            <h2 className="text-3xl font-bold text-foreground">Standards & Turnaround Times</h2>
-          </div>
-          
-          <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead>
-                  <tr className="bg-muted/50 border-b border-border">
-                    <th className="px-6 py-4 font-bold text-foreground uppercase tracking-widest text-[11px]">Equipment Type</th>
-                    <th className="px-6 py-4 font-bold text-foreground uppercase tracking-widest text-[11px]">Calibration Standard</th>
-                    <th className="px-6 py-4 font-bold text-foreground uppercase tracking-widest text-[11px]">Turnaround</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {calibrationRows.map((row) => (
-                    <tr key={row.equipment} className="hover:bg-muted/20 transition-colors">
-                      <td className="px-6 py-4 font-semibold text-foreground whitespace-nowrap">{row.equipment}</td>
-                      <td className="px-6 py-4 text-muted-foreground">{row.standard}</td>
-                      <td className="px-6 py-4 text-muted-foreground">{row.turnaround}</td>
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5 flex flex-col gap-12">
+            <section aria-labelledby="scope-title">
+              <h2 id="scope-title" className="font-heading text-2xl font-bold text-primary">
+                Scope
+              </h2>
+              <div className="mt-5 overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-left text-[15px]">
+                  <caption className="sr-only">Equipment we calibrate and the reference standard</caption>
+                  <thead className="bg-surface text-sm">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                        Equipment
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                        Reference standard
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </AnimatedSection>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {SCOPE.map((r) => (
+                      <tr key={r.equipment}>
+                        <th scope="row" className="px-4 py-3 font-medium text-foreground">
+                          {r.equipment}
+                        </th>
+                        <td className="px-4 py-3 text-muted-foreground">{r.standard}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">
+                The exact scope and certificate type for your instrument are confirmed before work starts.
+              </p>
+            </section>
 
-        {/* Third Party Witnessing */}
-        <AnimatedSection className="mb-24 pt-16 border-t border-border">
-          <div className="mb-8">
-            <span className="eyebrow text-hero-accent block mb-3">Compliance</span>
-            <h2 className="text-3xl font-bold text-foreground mb-4">Accepted Witnessing Bodies</h2>
-            <p className="text-lg text-muted-foreground max-w-3xl">
-              We support complex calibration programs requiring third-party witnessing for critical projects.
+            <section aria-labelledby="process-title">
+              <h2 id="process-title" className="font-heading text-2xl font-bold text-primary">
+                How it works
+              </h2>
+              <ol className="mt-5 flex flex-col">
+                {STEPS.map((s, i) => (
+                  <li key={s.title} className="grid grid-cols-[2rem_1fr] gap-3 border-t border-border py-4 first:border-t-0 first:pt-0">
+                    <span className="font-heading text-lg font-bold tabular-nums text-accent">{i + 1}</span>
+                    <div>
+                      <h3 className="text-base font-semibold text-foreground">{s.title}</h3>
+                      <p className="mt-0.5 text-[15px] text-muted-foreground">{s.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <p className="text-[15px] text-muted-foreground">
+              Need a repair or annual maintenance instead? See{" "}
+              <Link href="/services" className="font-semibold text-accent underline underline-offset-2 hover:text-accent-hover">
+                all services
+              </Link>{" "}
+              or call{" "}
+              <a href={CONTACT.phoneHref} className="font-semibold text-foreground underline underline-offset-2">
+                {CONTACT.phoneDisplay}
+              </a>
+              .
             </p>
           </div>
-          <div className="flex flex-wrap gap-4">
-            {witnessBodies.map((body) => (
-              <span key={body} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border bg-card text-sm font-bold text-foreground hover:border-hero-accent/50 transition-colors">
-                <CheckCircle2 className="w-4 h-4 text-hero-accent" /> {body}
-              </span>
-            ))}
-          </div>
-        </AnimatedSection>
 
-        {/* Scheduling Form & Download block */}
-        <AnimatedSection className="pt-16 border-t border-border">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16">
-            
-            {/* Form */}
-            <div className="lg:col-span-12 max-w-3xl mx-auto w-full">
-              <span className="eyebrow text-hero-accent block mb-3">Service Request</span>
-              <h2 className="text-3xl font-bold text-foreground mb-8">Schedule a Calibration</h2>
-              
-              <div className="bg-card border border-border rounded-xl p-8 shadow-sm">
-                {submitted ? (
-                  <div className="text-center py-12">
-                    <div className="w-16 h-16 bg-hero-accent/10 border border-hero-accent/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                      <Send className="w-8 h-8 text-hero-accent ml-1" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-foreground mb-2">Request Received</h3>
-                    <p className="text-muted-foreground">Our calibration team will contact you shortly to confirm your slot.</p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="space-y-2">
-                      <label className="block text-xs uppercase tracking-widest font-bold text-foreground">Equipment Name *</label>
-                      <input
-                        type="text"
-                        required
-                        value={form.equipmentName}
-                        onChange={(event) => setForm({ ...form, equipmentName: event.target.value })}
-                        className="w-full bg-background border border-border text-foreground rounded-lg px-4 py-3.5 text-sm focus:outline-none focus:border-hero-accent focus:ring-1 focus:ring-hero-accent/20 transition-all placeholder:text-muted-foreground/50"
-                        placeholder="e.g. Universal Testing Machine 100kN"
-                      />
-                    </div>
-                    <div className="grid sm:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="block text-xs uppercase tracking-widest font-bold text-foreground">Serial No. *</label>
-                        <input
-                          type="text"
-                          required
-                          value={form.serialNo}
-                          onChange={(event) => setForm({ ...form, serialNo: event.target.value })}
-                          className="w-full bg-background border border-border text-foreground rounded-lg px-4 py-3.5 text-sm focus:outline-none focus:border-hero-accent focus:ring-1 focus:ring-hero-accent/20 transition-all placeholder:text-muted-foreground/50"
-                          placeholder="Machine Serial No."
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="block text-xs uppercase tracking-widest font-bold text-foreground">Location *</label>
-                        <input
-                          type="text"
-                          required
-                          value={form.location}
-                          onChange={(event) => setForm({ ...form, location: event.target.value })}
-                          className="w-full bg-background border border-border text-foreground rounded-lg px-4 py-3.5 text-sm focus:outline-none focus:border-hero-accent focus:ring-1 focus:ring-hero-accent/20 transition-all placeholder:text-muted-foreground/50"
-                          placeholder="City / Area"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2 mb-8">
-                      <label className="block text-xs uppercase tracking-widest font-bold text-foreground">Urgency</label>
-                      <div className="relative">
-                        <select
-                          value={form.urgency}
-                          onChange={(event) => setForm({ ...form, urgency: event.target.value })}
-                          className="w-full bg-background border border-border text-foreground rounded-lg px-4 py-3.5 text-sm font-medium focus:outline-none focus:border-hero-accent focus:ring-1 focus:ring-hero-accent/20 transition-all appearance-none"
-                        >
-                          <option>Standard (48-72 hrs)</option>
-                          <option>Priority (24-48 hrs)</option>
-                          <option>Same-day Scheduling (if available)</option>
-                        </select>
-                      </div>
-                    </div>
-                    <button type="submit" className="btn-primary w-full py-3.5 rounded-lg text-sm">
-                      Submit Schedule Request
-                    </button>
-                  </form>
-                )}
-              </div>
+          <section aria-labelledby="request-title" className="lg:col-span-7">
+            <div className="rounded-lg border border-border p-5 sm:p-8">
+              <h2 id="request-title" className="font-heading text-2xl font-bold text-primary">
+                Request a calibration
+              </h2>
+              <p className="mt-1.5 mb-8 text-[15px] text-muted-foreground">
+                We reply with a scope confirmation and quotation.
+              </p>
+              <CalibrationForm equipmentTypes={SCOPE.map((s) => s.equipment)} />
             </div>
-
-            {/* Sidebar Download Removed */}
-            
-          </div>
-        </AnimatedSection>
+          </section>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

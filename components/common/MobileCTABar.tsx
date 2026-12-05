@@ -1,44 +1,35 @@
 "use client";
 
+import { MessageCircle, Phone } from "lucide-react";
 import { useQuoteModal } from "@/providers/QuoteModalContext";
-import { MessageCircle, Phone, FileText } from "lucide-react";
+import { CONTACT, whatsappLink } from "@/lib/site";
+import { trackEvent } from "@/lib/gtag";
 
+/** Phone-only action bar. Layout reserves `pb-20` under the page for it. */
 export default function MobileCTABar() {
   const { openQuoteModal } = useQuoteModal();
-  
-  const handleWhatsApp = () => {
-    window.open(`https://wa.me/919751458300?text=Hi I am interested in your products`, "_blank", "noopener,noreferrer");
-  };
-
-  const handleCall = () => {
-    window.open(`tel:+919751458300`);
-  };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-background border-t border-border shadow-sticky-cta mobile-safe-bottom md:hidden flex items-center justify-between px-4 py-3 gap-3 animate-slide-in-up">
-      <div className="flex gap-2">
-        <button 
-          onClick={handleWhatsApp}
-          className="touch-target rounded-full bg-[#25D366]/10 text-[#25D366] flex items-center justify-center btn-mobile-press flex-shrink-0"
-          aria-label="WhatsApp"
-        >
-          <MessageCircle className="w-5 h-5" />
-        </button>
-        <button 
-          onClick={handleCall}
-          className="touch-target rounded-full bg-hero-accent/10 text-hero-accent flex items-center justify-center btn-mobile-press flex-shrink-0"
-          aria-label="Call Us"
-        >
-          <Phone className="w-5 h-5" />
-        </button>
-      </div>
-      
-      <button
-        onClick={() => openQuoteModal()}
-        className="flex-1 bg-hero-accent text-accent-foreground font-semibold rounded-md flex items-center justify-center h-11 btn-mobile-press gap-2 shadow-sm"
+    <div className="mobile-safe-bottom fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-border bg-background px-4 pt-3 md:hidden">
+      <a
+        href={whatsappLink("Hi, I have an enquiry about your testing equipment.")}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackEvent("whatsapp_click", { source: "mobile_bar" })}
+        aria-label="WhatsApp us"
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border text-primary"
       >
-        <FileText className="w-4 h-4" />
-        Get Quote
+        <MessageCircle className="h-5 w-5" aria-hidden />
+      </a>
+      <a href={CONTACT.phoneHref} aria-label={`Call ${CONTACT.phoneDisplay}`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border text-primary">
+        <Phone className="h-5 w-5" aria-hidden />
+      </a>
+      <button
+        type="button"
+        onClick={() => openQuoteModal()}
+        className="flex h-12 flex-1 items-center justify-center rounded-md bg-primary text-base font-semibold text-primary-foreground"
+      >
+        Request a quote
       </button>
     </div>
   );

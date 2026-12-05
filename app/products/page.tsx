@@ -1,110 +1,152 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import PageHeader from "@/components/common/PageHeader";
 import ProductPhoto from "@/components/products/ProductPhoto";
-import { ArrowRight, ChevronRight } from "lucide-react";
-import { getCategories } from "@/lib/api";
+import CatalogueSearch from "@/components/products/CatalogueSearch";
+import AllEquipment from "@/components/products/AllEquipment";
+import JsonLd from "@/components/common/JsonLd";
+import { getCategories, getProducts } from "@/lib/api";
+import { catalogueStats, sortCatalogue, toCatalogueItem } from "@/lib/catalogue";
+import { industriesWithCounts } from "@/lib/industries";
+import { pageMetadata } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Products Catalogue | Horizon India Technologies",
-  description:
-    "Browse hardness testers, universal testing machines, impact testers, microscopes and profile projectors from Horizon India Technologies.",
-};
+type SearchParams = { view?: string; q?: string; category?: string; industry?: string };
 
-export default async function ProductsPage() {
-  const categories = await getCategories();
-  const totalProducts = categories.reduce((sum, cat) => sum + (cat.productCount || 0), 0);
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }) {
+  const filtered = Boolean(searchParams.q || searchParams.category || searchParams.industry);
+  return pageMetadata({
+    title: searchParams.view === "all" ? "All Testing Equipment" : "Testing Equipment Catalogue",
+    description:
+      "Hardness testers, universal testing machines, impact testers, microscopes, digital microscopes and profile projectors. Search by product, model, brand, application or standard.",
+    // Filtered and searched listings point search engines at the plain catalogue.
+    path: "/products",
+    noIndex: filtered,
+  });
+}
+
+export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
+  const [categories, products] = await Promise.all([getCategories(), getProducts()]);
+  const items = sortCatalogue(products.filter((p) => p.categorySlug).map(toCatalogueItem));
+  const stats = catalogueStats(products, categories);
+  const showAll = searchParams.view === "all" || Boolean(searchParams.q || searchParams.category || searchParams.industry);
+
+  const listStructured = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Equipment categories",
+    itemListElement: categories.map((c, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: c.name,
+      url: absoluteUrl(`/products/${c.slug}`),
+    })),
+  };
 
   return (
-    <div className="bg-background min-h-screen pt-6 md:pt-10 pb-16">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-12">
-        <nav aria-label="Breadcrumb" className="mb-6 md:mb-8">
-          <ol className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <li>
-              <Link href="/" className="hover:text-hero-accent transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                Home
-              </Link>
-            </li>
-            <li aria-hidden>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </li>
-            <li className="text-foreground" aria-current="page">
-              Catalogue
-            </li>
-          </ol>
+    <>
+      <JsonLd data={listStructured} />
+      <PageHeader
+        crumbs={[{ name: "Catalogue" }]}
+        path="/products"
+        eyebrow="Catalogue"
+        title="Testing and inspection equipment"
+        lead={
+          categories.length > 0
+            ? `${stats.models} models in ${stats.instruments} instrument families across ${stats.categories} categories.`
+            : undefined
+        }
+      >
+        <nav aria-label="Catalogue view" className="mt-6">
+          <ul className="inline-flex rounded-md border border-border bg-background p-1">
+            {[
+              { href: "/products", label: "By category", active: !showAll },
+              { href: "/products?view=all", label: "All equipment", active: showAll },
+            ].map((t) => (
+              <li key={t.href}>
+                <Link
+                  href={t.href}
+                  aria-current={t.active ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-10 items-center rounded px-4 text-sm font-semibold",
+                    t.active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-surface",
+                  )}
+                >
+                  {t.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
+      </PageHeader>
 
-        <header className="mb-10 md:mb-14 max-w-3xl">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-foreground leading-[1.05] mb-4 md:mb-6">
-            Equipment catalogue
-          </h1>
-          <p className="text-base md:text-xl text-muted-foreground leading-relaxed">
-            {totalProducts} instruments across {categories.length} categories, from Brinell and Vickers hardness testers to
-            digital microscopes. Pick a category, or jump straight to a product type.
-          </p>
-        </header>
-
-        {categories.length === 0 ? (
-          <div className="p-10 text-center border border-border rounded-xl">
-            <p className="text-base font-medium text-foreground">The catalogue couldn&apos;t be loaded.</p>
-            <p className="text-sm text-muted-foreground mt-1">Refresh the page, or call +91 97514 58300 for a product list.</p>
+      {categories.length === 0 ? (
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-16">
+          <div className="rounded-lg border border-border p-10 text-center">
+            <p className="font-medium text-foreground">The catalogue could not be loaded.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Refresh the page, or call +91 97514 58300 for a product list.</p>
           </div>
-        ) : (
-          <ul className="grid lg:grid-cols-2 gap-4 md:gap-6">
-            {categories.map((cat) => {
+        </div>
+      ) : showAll ? (
+        <AllEquipment
+          items={items}
+          categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+          industries={industriesWithCounts(items).map(({ slug, name, count }) => ({ slug, name, count }))}
+          initial={{ q: searchParams.q || "", category: searchParams.category || "", industry: searchParams.industry || "" }}
+        />
+      ) : (
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+          <CatalogueSearch className="max-w-2xl" />
+
+          <ul className="mt-8 md:mt-10 grid gap-4 md:gap-5 lg:grid-cols-2">
+            {categories.map((cat, i) => {
               const subs = cat.subCategories || [];
               return (
-                <li key={cat.slug} className="group relative flex flex-col sm:flex-row bg-card border border-border rounded-xl overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-hero-accent/50 hover:shadow-card-hover">
-                  <div className="shrink-0 sm:w-48 md:w-56 border-b sm:border-b-0 sm:border-r border-border">
-                    <ProductPhoto
-                      src={cat.image}
-                      alt=""
-                      sizes="(max-width: 640px) 100vw, 224px"
-                      className="aspect-[16/9] sm:aspect-auto sm:h-full sm:min-h-[200px]"
-                      interactive
-                    />
+                <li key={cat.slug} className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-[border-color,box-shadow] hover:border-primary/30 hover:shadow-card-hover sm:flex-row">
+                  <div className="shrink-0 border-b border-border sm:w-56 sm:border-b-0 sm:border-r">
+                    <ProductPhoto src={cat.image} alt="" sizes="(max-width: 640px) 100vw, 224px" className="aspect-[16/9] sm:aspect-auto sm:h-full sm:min-h-[200px]" priority={i < 2} />
                   </div>
-                  <div className="flex flex-col flex-1 min-w-0 p-5 md:p-6">
-                    <div className="flex items-baseline justify-between gap-4 mb-2">
-                      <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">
-                        <Link
-                          href={`/products/${cat.slug}`}
-                          className="after:absolute after:inset-0 after:content-[''] after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring group-hover:text-hero-accent transition-colors"
-                        >
-                          {cat.name}
-                        </Link>
-                      </h2>
-                      <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                        {cat.productCount} {cat.productCount === 1 ? "product" : "products"}
-                      </span>
-                    </div>
-                    {cat.description && <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">{cat.description}</p>}
+                  <div className="flex min-w-0 flex-1 flex-col p-5 md:p-6">
+                    <h2 className="font-heading text-xl font-bold tracking-tight text-primary">
+                      <Link
+                        href={`/products/${cat.slug}`}
+                        className="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                      >
+                        {cat.name}
+                      </Link>
+                    </h2>
+                    <p className="mt-1 text-sm tabular-nums text-muted-foreground">
+                      {cat.productCount} {cat.productCount === 1 ? "product" : "products"} · {cat.modelCount} {cat.modelCount === 1 ? "model" : "models"}
+                    </p>
+                    {cat.description && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted-foreground">{cat.description}</p>}
 
                     {subs.length > 1 && (
-                      <ul className="relative z-10 flex flex-wrap gap-2 mt-4" aria-label={`${cat.name} product types`}>
+                      <ul className="relative z-10 mt-4 flex flex-wrap gap-2" aria-label={`${cat.name} product types`}>
                         {subs.map((s) => (
                           <li key={s.name}>
                             <Link
                               href={`/products/${cat.slug}?type=${encodeURIComponent(s.name)}`}
-                              className="inline-flex items-center gap-1.5 min-h-[32px] px-3 rounded-full border border-border bg-background text-xs font-medium text-foreground hover:border-hero-accent hover:text-hero-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm text-foreground hover:border-primary/40"
                             >
                               {s.name}
-                              <span className="text-muted-foreground">{s.count}</span>
+                              <span className="tabular-nums text-muted-foreground">{s.count}</span>
                             </Link>
                           </li>
                         ))}
                       </ul>
                     )}
 
-                    <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-hero-accent">
-                      View {cat.name.toLowerCase()} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden />
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-accent" aria-hidden>
+                      View range <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </div>
                 </li>
               );
             })}
           </ul>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }

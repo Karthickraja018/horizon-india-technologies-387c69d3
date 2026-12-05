@@ -1,101 +1,83 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import type { Metadata } from "next";
-import AnimatedSection from "@/components/common/AnimatedSection";
+import { ChevronDown } from "lucide-react";
+import PageHeader from "@/components/common/PageHeader";
 import CTABand from "@/components/home/CTABand";
+import JsonLd from "@/components/common/JsonLd";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "FAQs | Horizon India Technologies",
+export const metadata = pageMetadata({
+  title: "Frequently Asked Questions",
   description:
-    "Answers to common questions about material testing equipment, calibration, servicing, and buying from Horizon India Technologies.",
-};
+    "Answers on choosing material testing equipment, calibration intervals, demonstrations, delivery and after-sales support from Horizon India Technologies.",
+  path: "/faq",
+});
 
 const faqs = [
   {
-    q: "How do I choose between a digital, analogue, or touchscreen hardness tester?",
-    a: "Analogue testers suit basic pass/fail checks on a budget. Digital models add direct numeric readouts and better repeatability for QA documentation. Touchscreen/motorized models add automated test cycles, statistics, and data export — useful for higher-throughput labs or ISO-audited environments. Share your test standard (ASTM/ISO/JIS) and daily sample volume and our engineers will recommend a configuration.",
+    q: "How do I choose between an analogue, digital or computerised hardness tester?",
+    a: "Analogue testers suit routine checks on a budget. Digital models give a direct numeric reading and better repeatability for quality records. Computerised and motorised models add automatic test cycles, image measurement, statistics and data export, which help higher-volume laboratories. Tell us your test standard, sample size and daily volume and we will recommend a configuration.",
+  },
+  {
+    q: "Which test standards do your machines support?",
+    a: "Each product page lists the standards given by the manufacturer, for example ASTM E10 or IS 1500 for Brinell testing. You can filter the catalogue by test standard on every category page.",
   },
   {
     q: "Do you supply equipment outside Tamil Nadu?",
-    a: "Yes. While our head office (Karur) and branch (Coimbatore) serve Tamil Nadu directly, we supply and support customers across South India. Contact us with your location for delivery and installation timelines.",
+    a: "Our offices are in Karur and Coimbatore. Contact us with your location and we will confirm delivery, installation and support arrangements.",
   },
   {
     q: "How often should testing equipment be calibrated?",
-    a: "Most quality systems (ISO 9001, IATF 16949) require annual calibration, but high-usage or precision-critical equipment is often calibrated every 6 months. We can set up an AMC (Annual Maintenance Contract) with scheduled calibration reminders so you never miss an audit deadline.",
+    a: "The interval is set by your quality system, the equipment manufacturer and how heavily the instrument is used; many laboratories calibrate annually and check daily with reference test blocks. We can schedule calibration so certificates are in place before your audits.",
   },
   {
-    q: "Can I get a demo before purchasing?",
-    a: "Yes. Use the 'I prefer a product demo along with quotation' option on our contact form, or ask directly via WhatsApp/phone, and we will schedule a demo at your facility or our showroom.",
-  },
-  {
-    q: "What industries do you primarily serve?",
-    a: "Automotive components, foundries and castings, aerospace suppliers, general manufacturing, civil/construction material testing labs, and educational/research institutions.",
+    q: "Can I see a demonstration before buying?",
+    a: "Yes. Tick the demonstration option on the contact form, or ask by phone or WhatsApp, and we will arrange one.",
   },
   {
     q: "Do you provide spare parts and after-sales support?",
-    a: "Yes. We stock common spare parts (indenters, anvils, load cells, and consumables) and offer AMC contracts covering servicing, spares, and calibration.",
+    a: "Yes. We supply spares and accessories for the equipment we sell and offer maintenance contracts covering servicing and calibration.",
   },
 ];
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: f.a,
-    },
-  })),
-};
-
 export default function FAQPage() {
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+
   return (
-    <div className="bg-background min-h-screen pt-24 pb-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+    <>
+      <JsonLd data={structured} />
+      <PageHeader
+        crumbs={[{ name: "FAQ" }]}
+        path="/faq"
+        eyebrow="Support"
+        title="Frequently asked questions"
+        lead={
+          <>
+            About our equipment, calibration and buying process. Can&apos;t find your answer?{" "}
+            <Link href="/contact" className="font-semibold text-accent underline underline-offset-2 hover:text-accent-hover">
+              Contact our engineers
+            </Link>
+            .
+          </>
+        }
       />
-      <div className="container mx-auto px-6 lg:px-12">
-        <AnimatedSection>
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-12">
-            <Link href="/" className="hover:text-hero-accent transition-colors">Home</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-foreground">FAQ</span>
-          </div>
-        </AnimatedSection>
-
-        <AnimatedSection className="mb-16 max-w-3xl">
-          <span className="eyebrow text-hero-accent block mb-4">Support</span>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6">
-            Frequently Asked Questions
-          </h1>
-          <p className="text-lg text-muted-foreground leading-relaxed">
-            Common questions about our equipment, calibration services, and buying process. Can't find your answer? <Link href="/contact" className="text-hero-accent font-semibold hover:underline">Contact our engineers</Link>.
-          </p>
-        </AnimatedSection>
-
-        <AnimatedSection className="max-w-3xl">
-          <div className="divide-y divide-border border-t border-b border-border">
-            {faqs.map((f) => (
-              <details key={f.q} className="group py-6">
-                <summary className="flex items-center justify-between cursor-pointer list-none font-semibold text-foreground text-base md:text-lg">
-                  {f.q}
-                  <ChevronRight className="w-4 h-4 shrink-0 text-hero-accent transition-transform group-open:rotate-90" />
-                </summary>
-                <p className="mt-4 text-sm md:text-base text-muted-foreground leading-relaxed">
-                  {f.a}
-                </p>
-              </details>
-            ))}
-          </div>
-        </AnimatedSection>
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+        <div className="max-w-3xl divide-y divide-border border-y border-border">
+          {faqs.map((f) => (
+            <details key={f.q} className="group">
+              <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-semibold text-foreground md:text-lg [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <ChevronDown className="h-5 w-5 shrink-0 text-accent transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              <p className="pb-5 text-[15px] leading-relaxed text-muted-foreground md:text-base">{f.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
-
-      <div className="mt-24">
-        <CTABand />
-      </div>
-    </div>
+      <CTABand />
+    </>
   );
 }
