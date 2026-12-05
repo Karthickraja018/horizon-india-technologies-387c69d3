@@ -1,426 +1,337 @@
 "use client";
 
-/* Hallmark · component: CategoryClient · genre: modern-minimal · theme: catalog (preserved) 
- * states: default · hover · focus 
- * contrast: pass
- */
-
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Filter, SlidersHorizontal, CheckSquare, Square, ArrowRight, ArrowRightLeft, X, Layers, ChevronDown, Check } from "lucide-react";
+import ProductPhoto from "@/components/products/ProductPhoto";
+import { ArrowRightLeft, Check, ChevronDown, Layers, SlidersHorizontal, X } from "lucide-react";
 import InlineCtaBlock from "@/components/forms/InlineCtaBlock";
-import AnimatedSection from "@/components/common/AnimatedSection";
+import { cn, extractStandardCodes } from "@/lib/utils";
 
-export default function CategoryClient({ category, products }: { category: any, products: any[] }) {
+const MAX_COMPARE = 3;
+const STANDARDS_PREVIEW = 8;
+
+type Facet = { value: string; count: number };
+
+function countBy(values: string[][]): Facet[] {
+  const counts = new Map<string, number>();
+  values.forEach((list) => list.forEach((v) => counts.set(v, (counts.get(v) || 0) + 1)));
+  return Array.from(counts, ([value, count]) => ({ value, count })).sort(
+    (a, b) => b.count - a.count || a.value.localeCompare(b.value, undefined, { numeric: true }),
+  );
+}
+
+export default function CategoryClient({
+  category,
+  products,
+  initialType,
+}: {
+  category: any;
+  products: any[];
+  /** Pre-selected product type from ?type= (e.g. links from the catalogue page). */
+  initialType?: string;
+}) {
   const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [activeFilter, setActiveFilter] = useState("All");
+  const [activeSub, setActiveSub] = useState(() =>
+    initialType && products.some((p) => p.subCategory === initialType) ? initialType : "All",
+  );
   const [selectedStandards, setSelectedStandards] = useState<string[]>([]);
+  const [showAllStandards, setShowAllStandards] = useState(false);
+  const [mobileStandardsOpen, setMobileStandardsOpen] = useState(false);
 
-  const toggleCompare = (id: string) => {
-    if (compareIds.includes(id)) {
-      setCompareIds(compareIds.filter((x) => x !== id));
-    } else if (compareIds.length < 3) {
-      setCompareIds([...compareIds, id]);
-    }
-  };
-
-  const clearCompare = () => setCompareIds([]);
-
-  const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-  // Sub-category filters come from the catalog data (e.g. "Brinell Hardness Testers").
-  const subCategoryCounts = products.reduce<Record<string, number>>((acc, p) => {
-    if (p.subCategory) acc[p.subCategory] = (acc[p.subCategory] || 0) + 1;
-    return acc;
-  }, {});
-  const subCategories = Object.keys(subCategoryCounts).sort();
-  const typeFilters = subCategories.length > 1 ? ["All", ...subCategories] : [];
-
-  // Find all unique standards in current products
-  const dynamicStandards = Array.from(
-    new Set(
-      products
-        .flatMap((p) => p.standardsSupported || [])
-        .filter(Boolean)
-    )
+  // Normalised standard codes per product ("ASTM E-10" and "ASTM E10" are the same filter).
+  const productStandards = useMemo(
+    () => new Map(products.map((p) => [p.id, extractStandardCodes((p.standardsSupported || []).join(" ; "))])),
+    [products],
   );
 
-  const standardsList = dynamicStandards.length > 0 
-    ? dynamicStandards 
-    : ["ASTM E-18", "ISO 6508", "JIS Z2245"];
+  const subCategories = useMemo(() => {
+    const facets = countBy(products.map((p) => (p.subCategory ? [p.subCategory] : [])));
+    return facets.sort((a, b) => a.value.localeCompare(b.value));
+  }, [products]);
+  const showSubFilter = subCategories.length > 1;
 
-  const toggleStandard = (std: string) => {
-    if (selectedStandards.includes(std)) {
-      setSelectedStandards(selectedStandards.filter((s) => s !== std));
-    } else {
-      setSelectedStandards([...selectedStandards, std]);
-    }
-  };
+  const standards = useMemo(() => countBy(products.map((p) => productStandards.get(p.id) || [])), [products, productStandards]);
+  const visibleStandards = showAllStandards ? standards : standards.slice(0, STANDARDS_PREVIEW);
 
-  const filteredProducts = products.filter((product) => {
-    // 1. Filter by sub-category
-    if (activeFilter !== "All" && product.subCategory !== activeFilter) {
-      return false;
-    }
-
-    // 2. Filter by Selected Industry Standards
+  const filteredProducts = products.filter((p) => {
+    if (activeSub !== "All" && p.subCategory !== activeSub) return false;
     if (selectedStandards.length > 0) {
-      const productStds = product.standardsSupported || [];
-      
-      if (productStds.length > 0) {
-        const hasMatchingStandard = productStds.some((pStd) =>
-          selectedStandards.some(
-            (sStd) => normalize(pStd) === normalize(sStd) || pStd.toLowerCase().includes(sStd.toLowerCase()) || sStd.toLowerCase().includes(pStd.toLowerCase())
-          )
-        );
-        if (!hasMatchingStandard) return false;
-      } else {
-        const searchString = `
-          ${product.name || ""} 
-          ${product.description || ""} 
-          ${product.model || ""} 
-          ${product.modelCode || ""}
-          ${Object.values(product.specifications || {}).join(" ")}
-        `.toLowerCase();
-        
-        const hasMatchingStandard = selectedStandards.some((sStd) => {
-          const normStd = normalize(sStd);
-          const normSearch = normalize(searchString);
-          return normSearch.includes(normStd) || searchString.includes(sStd.toLowerCase());
-        });
-        
-        if (!hasMatchingStandard) return false;
-      }
+      const codes = productStandards.get(p.id) || [];
+      if (!selectedStandards.some((s) => codes.includes(s))) return false;
     }
-
     return true;
   });
 
+  const hasFilters = activeSub !== "All" || selectedStandards.length > 0;
+  const clearFilters = () => {
+    setActiveSub("All");
+    setSelectedStandards([]);
+  };
+  const toggleStandard = (std: string) =>
+    setSelectedStandards((prev) => (prev.includes(std) ? prev.filter((s) => s !== std) : [...prev, std]));
+  const toggleCompare = (id: string) =>
+    setCompareIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < MAX_COMPARE ? [...prev, id] : prev,
+    );
+
+  const subFacets = [{ value: "All", count: products.length }, ...subCategories];
+
+  // Keep the selected chip visible in the horizontal rail (e.g. after a ?type= deep link).
+  const railRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const chip = railRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    const rail = railRef.current;
+    if (chip && rail) rail.scrollTo({ left: chip.offsetLeft - 16, behavior: "smooth" });
+  }, [activeSub]);
+
   return (
-    <div className="container mx-auto px-6 lg:px-12 pt-8 pb-16 md:py-16">
+    <div className="container mx-auto px-4 sm:px-6 lg:px-12 pt-6 pb-16 md:pt-10">
       {/* Breadcrumbs */}
-      <AnimatedSection>
-        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-8">
-          <Link href="/" className="hover:text-hero-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">Home</Link>
-          <span>/</span>
-          <Link href="/products" className="hover:text-hero-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">Catalogue</Link>
-          <span>/</span>
-          <span className="text-foreground">{category.name}</span>
-        </div>
-      </AnimatedSection>
+      <nav aria-label="Breadcrumb" className="mb-6 md:mb-8">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <li>
+            <Link href="/" className="hover:text-hero-accent transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden>/</li>
+          <li>
+            <Link href="/products" className="hover:text-hero-accent transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              Catalogue
+            </Link>
+          </li>
+          <li aria-hidden>/</li>
+          <li className="text-foreground" aria-current="page">
+            {category.name}
+          </li>
+        </ol>
+      </nav>
 
-      <AnimatedSection>
-        <div className="mb-12 md:mb-16">
-          <span className="eyebrow text-hero-accent block mb-4">Category</span>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6">{category.name}</h1>
-          <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
-            {category.description}
-          </p>
-        </div>
-      </AnimatedSection>
+      <header className="mb-6 md:mb-12 max-w-3xl">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-3 md:mb-4">{category.name}</h1>
+        {category.description && <p className="text-base md:text-lg text-muted-foreground leading-relaxed">{category.description}</p>}
+      </header>
 
-      <AnimatedSection>
-        <div className="flex flex-col lg:flex-row gap-10 items-start">
-          
-          {/* Mobile Filter Dropdown */}
-          <div className="lg:hidden w-full mb-6 space-y-4">
-            {typeFilters.length > 0 && (
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Filter by Type</label>
-              <div className="relative">
-                <select
-                  value={activeFilter}
-                  onChange={(e) => setActiveFilter(e.target.value)}
-                  className="w-full appearance-none bg-background border border-border rounded-lg px-4 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-hero-accent transition-all shadow-sm"
-                >
-                  {typeFilters.map((filter) => (
-                    <option key={filter} value={filter}>
-                      {filter === "All" ? `All Products (${products.length})` : `${filter} (${subCategoryCounts[filter]})`}
-                    </option>
-                  ))}
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-muted-foreground">
-                  <ChevronDown className="w-5 h-5" />
-                </div>
-              </div>
-            </div>
-            )}
-
-            {/* Mobile Standards Filter */}
-            <div className="border-t border-border pt-4">
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">Filter by Standard</label>
-                {(activeFilter !== "All" || selectedStandards.length > 0) && (
-                  <button
-                    onClick={() => {
-                      setActiveFilter("All");
-                      setSelectedStandards([]);
-                    }}
-                    className="text-xs text-hero-accent font-semibold hover:underline"
-                  >
-                    Clear All
-                  </button>
+      {/* Phones & tablets: sticky chip rail, standards in a collapsible panel */}
+      <div className="lg:hidden sticky top-[88px] z-30 -mx-4 sm:-mx-6 mb-5 bg-background/95 backdrop-blur border-y border-border">
+        <div ref={railRef} className="relative flex items-center gap-2 px-4 sm:px-6 py-2.5 overflow-x-auto scrollbar-none" role="toolbar" aria-label="Filter products">
+          {showSubFilter &&
+            subFacets.map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                onClick={() => setActiveSub(f.value)}
+                aria-pressed={activeSub === f.value}
+                className={cn(
+                  "shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  activeSub === f.value
+                    ? "bg-foreground border-foreground text-background"
+                    : "bg-background border-border text-foreground hover:border-hero-accent/60",
                 )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {standardsList.map((std) => {
-                  const isSelected = selectedStandards.includes(std);
-                  return (
-                    <button
-                      key={std}
-                      onClick={() => toggleStandard(std)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-hero-accent ${
-                        isSelected
-                          ? "bg-hero-accent border-hero-accent text-white"
-                          : "bg-background border-border text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {std}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Sidebar Filters Desktop */}
-          <div className="hidden lg:block w-full lg:w-64 shrink-0 lg:sticky lg:top-24 space-y-8">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
-                  <Filter className="w-4 h-4" /> Filters
-                </h3>
-                {(activeFilter !== "All" || selectedStandards.length > 0) && (
-                  <button
-                    onClick={() => {
-                      setActiveFilter("All");
-                      setSelectedStandards([]);
-                    }}
-                    className="text-xs text-hero-accent hover:underline font-semibold transition-all"
-                  >
-                    Clear All
-                  </button>
-                )}
-              </div>
-              {typeFilters.length > 0 && (
-              <div className="flex flex-col gap-2">
-                {typeFilters.map((filter) => (
-                  <button
-                    key={filter}
-                    onClick={() => setActiveFilter(filter)}
-                    aria-pressed={activeFilter === filter}
-                    className={`flex items-center justify-between gap-3 text-left px-3 py-2 rounded-md text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                      activeFilter === filter 
-                        ? "bg-muted text-foreground font-semibold" 
-                        : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                    }`}
-                  >
-                    <span>{filter === "All" ? "All Products" : filter}</span>
-                    <span className="text-xs tabular-nums text-muted-foreground">
-                      {filter === "All" ? products.length : subCategoryCounts[filter]}
-                    </span>
-                  </button>
-                ))}
-              </div>
+              >
+                {f.value}
+                <span className={cn("text-xs tabular-nums", activeSub === f.value ? "text-background/70" : "text-muted-foreground")}>{f.count}</span>
+              </button>
+            ))}
+          {standards.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setMobileStandardsOpen((o) => !o)}
+              aria-expanded={mobileStandardsOpen}
+              aria-controls="mobile-standards"
+              className={cn(
+                "shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                selectedStandards.length > 0 ? "border-hero-accent text-hero-accent bg-hero-accent/5" : "border-border text-foreground bg-background",
               )}
-            </div>
-
-            <div className="border-t border-border pt-8">
-              <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
-                Industry Standard
-              </h3>
-              <div className="flex flex-col gap-3">
-                {standardsList.map((std) => {
-                  const isSelected = selectedStandards.includes(std);
-                  return (
-                    <button
-                      key={std}
-                      onClick={() => toggleStandard(std)}
-                      className="flex items-center gap-3 cursor-pointer group text-left w-full focus:outline-none"
-                    >
-                      <div className={`w-4 h-4 rounded-sm border flex items-center justify-center transition-colors ${
-                        isSelected 
-                          ? "border-hero-accent bg-hero-accent text-white" 
-                          : "border-border group-hover:border-hero-accent"
-                      }`}>
-                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                      </div>
-                      <span className={`text-sm transition-colors ${
-                        isSelected ? "text-foreground font-semibold" : "text-muted-foreground group-hover:text-foreground"
-                      }`}>{std}</span>
-                    </button>
-                  );
-                })}
-              </div>
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden />
+              Standards{selectedStandards.length > 0 && ` (${selectedStandards.length})`}
+              <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", mobileStandardsOpen && "rotate-180")} aria-hidden />
+            </button>
+          )}
+        </div>
+        {mobileStandardsOpen && (
+          <div id="mobile-standards" className="px-4 sm:px-6 pb-4 max-h-[45vh] overflow-y-auto">
+            <div className="flex flex-wrap gap-2">
+              {standards.map((s) => {
+                const on = selectedStandards.includes(s.value);
+                return (
+                  <button
+                    key={s.value}
+                    type="button"
+                    onClick={() => toggleStandard(s.value)}
+                    aria-pressed={on}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      on ? "bg-hero-accent border-hero-accent text-white" : "bg-background border-border text-foreground",
+                    )}
+                  >
+                    {s.value}
+                    <span className={on ? "text-white/80" : "text-muted-foreground"}>{s.count}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
+        )}
+      </div>
 
-          {/* Product Grid */}
-          <div className="flex-1 min-w-0">
-            {filteredProducts.length === 0 ? (
-              <div className="p-12 text-center bg-card border border-border rounded-xl">
-                <p className="text-lg text-muted-foreground">No products found matching the selected filters.</p>
-                <button 
-                  onClick={() => {
-                    setActiveFilter("All");
-                    setSelectedStandards([]);
-                  }}
-                  className="mt-4 text-hero-accent font-semibold hover:underline animate-button-scale"
-                >
-                  Clear all filters
-                </button>
-              </div>
-            ) : (
-              <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredProducts.map((product) => {
-                  const variantCount = product.variants?.length || 0;
-                  const isCompared = compareIds.includes(product.id);
-                  
-                  return (
-                    <div
-                      key={product.id}
-                      className="group bg-card border border-border rounded-xl overflow-hidden flex flex-col transition-all duration-300 hover:border-hero-accent/30 hover:shadow-[0_12px_40px_rgba(0,0,0,0.08)]"
+      <div className="flex flex-col lg:flex-row gap-10 items-start">
+        {/* Desktop sidebar */}
+        <aside className="hidden lg:block w-64 shrink-0 sticky top-28 space-y-8 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1" aria-label="Filters">
+          {showSubFilter && (
+            <section>
+              <h2 className="text-sm font-semibold text-foreground mb-3">Product type</h2>
+              <ul className="flex flex-col gap-1">
+                {subFacets.map((f) => (
+                  <li key={f.value}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSub(f.value)}
+                      aria-pressed={activeSub === f.value}
+                      className={cn(
+                        "w-full flex items-center justify-between gap-3 text-left px-3 py-2 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        activeSub === f.value ? "bg-muted text-foreground font-semibold" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                      )}
                     >
-                      {/* Compare Checkbox */}
+                      <span>{f.value === "All" ? "All products" : f.value}</span>
+                      <span className="text-xs tabular-nums text-muted-foreground">{f.count}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {standards.length > 0 && (
+            <section className={cn(showSubFilter && "border-t border-border pt-8")}>
+              <h2 className="text-sm font-semibold text-foreground mb-3">Test standard</h2>
+              <ul className="flex flex-col gap-0.5">
+                {visibleStandards.map((s) => {
+                  const on = selectedStandards.includes(s.value);
+                  return (
+                    <li key={s.value}>
                       <button
                         type="button"
-                        onClick={() => toggleCompare(product.id)}
-                        className={`absolute z-20 m-4 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                          isCompared
-                            ? "bg-foreground text-background"
-                            : "bg-background/80 text-foreground border border-border/50 hover:bg-background"
-                        }`}
+                        onClick={() => toggleStandard(s.value)}
+                        aria-pressed={on}
+                        className="group w-full flex items-center gap-3 px-1 py-1.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        {isCompared ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
-                        {isCompared ? "Compared" : "Compare"}
-                      </button>
-                      
-                      {/* Image Area */}
-                      <Link
-                        href={`/products/${product.categorySlug}/${product.slug}`}
-                        className="aspect-[4/3] bg-muted/30 p-8 flex items-center justify-center relative overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                      >
-                        <div className="absolute inset-0 bg-gradient-to-t from-background/10 to-transparent z-10" />
-                        {product.image ? (
-                          <div className="w-full h-full relative z-0 transform transition-transform duration-700 group-hover:scale-105">
-                            <Image
-                              src={product.image}
-                              alt={product.name}
-                              fill
-                              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                              className="object-contain p-4"
-                            />
-                          </div>
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-muted text-muted-foreground rounded text-xs">
-                            No Image
-                          </div>
-                        )}
-                        {variantCount > 0 && (
-                          <div className="absolute bottom-4 left-4 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded bg-background/90 text-xs font-medium text-foreground backdrop-blur-sm shadow-sm border border-border/50">
-                            <Layers className="w-3.5 h-3.5 text-muted-foreground" />
-                            {variantCount} {variantCount === 1 ? 'Variant' : 'Variants'}
-                          </div>
-                        )}
-                      </Link>
-                      
-                      {/* Card Content */}
-                      <div className="p-4 md:p-6 flex flex-col flex-1 border-t border-border">
-                        <div className="flex-1">
-                          {product.subCategory && (
-                            <p className="text-[10px] uppercase tracking-widest text-hero-accent mb-1 font-semibold">
-                              {product.subCategory}
-                            </p>
+                        <span
+                          className={cn(
+                            "w-4 h-4 rounded-sm border flex items-center justify-center transition-colors shrink-0",
+                            on ? "border-hero-accent bg-hero-accent text-white" : "border-border group-hover:border-hero-accent",
                           )}
-                          <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1.5 font-semibold">
-                            {product.model || product.modelCode}
-                          </p>
-                          <h2 className="text-base md:text-lg font-bold text-foreground mb-3 leading-snug group-hover:text-hero-accent transition-colors">
-                            {product.name}
-                          </h2>
-                          <div className="space-y-1.5 md:space-y-2 mb-4 md:mb-6">
-                            {Object.entries(product.specifications || {}).slice(0, 3).map(([k, v]) => (
-                              <div key={k} className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-0">
-                                <span className="text-muted-foreground">{k}</span>
-                                <span className="font-medium text-foreground text-right ml-4 truncate">{String(v)}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="mt-auto flex flex-col gap-2">
-                          <Link
-                            href={`/products/${product.categorySlug}/${product.slug}`}
-                            className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-muted px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-hero-accent hover:text-white transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring btn-mobile-press"
-                          >
-                            View Series Details <ArrowRight className="w-4 h-4" />
-                          </Link>
-                          {/* Quick Mobile Actions */}
-                          <div className="grid grid-cols-2 gap-2 lg:hidden">
-                            <a 
-                              href={`https://wa.me/919751458300?text=Hi, I am interested in ${product.name}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#25D366] text-[#25D366] bg-[#25D366]/5 px-3 py-2 text-xs font-semibold btn-mobile-press"
-                            >
-                              WhatsApp
-                            </a>
-                            <a 
-                              href="#"
-                              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border text-foreground px-3 py-2 text-xs font-semibold btn-mobile-press"
-                            >
-                              Brochure
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                        >
+                          {on && <Check className="w-3 h-3 stroke-[3]" />}
+                        </span>
+                        <span className={cn("flex-1 text-sm", on ? "text-foreground font-semibold" : "text-muted-foreground group-hover:text-foreground")}>
+                          {s.value}
+                        </span>
+                        <span className="text-xs tabular-nums text-muted-foreground">{s.count}</span>
+                      </button>
+                    </li>
                   );
                 })}
-              </div>
-            )}
-            
-            {filteredProducts.length > 0 && (
-              <div className="mt-16">
-                <InlineCtaBlock
-                  title="Need support choosing the right model?"
-                  description="Share your test standard and sample type. We will shortlist the right configuration."
-                  primaryCta="Get Recommendation"
-                  secondaryCta="Talk to Engineer"
-                />
-              </div>
+              </ul>
+              {standards.length > STANDARDS_PREVIEW && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllStandards((v) => !v)}
+                  className="mt-3 text-sm font-semibold text-hero-accent hover:text-hero-accent-hover rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {showAllStandards ? "Show fewer" : `Show all ${standards.length} standards`}
+                </button>
+              )}
+            </section>
+          )}
+        </aside>
+
+        {/* Results */}
+        <div className="flex-1 min-w-0 w-full">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 md:mb-5" aria-live="polite">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{filteredProducts.length}</span> {filteredProducts.length === 1 ? "product" : "products"}
+              {activeSub !== "All" && <> in {activeSub}</>}
+              {selectedStandards.length > 0 && <> meeting {selectedStandards.join(" or ")}</>}
+            </p>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="inline-flex items-center gap-1 min-h-[36px] text-sm font-semibold text-hero-accent hover:text-hero-accent-hover rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden /> Clear filters
+              </button>
             )}
           </div>
-        </div>
-      </AnimatedSection>
 
-      {/* Sticky Compare Bar */}
+          {filteredProducts.length === 0 ? (
+            <div className="p-10 text-center bg-card border border-border rounded-xl">
+              <p className="text-base text-foreground font-medium">No products match these filters.</p>
+              <p className="text-sm text-muted-foreground mt-1">Remove a standard or choose another product type.</p>
+              <button type="button" onClick={clearFilters} className="mt-5 btn-outline text-sm px-5 py-2.5">
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
+              {filteredProducts.map((product) => (
+                <li key={product.id}>
+                  <ProductCard
+                    product={product}
+                    compared={compareIds.includes(product.id)}
+                    compareDisabled={!compareIds.includes(product.id) && compareIds.length >= MAX_COMPARE}
+                    onToggleCompare={() => toggleCompare(product.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-12 md:mt-16">
+            <InlineCtaBlock
+              title="Not sure which model fits your lab?"
+              description="Tell us your test standard, sample type and daily volume. We'll shortlist the right configuration."
+              primaryCta="Get a recommendation"
+              secondaryCta="Call an engineer"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Compare tray (sits above the mobile action bar on phones) */}
       {compareIds.length > 0 && (
-        <div className="fixed bottom-[80px] md:bottom-0 left-0 right-0 z-50 p-4 transform transition-all duration-300 translate-y-0">
-          <div className="container mx-auto px-4 lg:px-8">
-            <div className="bg-foreground text-background rounded-xl shadow-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 border border-foreground/90">
-              <div className="flex items-center gap-4">
-                <div className="bg-background/10 p-2 rounded-lg">
-                  <ArrowRightLeft className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-sm">Compare Models</h4>
-                  <p className="text-xs text-background/70">{compareIds.length} of 3 selected</p>
-                </div>
+        <div className="fixed inset-x-0 bottom-[76px] md:bottom-0 z-40 p-3 md:p-4">
+          <div className="container mx-auto px-0 md:px-8">
+            <div className="bg-foreground text-background rounded-xl shadow-2xl p-3 md:p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <ArrowRightLeft className="w-5 h-5 shrink-0" aria-hidden />
+                <p className="text-sm min-w-0 text-background">
+                  <span className="font-semibold">Compare</span>{" "}
+                  <span className="text-background/70">
+                    {compareIds.length} of {MAX_COMPARE}
+                  </span>
+                </p>
               </div>
-              
-              <div className="flex items-center gap-3 w-full sm:w-auto">
+              <div className="flex items-center gap-1 sm:gap-3 shrink-0">
                 <button
-                  onClick={clearCompare}
-                  className="px-4 py-2 text-sm font-medium text-background/80 hover:text-background transition-colors outline-none focus-visible:underline"
+                  type="button"
+                  onClick={() => setCompareIds([])}
+                  className="px-3 py-2 text-sm font-medium text-background/80 hover:text-background rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
                 >
-                  Clear All
+                  Clear
                 </button>
                 <Link
                   href={`/products/compare?ids=${compareIds.join(",")}`}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-md bg-background px-6 py-2.5 text-sm font-semibold text-foreground hover:bg-background/90 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-background"
+                  aria-disabled={compareIds.length < 2}
+                  tabIndex={compareIds.length < 2 ? -1 : undefined}
+                  className={cn(
+                    "inline-flex items-center justify-center rounded-md bg-background px-4 sm:px-6 py-2.5 text-sm font-semibold text-foreground hover:bg-background/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background",
+                    compareIds.length < 2 && "pointer-events-none opacity-60",
+                  )}
                 >
-                  View Comparison
+                  {compareIds.length < 2 ? "Pick one more" : "Compare now"}
                 </Link>
               </div>
             </div>
@@ -428,5 +339,95 @@ export default function CategoryClient({ category, products }: { category: any, 
         </div>
       )}
     </div>
+  );
+}
+
+function ProductCard({
+  product,
+  compared,
+  compareDisabled,
+  onToggleCompare,
+}: {
+  product: any;
+  compared: boolean;
+  compareDisabled: boolean;
+  onToggleCompare: () => void;
+}) {
+  const href = `/products/${product.categorySlug}/${product.slug}`;
+  const variantCount = product.variants?.length || 0;
+  const specs = Object.entries(product.specifications || {}).slice(0, 3) as [string, string][];
+
+  return (
+    <article
+      className={cn(
+        "group relative h-full bg-card border rounded-xl overflow-hidden flex flex-row sm:flex-col transition-[border-color,box-shadow] duration-200",
+        compared ? "border-hero-accent ring-1 ring-hero-accent" : "border-border hover:border-hero-accent/40 hover:shadow-card-hover",
+      )}
+    >
+      {/* Square thumbnail on phones, wide panel from sm up */}
+      <div className="relative w-28 shrink-0 self-stretch sm:w-full">
+        <ProductPhoto
+          src={product.image}
+          alt=""
+          sizes="(max-width: 640px) 112px, (max-width: 1280px) 50vw, 33vw"
+          className="h-full aspect-square sm:h-auto sm:aspect-[4/3]"
+          inset="sm"
+          interactive
+        />
+        {variantCount > 1 && (
+          <span className="hidden sm:inline-flex absolute bottom-3 left-3 items-center gap-1.5 px-2.5 py-1 rounded-md bg-background/90 text-xs font-medium text-foreground border border-border/60">
+            <Layers className="w-3.5 h-3.5 text-muted-foreground" aria-hidden />
+            {variantCount} models
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-col flex-1 min-w-0 p-4 sm:p-5 sm:border-t sm:border-border">
+        {product.subCategory && <p className="text-xs font-medium text-hero-accent mb-1 truncate">{product.subCategory}</p>}
+        <h2 className="text-[15px] sm:text-base md:text-lg font-bold text-foreground leading-snug">
+          {/* Stretched link: the whole card opens the product; Compare sits above it */}
+          <Link
+            href={href}
+            className="after:absolute after:inset-0 after:content-[''] after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring group-hover:text-hero-accent transition-colors"
+          >
+            {product.name}
+          </Link>
+        </h2>
+        {product.model && <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{product.model}</p>}
+        {variantCount > 1 && <p className="sm:hidden text-xs text-muted-foreground mt-1">{variantCount} models</p>}
+
+        {specs.length > 0 && (
+          <dl className="hidden sm:block mt-4 mb-2">
+            {specs.map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between gap-4 text-xs py-1.5 border-b border-border/60 last:border-0">
+                <dt className="text-muted-foreground shrink-0 max-w-[45%]">{k}</dt>
+                <dd className="font-medium text-foreground text-right truncate">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <div className="mt-auto pt-2 sm:pt-3 flex items-center justify-between gap-2">
+          <span className="hidden sm:inline text-sm font-semibold text-hero-accent">View details</span>
+          <button
+            type="button"
+            onClick={onToggleCompare}
+            disabled={compareDisabled}
+            aria-pressed={compared}
+            aria-label={`Compare ${product.name}`}
+            title={compareDisabled ? `You can compare up to ${MAX_COMPARE} products` : undefined}
+            className={cn(
+              "relative z-10 inline-flex items-center gap-1.5 min-h-[36px] -mx-1 px-1 rounded-md text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 disabled:cursor-not-allowed",
+              compared ? "text-hero-accent" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <span className={cn("w-4 h-4 rounded-sm border flex items-center justify-center", compared ? "bg-hero-accent border-hero-accent text-white" : "border-border")}>
+              {compared && <Check className="w-3 h-3 stroke-[3]" />}
+            </span>
+            Compare
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }

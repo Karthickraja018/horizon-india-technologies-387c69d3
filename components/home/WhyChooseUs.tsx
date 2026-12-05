@@ -24,10 +24,6 @@ const WhyChooseUs = () => (
           {stats.map((s, i) => (
             <motion.div
               key={s.label}
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35, delay: i * 0.06 }}
               className="px-4 py-3 lg:px-8 text-center lg:text-left"
             >
               <div className="text-2xl lg:text-3xl font-bold text-gray-900 tracking-tight leading-none">{s.value}</div>

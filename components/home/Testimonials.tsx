@@ -40,10 +40,6 @@ const Testimonials = () => (
         {testimonials.map((t, i) => (
           <motion.figure
             key={t.name}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: i * 0.08 }}
             className="bg-card border border-border rounded-xl p-8 flex flex-col"
           >
             <Quote className="w-6 h-6 text-hero-accent/40 mb-4" />

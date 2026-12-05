@@ -28,7 +28,11 @@ const SLUG_TO_ICON_NAME: Record<string, string> = {
   "projectors": "Projector",
 };
 
-export function mapCategory(payloadCategory: PayloadCategory, productCount = 0): Category {
+export function mapCategory(
+  payloadCategory: PayloadCategory,
+  productCount = 0,
+  subCategories: { name: string; count: number }[] = [],
+): Category {
   return {
     slug: payloadCategory.slug,
     name: payloadCategory.name,
@@ -36,6 +40,7 @@ export function mapCategory(payloadCategory: PayloadCategory, productCount = 0):
     icon: payloadCategory.icon || SLUG_TO_ICON_NAME[payloadCategory.slug] || 'Package',
     image: getMediaUrl(payloadCategory.heroImage),
     productCount,
+    subCategories,
   };
 }
 
@@ -114,7 +119,7 @@ export async function getCategories(): Promise<Category[]> {
     // Fetch categories and all products in parallel
     const [catRes, prodRes] = await Promise.all([
       fetch(`${API_URL}/api/categories?depth=1&limit=100`, { next: { revalidate: 60 } }),
-      fetch(`${API_URL}/api/products?depth=0&limit=500&select[category]=true`, { next: { revalidate: 60 } }),
+      fetch(`${API_URL}/api/products?depth=0&limit=500&select[category]=true&select[subCategory]=true`, { next: { revalidate: 60 } }),
     ]);
     if (!catRes.ok) return [];
 
@@ -123,19 +128,34 @@ export async function getCategories(): Promise<Category[]> {
 
     // Build a count map: categoryId -> count
     const countMap: Record<number, number> = {};
+    const subMap: Record<number, Record<string, number>> = {};
     if (prodRes.ok) {
       const prodData = await prodRes.json();
       for (const p of prodData.docs) {
         const catId = typeof p.category === 'object' && p.category !== null 
           ? p.category.id 
           : p.category;
-        if (catId != null) countMap[catId] = (countMap[catId] || 0) + 1;
+        if (catId != null) {
+          countMap[catId] = (countMap[catId] || 0) + 1;
+          if (p.subCategory) {
+            subMap[catId] = subMap[catId] || {};
+            subMap[catId][p.subCategory] = (subMap[catId][p.subCategory] || 0) + 1;
+          }
+        }
       }
     }
 
     // Map and filter out categories with 0 products
     const mappedCategories = categories
-      .map((cat) => mapCategory(cat, countMap[cat.id] || 0))
+      .map((cat) =>
+        mapCategory(
+          cat,
+          countMap[cat.id] || 0,
+          Object.entries(subMap[cat.id] || {})
+            .map(([name, count]) => ({ name, count }))
+            .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+        ),
+      )
       .filter((cat) => cat.productCount > 0);
       
     // Sort by sortOrder if available in the raw payload category

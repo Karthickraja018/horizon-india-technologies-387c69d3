@@ -1,57 +1,57 @@
+const BUILT_IN: [string, string][] = [
+  ["Type", "type"],
+  ["Test loads", "majorLoads"],
+  ["Minor loads", "minorLoads"],
+  ["Resolution", "resolution"],
+];
+
+/** Side-by-side variant comparison. Scrolls sideways on small screens with the label column pinned. */
 export default function ComparisonTable({ variants }: { variants: any[] }) {
   if (!variants || variants.length < 2) return null;
 
-  // Extract all unique spec keys across all variants
-  const allSpecKeys = new Set<string>();
-  
-  variants.forEach(variant => {
-    // Add built-in fields we might want to compare
-    if (variant.type) allSpecKeys.add('Type');
-    if (variant.majorLoads) allSpecKeys.add('Major Loads');
-    if (variant.minorLoads) allSpecKeys.add('Minor Loads');
-    if (variant.resolution) allSpecKeys.add('Resolution');
-    
-    // Add custom spec fields (mapped by lib/api as a label -> value record)
-    Object.keys(variant.specifications || {}).forEach((label) => allSpecKeys.add(label));
+  const rows: string[] = [];
+  BUILT_IN.forEach(([label, field]) => {
+    if (variants.some((v) => v[field])) rows.push(label);
   });
+  variants.forEach((v) => Object.keys(v.specifications || {}).forEach((k) => !rows.includes(k) && rows.push(k)));
 
-  const specKeysArray = Array.from(allSpecKeys);
+  const valueOf = (v: any, label: string) => {
+    const builtIn = BUILT_IN.find(([l]) => l === label);
+    return (builtIn ? v[builtIn[1]] : v.specifications?.[label]) || "—";
+  };
 
   return (
-    <div className="mt-16 overflow-x-auto">
-      <span className="label-eyebrow">Compare</span>
-      <h2 className="text-2xl font-bold text-hero-headline mt-2 mb-6">Model Comparison</h2>
-      <div className="surface-card rounded-xl overflow-hidden border border-border">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-muted/50 border-b border-border">
+    <div>
+      <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Compare models</h2>
+      <p className="text-sm text-muted-foreground mb-6">
+        {variants.length} models side by side{variants.length > 2 ? ". Scroll sideways to see them all." : "."}
+      </p>
+      <div className="rounded-xl border border-border overflow-x-auto">
+        <table className="w-full text-sm text-left border-collapse">
+          <caption className="sr-only">Specification comparison of {variants.length} models</caption>
+          <thead className="bg-muted/60">
             <tr>
-              <th className="p-4 font-semibold text-hero-headline w-1/4">Specification</th>
-              {variants.map(v => (
-                <th key={v.id} className="p-4 font-semibold text-hero-headline min-w-[200px]">
+              <th scope="col" className="sticky left-0 z-10 bg-muted p-3 sm:p-4 font-semibold text-foreground min-w-[140px] sm:min-w-[200px] border-r border-border">
+                Specification
+              </th>
+              {variants.map((v) => (
+                <th key={v.id} scope="col" className="p-3 sm:p-4 font-semibold text-foreground min-w-[160px] sm:min-w-[200px] align-bottom">
                   {v.modelName}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {specKeysArray.map((key, i) => (
-              <tr key={i} className="hover:bg-muted/20 transition-colors">
-                <td className="p-4 font-medium text-hero-muted bg-muted/10">{key}</td>
-                {variants.map(v => {
-                  let val = '—';
-                  
-                  if (key === 'Type' && v.type) val = v.type;
-                  else if (key === 'Major Loads' && v.majorLoads) val = v.majorLoads;
-                  else if (key === 'Minor Loads' && v.minorLoads) val = v.minorLoads;
-                  else if (key === 'Resolution' && v.resolution) val = v.resolution;
-                  else if (v.specifications?.[key]) val = v.specifications[key];
-
-                  return (
-                    <td key={`${v.id}-${key}`} className="p-4 text-hero-foreground">
-                      {val}
-                    </td>
-                  );
-                })}
+            {rows.map((label) => (
+              <tr key={label}>
+                <th scope="row" className="sticky left-0 z-10 bg-card p-3 sm:p-4 font-medium text-muted-foreground border-r border-border">
+                  {label}
+                </th>
+                {variants.map((v) => (
+                  <td key={`${v.id}-${label}`} className="p-3 sm:p-4 text-foreground align-top">
+                    {valueOf(v, label)}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>

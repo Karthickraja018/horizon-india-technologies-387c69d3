@@ -1,6 +1,6 @@
 import { getProducts } from "@/lib/api";
 import Link from "next/link";
-import Image from "next/image";
+import ProductPhoto from "@/components/products/ProductPhoto";
 import { ArrowLeft, Check, Minus } from "lucide-react";
 import AnimatedSection from "@/components/common/AnimatedSection";
 
@@ -68,18 +68,7 @@ export default async function ComparePage({
                   {productsToCompare.map((product) => (
                     <th key={product.id} className="w-1/4 p-6 border-b border-border bg-card align-top">
                       <div className="flex flex-col h-full">
-                        <div className="aspect-[4/3] relative bg-muted/30 rounded-lg mb-4 p-4 flex items-center justify-center overflow-hidden">
-                          {product.image ? (
-                            <Image
-                              src={product.image}
-                              alt={product.name}
-                              fill
-                              className="object-contain p-2"
-                            />
-                          ) : (
-                            <span className="text-xs text-muted-foreground">No image</span>
-                          )}
-                        </div>
+                        <ProductPhoto src={product.image} alt={product.name} sizes="25vw" className="rounded-lg mb-4 border border-border" />
                         <p className="text-xs font-bold text-hero-accent uppercase tracking-widest mb-1">{product.model}</p>
                         <h3 className="text-lg font-bold text-foreground mb-4 line-clamp-2 leading-snug">{product.name}</h3>
                         <Link
@@ -167,13 +156,7 @@ export default async function ComparePage({
             <div key={product.id} className="bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col">
               {/* Card Header */}
               <div className="p-4 border-b border-border bg-muted/30">
-                <div className="aspect-[4/3] relative bg-background rounded-lg mb-4 p-4 flex items-center justify-center overflow-hidden">
-                  {product.image ? (
-                    <Image src={product.image} alt={product.name} fill className="object-contain p-2" />
-                  ) : (
-                    <span className="text-xs text-muted-foreground">No image</span>
-                  )}
-                </div>
+                <ProductPhoto src={product.image} alt={product.name} sizes="90vw" className="rounded-lg mb-4 border border-border" />
                 <p className="text-[11px] font-bold text-hero-accent uppercase tracking-widest mb-1">{product.model}</p>
                 <h3 className="text-base font-bold text-foreground mb-4 line-clamp-2 leading-snug">{product.name}</h3>
                 <Link

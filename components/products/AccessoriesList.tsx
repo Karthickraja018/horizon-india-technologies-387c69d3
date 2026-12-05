@@ -1,57 +1,58 @@
+"use client";
+
+import { useState } from "react";
 import { CheckCircle2, PlusCircle } from "lucide-react";
 import { Accessory } from "@/types";
 
-interface AccessoriesListProps {
-  accessories: Accessory[];
-}
+const PREVIEW = 6;
 
-export default function AccessoriesList({ accessories }: AccessoriesListProps) {
-  if (!accessories || accessories.length === 0) return null;
-
-  const standard = accessories.filter(a => a.category === 'standard');
-  const optional = accessories.filter(a => a.category === 'optional');
+function Group({ title, items, icon }: { title: string; items: Accessory[]; icon: "included" | "optional" }) {
+  const [open, setOpen] = useState(false);
+  const visible = open ? items : items.slice(0, PREVIEW);
+  const Icon = icon === "included" ? CheckCircle2 : PlusCircle;
 
   return (
-    <div className="flex flex-col gap-12">
-      <div className="flex flex-col gap-4">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-hero-accent">Enhancements</span>
-        <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">Accessories & Add-ons</h2>
-      </div>
-      
-      <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
-        {standard.length > 0 && (
-          <div className="flex flex-col gap-6">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground border-b border-border pb-4">Standard Included</h3>
-            <ul className="flex flex-col gap-3">
-              {standard.map(acc => (
-                <li key={acc.id} className="group flex gap-4 items-start p-5 bg-muted/20 border border-border/50 rounded-xl hover:border-hero-accent/50 hover:bg-muted/40 transition-colors">
-                  <CheckCircle2 className="w-5 h-5 text-hero-accent shrink-0 mt-0.5" />
-                  <div className="flex flex-col gap-1.5">
-                    <p className="text-base font-bold text-foreground leading-snug">{acc.name}</p>
-                    {acc.description && <p className="text-sm text-muted-foreground leading-relaxed">{acc.description}</p>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+    <div>
+      <h3 className="text-base font-semibold text-foreground pb-3 mb-1 border-b border-border">
+        {title} <span className="font-normal text-muted-foreground">({items.length})</span>
+      </h3>
+      <ul className="divide-y divide-border">
+        {visible.map((acc) => (
+          <li key={acc.id} className="flex gap-3 items-start py-3.5">
+            <Icon className={icon === "included" ? "w-4 h-4 mt-0.5 shrink-0 text-hero-accent" : "w-4 h-4 mt-0.5 shrink-0 text-muted-foreground"} aria-hidden />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground leading-snug">{acc.name}</p>
+              {acc.description && <p className="text-sm text-muted-foreground leading-relaxed mt-0.5">{acc.description}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {items.length > PREVIEW && (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="mt-2 text-sm font-semibold text-hero-accent hover:text-hero-accent-hover rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {open ? "Show fewer" : `Show all ${items.length}`}
+        </button>
+      )}
+    </div>
+  );
+}
 
-        {optional.length > 0 && (
-          <div className="flex flex-col gap-6">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground border-b border-border pb-4">Optional Upgrades</h3>
-            <ul className="flex flex-col gap-3">
-              {optional.map(acc => (
-                <li key={acc.id} className="group flex gap-4 items-start p-5 bg-card border border-border rounded-xl hover:border-hero-accent/50 hover:shadow-md transition-all">
-                  <PlusCircle className="w-5 h-5 text-muted-foreground group-hover:text-hero-accent transition-colors shrink-0 mt-0.5" />
-                  <div className="flex flex-col gap-1.5">
-                    <p className="text-base font-bold text-foreground leading-snug group-hover:text-hero-accent transition-colors">{acc.name}</p>
-                    {acc.description && <p className="text-sm text-muted-foreground leading-relaxed">{acc.description}</p>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+export default function AccessoriesList({ accessories }: { accessories: Accessory[] }) {
+  if (!accessories || accessories.length === 0) return null;
+
+  const standard = accessories.filter((a) => a.category === "standard");
+  const optional = accessories.filter((a) => a.category === "optional");
+
+  return (
+    <div>
+      <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground mb-6 md:mb-8">Accessories</h2>
+      <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
+        {standard.length > 0 && <Group title="Included as standard" items={standard} icon="included" />}
+        {optional.length > 0 && <Group title="Optional add-ons" items={optional} icon="optional" />}
       </div>
     </div>
   );

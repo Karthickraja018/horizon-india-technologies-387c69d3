@@ -102,7 +102,26 @@ const QuoteFormModal = ({ categories = fallbackCategories }: QuoteFormModalProps
       `Contact: ${form.name}, ${form.company}, ${form.phone}, ${form.email}`,
     ].join("\n");
 
+    // Open WhatsApp first, synchronously inside the click, so pop-up blockers allow it.
     window.open(`https://wa.me/919751458300?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+
+    // Also record the enquiry in the CMS, so it isn't lost if the WhatsApp message is never sent.
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    fetch(`${apiUrl}/api/leads`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        name: form.name.trim(),
+        company: form.company.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        message: `Quote request (website)\n${message}`,
+      }),
+    }).catch(() => {
+      // WhatsApp already carries the enquiry; a failed save must not block the visitor.
+    });
+
     closeQuoteModal();
   };
 

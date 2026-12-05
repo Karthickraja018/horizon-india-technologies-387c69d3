@@ -21,7 +21,7 @@ const Layout = ({ children, categories }: LayoutProps) => {
       <main className="flex-1 pt-[88px] pb-20 md:pb-0">
         {children}
       </main>
-      <Footer />
+      <Footer categories={categories} />
       <WhatsAppButton />
       <MobileCTABar />
       <QuoteFormModal categories={categories} />

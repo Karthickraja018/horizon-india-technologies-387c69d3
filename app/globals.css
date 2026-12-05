@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -10,9 +10,9 @@
     --bgSecondary: #ffffff;
     --textPrimary: #1a2a3a;
     --textSecondary: #4b6072;
-    --accentPrimary: #2e86de;
+    --accentPrimary: #287fd1;
     --accentSecondary: #5b8ab5;
-    --darkPrimary: #0a1628;
+    --darkPrimary: #0c192b;
     --border: 220 13% 91%;
 
     --background: 0 0% 100%;
@@ -24,7 +24,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 210 10% 14.5%;
 
-    --primary: 214 59% 10%;
+    --primary: 215 56% 11%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 210 40% 98%;
@@ -32,8 +32,9 @@
 
     --muted: 210 35% 96%;
     --muted-foreground: 215 16% 47%;
+    --surface: 210 38% 97%;
 
-    --accent: 210 73% 53%;
+    --accent: 209 68% 49%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
@@ -41,30 +42,30 @@
 
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 210 73% 53%;
+    --ring: 209 68% 49%;
 
     --radius: 0.5rem;
 
     --hero-bg: 0 0% 100%;
     --hero-foreground: 210 10% 14.5%;
     --hero-headline: 210 10% 14.5%;
-    --hero-accent: 210 73% 53%;
-    --hero-accent-hover: 210 73% 46%;
+    --hero-accent: 209 68% 49%;
+    --hero-accent-hover: 209 68% 42%;
     --hero-muted: 211 22% 37%;
     --hero-frame: 210 40% 98%;
     --hero-frame-border: 220 13% 91%;
-    --overlay: 214 59% 10%;
-    --whatsapp: 210 73% 53%;
-    --whatsapp-hover: 210 73% 46%;
+    --overlay: 215 56% 11%;
+    --whatsapp: 209 68% 49%;
+    --whatsapp-hover: 209 68% 42%;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 213 29% 14%;
-    --sidebar-primary: 214 59% 10%;
+    --sidebar-primary: 215 56% 11%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 210 40% 98%;
     --sidebar-accent-foreground: 213 29% 14%;
     --sidebar-border: 155 30% 87%;
-    --sidebar-ring: 210 73% 53%;
+    --sidebar-ring: 209 68% 49%;
   }
 }
 
@@ -79,6 +80,13 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  h1, h2, h3, .h1, .h2, .h3 {
+    font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
 
   h1, .h1 {
@@ -324,5 +332,52 @@
     .clip-path-hero {
       clip-path: polygon(12% 0, 100% 0, 100% 100%, 0% 100%);
     }
+  }
+}
+
+/* Respect the OS "reduce motion" setting everywhere (ping, light sweep, marquee, hover lifts). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer utilities {
+  /* Horizontal chip rails on small screens: scroll without a visible bar. */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  /* Product photo stage: pale panel, faint 24px measurement grid, soft floor shadow. */
+  .product-stage {
+    background-color: hsl(var(--hero-frame));
+    background-image:
+      radial-gradient(ellipse 55% 9% at 50% 88%, hsl(var(--primary) / 0.10), transparent 70%),
+      linear-gradient(hsl(var(--border) / 0.55) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border) / 0.55) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px, 24px 24px;
+    background-position: center, -1px -1px, -1px -1px;
+  }
+}
+
+@layer components {
+  /* Product showcase: white panel with a faint engineering grid. */
+  .showcase-grid {
+    background-color: #ffffff;
+    background-image:
+      linear-gradient(hsl(var(--border) / 0.7) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border) / 0.7) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: -1px -1px;
   }
 }

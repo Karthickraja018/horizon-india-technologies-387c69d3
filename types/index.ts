@@ -57,4 +57,6 @@ export interface Category {
   icon: string;
   productCount: number;
   image?: string | any;
+  /** Product types inside the category, with counts (e.g. "Brinell Hardness Testers", 8). */
+  subCategories?: { name: string; count: number }[];
 }

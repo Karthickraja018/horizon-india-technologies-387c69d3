@@ -68,7 +68,7 @@ export default function Navbar({ categories = fallbackCategories }) {
   }, []);
 
   useEffect(() => {
-    const mql = window.matchMedia("(max-width: 768px)");
+    const mql = window.matchMedia("(max-width: 767px)");
     setIsMobile(mql.matches);
     const handler = (e) => setIsMobile(e.matches);
     mql.addEventListener("change", handler);
@@ -162,7 +162,7 @@ export default function Navbar({ categories = fallbackCategories }) {
                 "transition-all duration-300",
                 activeFloating
                   ? "max-w-5xl bg-white shadow-[0_12px_36px_rgba(15,23,42,0.14)] border border-slate-200/70 ring-1 ring-black/5"
-                  : "max-w-none bg-transparent border border-transparent shadow-none",
+                  : "max-w-none bg-transparent border-0 shadow-none",
               ].join(" ")}
               style={{
                 // Ensure the "island" width shrink is visible even on < 5xl viewports.
@@ -172,8 +172,8 @@ export default function Navbar({ categories = fallbackCategories }) {
               }}
               {...islandMotion}
             >
-              <nav className="h-full px-6 sm:px-8">
-                <div className="h-full flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
+              <nav className="h-full px-4 sm:px-6 lg:px-8">
+                <div className="h-full flex items-center justify-between md:grid md:grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] md:gap-4">
                 {/* Left: Logo */}
                 <div className="flex items-center justify-start min-w-0">
                   <Link href="/" className="inline-flex items-center flex-shrink-0 select-none">
@@ -187,7 +187,7 @@ export default function Navbar({ categories = fallbackCategories }) {
                 </div>
 
                 {/* Center: Links */}
-                <div className="hidden md:flex items-center justify-center gap-6 text-sm font-medium text-slate-700">
+                <div className="hidden md:flex items-center justify-center gap-4 lg:gap-6 text-sm font-medium text-slate-700">
                   {navItems.map((item) => {
                     if (!item.isDropdown) {
                       return (
@@ -195,7 +195,7 @@ export default function Navbar({ categories = fallbackCategories }) {
                           key={item.href}
                           href={item.href}
                           className={[
-                            "transition-colors text-[15px] leading-none",
+                            "transition-colors text-sm lg:text-[15px] leading-none whitespace-nowrap",
                             isActive(item.href) ? "text-hero-accent" : "hover:text-hero-accent",
                           ].join(" ")}
                         >
@@ -214,7 +214,7 @@ export default function Navbar({ categories = fallbackCategories }) {
                         <Link
                           href="/products"
                           className={[
-                            "transition-colors flex items-center gap-1 text-[15px] leading-none",
+                            "transition-colors flex items-center gap-1 text-sm lg:text-[15px] leading-none whitespace-nowrap",
                             isActive("/products") ? "text-hero-accent" : "hover:text-hero-accent",
                           ].join(" ")}
                         >
@@ -270,10 +270,10 @@ export default function Navbar({ categories = fallbackCategories }) {
                     type="button"
                     onClick={() => openQuoteModal()}
                     className={[
-                      "hidden md:inline-flex items-center justify-center",
-                      "bg-hero-accent hover:bg-hero-accent/90 text-white",
-                      "px-5 py-2.5 rounded-md text-[15px] font-semibold",
-                      "transition-colors",
+                      "hidden md:inline-flex items-center justify-center whitespace-nowrap",
+                      "bg-primary hover:bg-primary/90 text-primary-foreground",
+                      "px-4 lg:px-5 py-2.5 rounded-md text-sm lg:text-[15px] font-semibold",
+                      "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     ].join(" ")}
                     animate={shouldReduceMotion ? undefined : { scale: activeFloating ? 0.96 : 1 }}
                     transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}

@@ -1,13 +1,11 @@
-import HeroSection from "@/components/home/HeroSection";
+import HomeDiscovery, { type CatalogueItem } from "@/components/home/HomeDiscovery";
 import TrustBar from "@/components/home/TrustBar";
-import CategoriesGrid from "@/components/home/CategoriesGrid";
-import FeaturedProducts from "@/components/home/FeaturedProducts";
 import ServicesSection from "@/components/home/ServicesSection";
 import Testimonials from "@/components/home/Testimonials";
 import CTABand from "@/components/home/CTABand";
 import type { Metadata } from "next";
 
-import { getFeaturedProducts, getCategories } from "@/lib/api";
+import { getCategories, getProducts } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Horizon India Technologies | Industrial Testing Equipment Supplier Tamil Nadu",
@@ -16,17 +14,31 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [featuredProducts, categories] = await Promise.all([
-    getFeaturedProducts(6),
-    getCategories(),
-  ]);
+  const [categories, products] = await Promise.all([getCategories(), getProducts()]);
+
+  // Only what the home page lists and searches, so the client bundle stays small.
+  const catalogue: CatalogueItem[] = products.map((p) => {
+    const variantModels = (p.variants || []).map((v) => v.modelName).filter(Boolean);
+    return {
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      categorySlug: p.categorySlug,
+      categoryName: p.category,
+      subCategory: p.subCategory || undefined,
+      image: typeof p.image === "string" && p.image ? p.image : undefined,
+      models: variantModels.length > 0 ? variantModels : p.model ? [p.model] : [],
+    };
+  });
+
+  // Instruments before accessory listings; otherwise the API's alphabetical order.
+  const isAccessory = (item: CatalogueItem) => /accessor/i.test(item.name);
+  catalogue.sort((a, b) => Number(isAccessory(a)) - Number(isAccessory(b)));
 
   return (
     <>
-      <HeroSection />
+      <HomeDiscovery categories={categories} products={catalogue} />
       <TrustBar />
-      {/* <FeaturedProducts products={featuredProducts.length > 0 ? featuredProducts : undefined} /> */}
-      <CategoriesGrid categories={categories.length > 0 ? categories : undefined} />
       <ServicesSection />
       <Testimonials />
       <CTABand />
