@@ -1,33 +1,41 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getProducts } from "@/lib/api";
+import { absoluteUrl } from "@/lib/site";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.horizonindiatechnologies.com";
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [categories, products] = await Promise.all([getCategories(), getProducts()]);
+  const latest = products.reduce<string | undefined>((max, p) => (p.updatedAt && (!max || p.updatedAt > max) ? p.updatedAt : max), undefined);
+
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/products`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/products/compare`, changeFrequency: "monthly", priority: 0.3 },
-    { url: `${SITE_URL}/services`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/services/calibration-services-chennai`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/faq`, changeFrequency: "monthly", priority: 0.5 },
+    { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1, lastModified: latest },
+    { url: absoluteUrl("/products"), changeFrequency: "weekly", priority: 0.9, lastModified: latest },
+    { url: absoluteUrl("/services"), changeFrequency: "monthly", priority: 0.7 },
+    { url: absoluteUrl("/services/calibration-services-chennai"), changeFrequency: "monthly", priority: 0.7 },
+    { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.5 },
+    { url: absoluteUrl("/contact"), changeFrequency: "monthly", priority: 0.7 },
+    { url: absoluteUrl("/faq"), changeFrequency: "monthly", priority: 0.4 },
   ];
 
-  const categories = await getCategories();
-  const categoryRoutes: MetadataRoute.Sitemap = categories.map((cat) => ({
-    url: `${SITE_URL}/products/${cat.slug}`,
+  const categoryRoutes: MetadataRoute.Sitemap = categories.map((c) => ({
+    url: absoluteUrl(`/products/${c.slug}`),
     changeFrequency: "weekly",
     priority: 0.8,
+    lastModified: products
+      .filter((p) => p.categorySlug === c.slug)
+      .reduce<string | undefined>((max, p) => (p.updatedAt && (!max || p.updatedAt > max) ? p.updatedAt : max), undefined),
   }));
 
-  const products = await getProducts();
-  const productRoutes: MetadataRoute.Sitemap = products.map((p) => ({
-    url: `${SITE_URL}/products/${p.categorySlug}/${p.slug}`,
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
+  // Model pages (?variant=) canonicalise to the family page, so only families are listed.
+  const productRoutes: MetadataRoute.Sitemap = products
+    .filter((p) => p.categorySlug)
+    .map((p) => ({
+      url: absoluteUrl(`/products/${p.categorySlug}/${p.slug}`),
+      changeFrequency: "monthly",
+      priority: p.isAccessory ? 0.5 : 0.7,
+      lastModified: p.updatedAt,
+    }));
 
   return [...staticRoutes, ...categoryRoutes, ...productRoutes];
 }

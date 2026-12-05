@@ -1,8 +1,8 @@
-import Image, { type ImageProps } from "next/image";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 interface ProductPhotoProps {
-  src?: ImageProps["src"] | null;
+  src?: string | null;
   alt: string;
   sizes: string;
   priority?: boolean;
@@ -10,19 +10,15 @@ interface ProductPhotoProps {
   className?: string;
   /** Inner breathing room around the instrument. */
   inset?: "sm" | "md" | "lg";
-  /** Hover zoom when the photo sits inside a link card. */
-  interactive?: boolean;
 }
 
-const INSET = { sm: "p-[8%]", md: "p-[10%]", lg: "p-[12%]" } as const;
+const INSET = { sm: "p-[7%]", md: "p-[9%]", lg: "p-[10%]" } as const;
 
 /**
- * Every product photo sits on the same "inspection stage": a pale panel with a faint
- * measurement grid and a floor shadow. Photos are fitted (never cropped) and
- * multiply-blended, so the white backgrounds of supplier photos dissolve into the
- * stage instead of showing up as white boxes of different sizes.
+ * Product photos sit on a plain neutral panel, fitted (never cropped) and multiply-blended so
+ * the white backgrounds of supplier photos merge into the panel.
  */
-export default function ProductPhoto({ src, alt, sizes, priority, className, inset = "md", interactive }: ProductPhotoProps) {
+export default function ProductPhoto({ src, alt, sizes, priority, className, inset = "md" }: ProductPhotoProps) {
   return (
     <div className={cn("product-stage relative aspect-[4/3] w-full overflow-hidden", className)}>
       {src ? (
@@ -32,14 +28,12 @@ export default function ProductPhoto({ src, alt, sizes, priority, className, ins
           fill
           sizes={sizes}
           priority={priority}
-          className={cn(
-            "object-contain mix-blend-multiply",
-            INSET[inset],
-            interactive && "transition-transform duration-500 ease-out group-hover:scale-[1.04]",
-          )}
+          className={cn("object-contain mix-blend-multiply", INSET[inset])}
         />
       ) : (
-        <span className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">Photo coming soon</span>
+        <span className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-muted-foreground">
+          Photo on request
+        </span>
       )}
     </div>
   );

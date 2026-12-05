@@ -1,30 +1,21 @@
+"use client";
+
 import { MessageCircle } from "lucide-react";
 import { trackEvent } from "@/lib/gtag";
+import { whatsappLink } from "@/lib/site";
 
-interface WhatsAppButtonProps {
-  productName?: string;
-}
-
-const WhatsAppButton = ({ productName }: WhatsAppButtonProps) => {
-  const message = productName
-    ? `Hi, I am interested in ${productName}. Please share more details.`
-    : "Hi I am interested in your products";
-
-  const url = `https://wa.me/919751458300?text=${encodeURIComponent(message)}`;
-
+/** Desktop WhatsApp shortcut. Static: no pulse or scale animation. */
+export default function WhatsAppButton() {
   return (
     <a
-      href={url}
+      href={whatsappLink("Hi, I have an enquiry about your testing equipment.")}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => trackEvent("whatsapp_click", { source: "floating_button", product: productName || null })}
-      className="hidden md:flex fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform duration-300 hover:bg-[#1EBE57]"
-      aria-label="Chat on WhatsApp"
+      onClick={() => trackEvent("whatsapp_click", { source: "floating_button" })}
+      className="fixed bottom-6 right-6 z-40 hidden h-12 items-center gap-2 rounded-full border border-border bg-background pl-3.5 pr-4 text-sm font-semibold text-primary shadow-[0_4px_16px_-4px_rgba(12,25,43,0.2)] hover:border-primary/40 md:inline-flex"
     >
-      <MessageCircle className="w-6 h-6" />
-      <span className="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-30" />
+      <MessageCircle className="h-5 w-5 text-[#128C7E]" aria-hidden />
+      WhatsApp
     </a>
   );
-};
-
-export default WhatsAppButton;
+}

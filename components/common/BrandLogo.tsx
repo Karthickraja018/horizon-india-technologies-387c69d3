@@ -34,7 +34,7 @@ const BrandLogo = ({ size = "md", className }: BrandLogoProps) => {
     <span className={cn("inline-flex items-center gap-1.5 select-none", className)}>
       <Image
         src={logo}
-        alt="Horizon India Technologies logo"
+        alt=""
         className={selectedSize.logo}
         loading="eager"
       />

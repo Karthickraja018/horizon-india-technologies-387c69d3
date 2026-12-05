@@ -1,132 +1,112 @@
-"use client";
-
-/* Hallmark · component: AboutPage · genre: modern-minimal · theme: catalog (preserved) 
- * states: default · hover · focus 
- * contrast: pass
- */
-
-import { MapPin, Award, Users, Building2, ChevronRight, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
-import WhyChooseUs from "@/components/home/WhyChooseUs";
+import { MapPin } from "lucide-react";
+import PageHeader from "@/components/common/PageHeader";
 import CTABand from "@/components/home/CTABand";
-import AnimatedSection from "@/components/common/AnimatedSection";
+import { getCategories, getProducts } from "@/lib/api";
+import { catalogueStats } from "@/lib/catalogue";
+import { pageMetadata } from "@/lib/seo";
+import { SERVICES } from "@/lib/services";
+import { CONTACT, OFFICES } from "@/lib/site";
 
-const credentials = [
-  { icon: Building2, label: "Regional Hubs", desc: "Headquartered in Karur, with a branch in Coimbatore" },
-  { icon: Users, label: "Expert Engineers", desc: "Factory-trained technicians across Tamil Nadu" },
-  { icon: MapPin, label: "Wide Coverage", desc: "Serving TN, Karnataka, Kerala, AP, and Telangana" },
-];
+export const metadata = pageMetadata({
+  title: "About Us",
+  description:
+    "Horizon India Technologies supplies, installs, calibrates and services material testing and inspection equipment from Karur and Coimbatore, Tamil Nadu.",
+  path: "/about",
+});
 
-export default function AboutPage() {
+/**
+ * Only verifiable facts. The previous founder quote, company timeline, client counts and
+ * "accreditation" heading were removed pending owner confirmation (docs/website-audit.md).
+ */
+export default async function AboutPage() {
+  const [categories, products] = await Promise.all([getCategories(), getProducts()]);
+  const stats = catalogueStats(products, categories);
+
   return (
-    <div className="bg-background min-h-screen pt-8 md:pt-16 pb-12 lg:pb-16">
-      <div className="container mx-auto px-6 lg:px-12">
-        {/* Breadcrumb */}
-        <AnimatedSection>
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-12">
-            <Link href="/" className="hover:text-hero-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">Home</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-foreground">About Us</span>
-          </div>
-        </AnimatedSection>
+    <>
+      <PageHeader
+        crumbs={[{ name: "About" }]}
+        path="/about"
+        eyebrow="About us"
+        title="Testing equipment, installed and supported locally"
+        lead="Horizon India Technologies supplies material testing and inspection equipment to manufacturers, testing laboratories and institutions, and supports it with installation, calibration and service."
+      />
 
-        {/* Hero: Split Diptych (H2) */}
-        <AnimatedSection className="mb-24">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-24 items-center">
-            <div>
-              <p className="eyebrow text-hero-accent mb-4">Our Story</p>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.1] mb-6">
-                Engineered for <br/> <span className="text-muted-foreground">Accuracy.</span>
-              </h1>
-                Horizon India Technologies is the trusted partner for precision industrial testing equipment, metrology, and calibration services across South India.
-            </div>
-            <div className="bg-muted/30 border border-border p-8 lg:p-12 rounded-xl relative overflow-hidden">
-              <div className="absolute inset-0 bg-hero-accent/5 opacity-50"></div>
-              <h3 className="text-sm font-bold uppercase tracking-widest text-foreground mb-6 relative z-10">Founder's Vision</h3>
-              <p className="text-lg md:text-xl font-medium text-foreground leading-relaxed relative z-10 italic">
-                "Our goal is to ensure every manufacturing floor and quality lab has access to reliable, accurate instruments backed by prompt, localized service."
-              </p>
-              <div className="mt-8 relative z-10">
-                <p className="font-bold text-foreground">T V Shankar</p>
-                <p className="text-sm text-muted-foreground">Proprietor & Principal Engineer</p>
-              </div>
-            </div>
-          </div>
-        </AnimatedSection>
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <section aria-labelledby="what-title" className="lg:col-span-7">
+            <h2 id="what-title" className="font-heading text-2xl font-bold text-primary">
+              What we do
+            </h2>
+            <ul className="mt-6 divide-y divide-border border-y border-border">
+              {SERVICES.map((s) => (
+                <li key={s.id} className="grid gap-1 py-4 sm:grid-cols-[12rem_1fr] sm:gap-6">
+                  <h3 className="text-base font-semibold text-foreground">{s.title}</h3>
+                  <p className="text-[15px] text-muted-foreground">{s.summary}</p>
+                </li>
+              ))}
+            </ul>
 
-        {/* Credentials Grid (F1 Bento variation) */}
-        <AnimatedSection className="mb-24 pt-16 border-t border-border">
-          <div className="mb-12">
-            <span className="eyebrow text-hero-accent block mb-3">Capabilities</span>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground">Our Footprint & Accreditation</h2>
-          </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {credentials.map((c, i) => (
-              <div key={i} className="bg-card border border-border p-8 rounded-xl hover:border-hero-accent/30 transition-colors group">
-                <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center mb-6 group-hover:bg-hero-accent/10 group-hover:text-hero-accent transition-colors">
-                  <c.icon className="w-6 h-6" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground mb-2">{c.label}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{c.desc}</p>
-              </div>
-            ))}
-          </div>
-        </AnimatedSection>
+            {stats.categories > 0 && (
+              <>
+                <h2 className="mt-12 font-heading text-2xl font-bold text-primary">The range</h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+                  {stats.models} models across {stats.categories} categories
+                  {stats.brands.length > 0 && <>, from manufacturers including {stats.brands.slice(0, 5).join(", ")}</>}.
+                </p>
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {categories.map((c) => (
+                    <li key={c.slug}>
+                      <Link href={`/products/${c.slug}`} className="inline-flex h-10 items-center rounded-md border border-border px-3.5 text-sm font-medium text-foreground hover:border-primary/40">
+                        {c.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
 
-        {/* Timeline / Journey */}
-        <AnimatedSection className="mb-24 pt-16 border-t border-border">
-          <div className="grid lg:grid-cols-12 gap-12">
-            <div className="lg:col-span-5">
-              <span className="eyebrow text-hero-accent block mb-3">The Journey</span>
-              <h2 className="text-3xl font-bold text-foreground mb-6">Building Trust in South India</h2>
-              <p className="text-muted-foreground leading-relaxed mb-6">
-                From our roots in Karur to expanding our reach across the entire southern peninsula, our journey has been defined by a singular commitment to quality and service.
-              </p>
-            </div>
-            
-            <div className="lg:col-span-7">
-              <div className="space-y-8 border-l border-border/50 pl-6 ml-2 md:pl-10 md:ml-4">
-                {[
-                  { year: "2015", title: "Foundation in Karur", desc: "Started as a regional service provider for mechanical testing equipment." },
-                  { year: "2018", title: "Metrology Division", desc: "Expanded portfolio to include digital metrology tools and profile projectors." },
-                  { year: "2023", title: "Coimbatore Expansion", desc: "Opened second branch to serve the growing automotive and foundry sectors." }
-                ].map((item, idx) => (
-                  <div key={idx} className="relative">
-                    {/* Dot */}
-                    <div className="absolute w-3 h-3 bg-card border-2 border-hero-accent rounded-full -left-[1.9rem] md:-left-[2.9rem] top-1.5 ring-4 ring-background"></div>
-                    <span className="text-xs font-bold text-hero-accent uppercase tracking-wider block mb-1">{item.year}</span>
-                    <h4 className="text-lg font-bold text-foreground mb-2">{item.title}</h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
-                  </div>
+          <aside className="lg:col-span-5 flex flex-col gap-6">
+            <section aria-labelledby="offices-title" className="rounded-lg border border-border p-6">
+              <h2 id="offices-title" className="font-heading text-lg font-bold text-primary">
+                Offices
+              </h2>
+              <ul className="mt-4 flex flex-col gap-5">
+                {OFFICES.map((o) => (
+                  <li key={o.name} className="flex items-start gap-3">
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
+                    <address className="not-italic text-[15px] leading-relaxed text-muted-foreground">
+                      <span className="block font-semibold text-foreground">{o.name}</span>
+                      {o.street}, {o.locality} {o.postalCode}, {o.region}
+                    </address>
+                  </li>
                 ))}
-              </div>
-            </div>
-          </div>
-        </AnimatedSection>
-        
-        {/* Industries Served */}
-        <AnimatedSection className="mb-24 pt-16 border-t border-border">
-          <div className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
-            <span className="eyebrow text-hero-accent block mb-3">Industries</span>
-            <h2 className="text-3xl font-bold text-foreground">Sectors We Empower</h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 max-w-5xl mx-auto">
-            {["Aerospace & Defense", "Automotive Manufacturing", "Foundries & Forgings", "Civil Construction", "Plastics & Polymers", "Educational Institutes", "R&D Laboratories", "Heavy Engineering"].map((industry, i) => (
-              <div key={i} className="flex items-start gap-3 p-4 rounded-xl border border-border bg-card hover:border-hero-accent/30 transition-colors shadow-sm">
-                <CheckCircle2 className="w-5 h-5 text-hero-accent shrink-0 mt-0.5" />
-                <span className="text-sm font-semibold text-foreground">{industry}</span>
-              </div>
-            ))}
-          </div>
-        </AnimatedSection>
+              </ul>
+            </section>
+            <section aria-labelledby="business-title" className="rounded-lg border border-border p-6">
+              <h2 id="business-title" className="font-heading text-lg font-bold text-primary">
+                Business details
+              </h2>
+              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[15px]">
+                <dt className="text-muted-foreground">Proprietor</dt>
+                <dd className="font-medium text-foreground">{CONTACT.proprietor}</dd>
+                <dt className="text-muted-foreground">GSTIN</dt>
+                <dd className="font-medium text-foreground">{CONTACT.gstin}</dd>
+                <dt className="text-muted-foreground">Phone</dt>
+                <dd>
+                  <a href={CONTACT.phoneHref} className="font-medium text-foreground underline underline-offset-2">
+                    {CONTACT.phoneDisplay}
+                  </a>
+                </dd>
+              </dl>
+            </section>
+          </aside>
+        </div>
       </div>
 
-      <WhyChooseUs />
-      
-      <div className="mt-16">
-        <CTABand />
-      </div>
-    </div>
+      <CTABand />
+    </>
   );
 }

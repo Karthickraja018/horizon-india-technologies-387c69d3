@@ -1,5 +1,3 @@
-"use client";
-
 import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
 import WhatsAppButton from "@/components/common/WhatsAppButton";
@@ -8,17 +6,12 @@ import QuoteFormModal from "@/components/forms/QuoteFormModal";
 import ScrollToTop from "@/components/common/ScrollToTop";
 import type { Category } from "@/types";
 
-interface LayoutProps {
-  children: React.ReactNode;
-  categories?: Category[];
-}
-
-const Layout = ({ children, categories }: LayoutProps) => {
+export default function Layout({ children, categories = [] }: { children: React.ReactNode; categories?: Category[] }) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <Navbar categories={categories} />
       <ScrollToTop />
-      <main className="flex-1 pt-[88px] pb-20 md:pb-0">
+      <main id="main" tabIndex={-1} className="flex-1 pb-20 md:pb-0 focus:outline-none">
         {children}
       </main>
       <Footer categories={categories} />
@@ -27,6 +20,4 @@ const Layout = ({ children, categories }: LayoutProps) => {
       <QuoteFormModal categories={categories} />
     </div>
   );
-};
-
-export default Layout;
+}
