@@ -1,81 +1,186 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { CheckCircle2, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { useQuoteModal } from "@/providers/QuoteModalContext";
-import industrialLabHero from "@/assets/hero_industrial_lab.png";
-import AnimatedSection from "@/components/common/AnimatedSection";
+import type { Category } from "@/types";
 
-const HeroSection = () => {
+interface HeroSectionProps {
+  /** Categories in showcase order. */
+  categories: Category[];
+  index: number;
+  onIndexChange: (index: number) => void;
+  totalInstruments: number;
+  /** Models (variants) per category slug, from the product data. */
+  modelCounts: Record<string, number>;
+}
+
+export default function HeroSection({ categories, index, onIndexChange, totalInstruments, modelCounts }: HeroSectionProps) {
   const { openQuoteModal } = useQuoteModal();
+  const reduceMotion = useReducedMotion();
+  const count = categories.length;
+  const active = categories[index] ?? categories[0];
+  const models = active ? modelCounts[active.slug] ?? active.productCount : 0;
+
+  const step = (delta: number) => {
+    if (count > 0) onIndexChange((index + delta + count) % count);
+  };
 
   return (
-    <section className="relative w-full overflow-hidden bg-background pt-24 md:pt-28 pb-12 md:pb-20 flex items-center min-h-[80vh] md:min-h-[85vh]">
-      {/* Desktop Background Image (hidden on mobile) */}
-      <div className="hidden md:block absolute inset-0 z-0">
-        <motion.div 
-          initial={{ opacity: 0, scale: 1.05 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-          className="w-full h-full relative"
-        >
-          <Image
-            src={industrialLabHero}
-            alt="Industrial Material Testing Lab"
-            fill
-            className="object-cover object-center"
-            priority
-          />
-          {/* Gradients to blend text and ensure legibility */}
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 via-40% to-transparent" />
-          <div 
-            className="absolute inset-y-0 left-0 w-1/2 bg-background/50 backdrop-blur-[2px] pointer-events-none" 
-            style={{ WebkitMaskImage: 'linear-gradient(to right, black 50%, transparent 100%)' }} 
-          />
-        </motion.div>
-      </div>
-
-      <div className="container mx-auto px-6 lg:px-12 relative z-10 w-full">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16 items-center">
-          
-          {/* Left Column: Text & CTAs */}
-          <div className="max-w-2xl text-left">
-            <AnimatedSection>
-              <span className="text-xs font-bold tracking-widest uppercase text-hero-accent block mb-4 md:mb-6">Reliable Testing Equipment</span>
-              <h1 className="text-[2.5rem] sm:text-5xl lg:text-[3.5rem] font-bold tracking-tighter text-foreground leading-[1.05] mb-6 break-words min-w-0" style={{ overflowWrap: 'anywhere' }}>
-                Tamil Nadu's Trusted Material Testing <span className="text-hero-accent block md:inline mt-1 md:mt-0">Equipment Supplier.</span>
-              </h1>
-              <p className="text-base sm:text-lg md:text-xl text-muted-foreground leading-relaxed mb-8 md:mb-10 max-w-xl">
-                Providing accurate, certified testing services and metrology instruments for metals, plastics, and critical industrial applications across South India.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row gap-3 md:gap-4 mb-10 md:mb-12 w-full">
-                <button
-                  type="button"
-                  onClick={() => openQuoteModal({ productName: "Material Testing Services" })}
-                  className="w-full sm:w-auto px-6 py-4 text-sm font-bold bg-hero-accent text-white min-h-[44px] flex items-center justify-center transition-colors hover:bg-hero-accent/90"
-                >
-                  Request a Quote
-                </button>
-                <Link
-                  href="/products"
-                  className="w-full sm:w-auto px-6 py-4 text-sm font-bold border border-border min-h-[44px] flex items-center justify-center gap-2 transition-colors hover:bg-muted group bg-background/50 backdrop-blur-sm"
-                >
-                  Explore Catalogue
-                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </div>
-
-              {/* Trust Indicators removed */}
-            </AnimatedSection>
+    <section aria-labelledby="hero-title" className="bg-surface border-b border-border">
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-14">
+        <div className="grid gap-8 md:gap-10 lg:grid-cols-[45fr_55fr] lg:gap-x-12 xl:gap-x-16 lg:gap-y-8">
+          {/* Copy and actions */}
+          <div className="lg:col-start-1 lg:row-start-1 lg:self-end min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-hero-accent">
+              Precision testing &amp; measurement
+            </p>
+            <h1
+              id="hero-title"
+              className="mt-4 font-heading text-[2.25rem] leading-[1.06] sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-[-0.03em] text-primary [text-wrap:balance]"
+            >
+              Engineered for precision. <br className="hidden sm:block" />
+              Built for performance.
+            </h1>
+            <p className="mt-5 max-w-[34rem] text-base md:text-lg leading-relaxed text-muted-foreground">
+              Industrial testing and measurement equipment for manufacturing, research laboratories and quality
+              control. Supplied, installed and calibrated by our engineers in Tamil Nadu.
+            </p>
+            <div className="mt-7 flex flex-col sm:flex-row gap-3">
+              <Link
+                href="#explore"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-lg bg-primary text-[15px] font-semibold text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                Explore Products
+                <ArrowRight className="w-4 h-4" aria-hidden />
+              </Link>
+              <button
+                type="button"
+                onClick={() => openQuoteModal()}
+                className="inline-flex items-center justify-center min-h-[48px] px-6 rounded-lg border border-primary/20 bg-background text-[15px] font-semibold text-primary hover:border-primary/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                Request a Quote
+              </button>
+            </div>
           </div>
 
+          {/* Product showcase: manual only, no autoplay */}
+          <div
+            className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center min-w-0"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Equipment showcase"
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") step(1);
+              if (e.key === "ArrowLeft") step(-1);
+            }}
+          >
+            <div className="overflow-hidden rounded-xl border border-border bg-background shadow-[0_1px_2px_rgba(12,25,43,0.04),0_12px_32px_-16px_rgba(12,25,43,0.18)]">
+              <div className="showcase-grid relative aspect-[4/3] sm:aspect-[16/11] lg:aspect-auto lg:h-[400px] xl:h-[430px]">
+                <AnimatePresence mode="wait" initial={false}>
+                  {active?.image && (
+                    <motion.div
+                      key={active.slug}
+                      className="absolute inset-0"
+                      initial={reduceMotion ? false : { opacity: 0, x: 16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={reduceMotion ? undefined : { opacity: 0, x: -16 }}
+                      transition={{ duration: 0.28, ease: "easeOut" }}
+                    >
+                      <Image
+                        src={active.image}
+                        alt={active.name}
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 700px"
+                        className="object-contain mix-blend-multiply p-5 sm:p-8"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                {count > 1 && (
+                  <span className="absolute right-3 top-3 rounded-md border border-border bg-background/90 px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+                    {index + 1} / {count}
+                  </span>
+                )}
+              </div>
+
+              {active && (
+                <div className="flex items-center gap-3 border-t border-border px-4 py-3 sm:px-5 sm:py-4">
+                  <div className="min-w-0 flex-1" aria-live="polite">
+                    <p className="font-heading text-base sm:text-lg font-bold leading-snug text-primary truncate">{active.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {models} {models === 1 ? "model" : "models"} available
+                    </p>
+                  </div>
+                  <Link
+                    href={`/products/${active.slug}`}
+                    className="group hidden sm:inline-flex items-center gap-1.5 shrink-0 rounded-md px-2 py-2 text-sm font-semibold text-hero-accent hover:text-hero-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    View range
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  </Link>
+                  {count > 1 && (
+                    <div className="flex shrink-0 gap-1.5 sm:border-l sm:border-border sm:pl-3">
+                      <button
+                        type="button"
+                        onClick={() => step(-1)}
+                        aria-label="Previous category"
+                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-border text-primary hover:bg-surface hover:border-primary/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <ChevronLeft className="h-5 w-5" aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => step(1)}
+                        aria-label="Next category"
+                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-border text-primary hover:bg-surface hover:border-primary/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <ChevronRight className="h-5 w-5" aria-hidden />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+              {active && (
+                <Link
+                  href={`/products/${active.slug}`}
+                  className="sm:hidden flex items-center justify-between border-t border-border px-4 min-h-[48px] text-sm font-semibold text-hero-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  View range
+                  <ArrowRight className="w-4 h-4" aria-hidden />
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* Catalogue facts, derived from CMS data */}
+          <dl className="lg:col-start-1 lg:row-start-2 lg:self-start grid grid-cols-3 divide-x divide-border border-y border-border py-4 lg:py-5">
+            <div className="pr-3 sm:pr-5">
+              <dt className="text-xs sm:text-sm text-muted-foreground">Instruments</dt>
+              <dd className="mt-0.5 font-heading text-xl sm:text-2xl font-bold tabular-nums text-primary">{totalInstruments}</dd>
+            </div>
+            <div className="px-3 sm:px-5">
+              <dt className="text-xs sm:text-sm text-muted-foreground">Categories</dt>
+              <dd className="mt-0.5 font-heading text-xl sm:text-2xl font-bold tabular-nums text-primary">{count}</dd>
+            </div>
+            <div className="pl-3 sm:pl-5 min-w-0">
+              <dt className="text-xs sm:text-sm text-muted-foreground">Calibration</dt>
+              <dd className="mt-1 sm:mt-1.5">
+                <Link
+                  href="/services"
+                  className="inline-flex items-start gap-1.5 text-sm sm:text-[15px] leading-snug font-semibold text-primary hover:text-hero-accent transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-hero-accent" aria-hidden />
+                  Support &amp; service
+                </Link>
+              </dd>
+            </div>
+          </dl>
         </div>
       </div>
     </section>
   );
-};
-
-export default HeroSection;
+}

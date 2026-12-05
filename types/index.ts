@@ -6,6 +6,7 @@ export interface Product {
   model: string;
   category: string;
   categorySlug: string;
+  subCategory?: string;
   slug: string;
   image: string | StaticImport;
   galleryImages?: { media: number | any; id?: string | null }[] | null;
@@ -36,6 +37,9 @@ export interface ProductVariant {
   minorLoads?: string;
   resolution?: string;
   specifications?: Record<string, string>;
+  shortDescription?: string;
+  displayOrder?: number;
+  featuredVariant?: boolean;
 }
 
 export interface Accessory {
@@ -53,4 +57,6 @@ export interface Category {
   icon: string;
   productCount: number;
   image?: string | any;
+  /** Product types inside the category, with counts (e.g. "Brinell Hardness Testers", 8). */
+  subCategories?: { name: string; count: number }[];
 }

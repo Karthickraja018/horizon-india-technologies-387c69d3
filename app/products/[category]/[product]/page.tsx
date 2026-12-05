@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import ProductPhoto from "@/components/products/ProductPhoto";
 import { getProductBySlug, getCategories, getProducts } from "@/lib/api";
 import { ChevronRight } from "lucide-react";
 import InlineCtaBlock from "@/components/forms/InlineCtaBlock";
@@ -21,7 +21,10 @@ export async function generateMetadata({
   const product = await getProductBySlug(params.product);
   if (!product) return {};
   const currentVariant = searchParams?.variant;
-  const selectedVariant = product.variants?.find((v: any) => v.modelName === currentVariant || v.id === currentVariant);
+  const toSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const selectedVariant = currentVariant
+    ? product.variants?.find((v: any) => v.id === currentVariant || toSlug(v.modelName || "") === toSlug(currentVariant))
+    : undefined;
   const titleSuffix = selectedVariant ? ` - ${selectedVariant.modelName}` : "";
   const title = product.seo?.title || `${product.name}${titleSuffix} | Horizon India Technologies`;
   return {
@@ -107,7 +110,7 @@ export default async function ProductPage({
   };
 
   return (
-    <div className="bg-background min-h-screen pt-8 md:pt-16 pb-16">
+    <div className="bg-background min-h-screen pt-6 md:pt-10 pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
@@ -116,9 +119,9 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData) }}
       />
-      <div className="container mx-auto px-6 lg:px-12">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-12">
         <AnimatedSection>
-          <div className="flex items-center flex-wrap gap-2 text-xs font-medium text-muted-foreground mb-12">
+          <div className="flex items-center flex-wrap gap-1.5 text-xs font-medium text-muted-foreground mb-6 md:mb-10">
             <Link href="/" className="hover:text-hero-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">Home</Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <Link href="/products" className="hover:text-hero-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">Catalogue</Link>
@@ -132,49 +135,38 @@ export default async function ProductPage({
         </AnimatedSection>
 
         <AnimatedSection>
-          <ProductFamilyClient product={product} />
+          <ProductFamilyClient
+            product={product}
+            initialVariant={searchParams?.variant}
+            comparison={
+              (product.variants?.length || 0) > 1 ? <ComparisonTable variants={product.variants || []} /> : undefined
+            }
+          />
         </AnimatedSection>
 
-        {product.variants && product.variants.length > 1 && (
-          <AnimatedSection className="mt-24 pt-16 border-t border-border">
-            <ComparisonTable variants={product.variants} />
-          </AnimatedSection>
-        )}
 
         {relatedProducts.length > 0 && (
-          <AnimatedSection className="mt-24 pt-16 border-t border-border">
-            <span className="eyebrow text-hero-accent block mb-3">More Options</span>
-            <h2 className="text-3xl font-bold text-foreground mb-10">Related Products</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatedSection className="mt-16 md:mt-24 pt-12 md:pt-16 border-t border-border">
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6 md:mb-8">More in {cat.name}</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
               {relatedProducts.map((item) => (
                 <Link
                   key={item.id}
                   href={`/products/${item.categorySlug}/${item.slug}`}
-                  className="group bg-card border border-border rounded-xl overflow-hidden flex flex-col transition-all duration-300 hover:border-hero-accent/50 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group bg-card border border-border rounded-xl overflow-hidden flex flex-col transition-all duration-300 hover:border-hero-accent/50 hover:shadow-card-hover outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="aspect-[4/3] bg-muted/30 flex items-center justify-center p-8 relative">
-                    {item.image ? (
-                      <div className="w-full h-full relative z-10 transform transition-transform duration-500 group-hover:scale-105">
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"
-                          className="object-contain p-4"
-                        />
-                      </div>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">No Image</span>
-                    )}
-                  </div>
+                  <ProductPhoto
+                    src={item.image}
+                    alt={item.name}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"
+                    interactive
+                  />
                   <div className="p-6 flex flex-col flex-1 border-t border-border">
-                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-2">
-                      {item.category}
-                    </p>
+                    {item.subCategory && <p className="text-xs font-medium text-hero-accent mb-1">{item.subCategory}</p>}
                     <h3 className="text-lg font-bold text-foreground group-hover:text-hero-accent transition-colors leading-snug mb-1">
                       {item.name}
                     </h3>
-                    <p className="text-muted-foreground text-xs mt-1 font-mono">{item.model}</p>
+                    <p className="text-muted-foreground text-xs mt-1 line-clamp-1">{item.model}</p>
                   </div>
                 </Link>
               ))}
@@ -182,12 +174,12 @@ export default async function ProductPage({
           </AnimatedSection>
         )}
 
-        <AnimatedSection className="mt-24">
+        <AnimatedSection className="mt-16 md:mt-24">
           <InlineCtaBlock
-            title="Need assistance with test method selection?"
-            description="Share your sample type, throughput, and standard target. We will recommend the right machine and accessories."
-            primaryCta="Get Recommendation"
-            secondaryCta="Talk to Engineer"
+            title="Need help choosing a test method?"
+            description="Share your sample type, throughput and target standard. We'll recommend the right machine and accessories."
+            primaryCta="Get a recommendation"
+            secondaryCta="Call an engineer"
           />
         </AnimatedSection>
       </div>

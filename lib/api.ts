@@ -28,14 +28,19 @@ const SLUG_TO_ICON_NAME: Record<string, string> = {
   "projectors": "Projector",
 };
 
-export function mapCategory(payloadCategory: PayloadCategory, productCount = 0): Category {
+export function mapCategory(
+  payloadCategory: PayloadCategory,
+  productCount = 0,
+  subCategories: { name: string; count: number }[] = [],
+): Category {
   return {
     slug: payloadCategory.slug,
     name: payloadCategory.name,
     description: payloadCategory.description || '',
     icon: payloadCategory.icon || SLUG_TO_ICON_NAME[payloadCategory.slug] || 'Package',
-    image: `/images/categories/${payloadCategory.slug}.png`,
+    image: getMediaUrl(payloadCategory.heroImage),
     productCount,
+    subCategories,
   };
 }
 
@@ -50,6 +55,7 @@ export function mapProduct(payloadProduct: PayloadProduct): Product {
     model: payloadProduct.modelCode || '',
     category: categoryName,
     categorySlug: categorySlug,
+    subCategory: payloadProduct.subCategory || '',
     slug: payloadProduct.slug,
     image: getMediaUrl(payloadProduct.heroImage),
     galleryImages: payloadProduct.galleryImages || [],
@@ -65,7 +71,10 @@ export function mapProduct(payloadProduct: PayloadProduct): Product {
     }, {} as Record<string, string>) || {},
     applications: payloadProduct.applications ? payloadProduct.applications.split('\n').filter(Boolean) : [],
     standardsSupported: payloadProduct.standardsSupported?.map((s: any) => s.standard) || [],
-    variants: (payloadProduct.variants as any[])?.map((v: any) => ({
+    variants: (payloadProduct.variants as any[])
+      ?.filter((v: any) => v && typeof v === 'object')
+      .sort((a: any, b: any) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999))
+      .map((v: any) => ({
       id: String(v.id),
       modelName: v.modelName || '',
       type: v.type || '',
@@ -82,6 +91,8 @@ export function mapProduct(payloadProduct: PayloadProduct): Product {
       images: v.images || [],
       accessories: v.accessories || [],
       downloadablePDF: v.downloadablePDF || null,
+      displayOrder: v.displayOrder ?? undefined,
+      featuredVariant: !!v.featuredVariant,
     })) || [],
     accessories: (payloadProduct.accessories as any[])?.map((a: any) => ({
       id: String(a.id),
@@ -108,7 +119,7 @@ export async function getCategories(): Promise<Category[]> {
     // Fetch categories and all products in parallel
     const [catRes, prodRes] = await Promise.all([
       fetch(`${API_URL}/api/categories?depth=1&limit=100`, { next: { revalidate: 60 } }),
-      fetch(`${API_URL}/api/products?depth=1&limit=500`, { next: { revalidate: 60 } }),
+      fetch(`${API_URL}/api/products?depth=0&limit=500&select[category]=true&select[subCategory]=true`, { next: { revalidate: 60 } }),
     ]);
     if (!catRes.ok) return [];
 
@@ -117,19 +128,34 @@ export async function getCategories(): Promise<Category[]> {
 
     // Build a count map: categoryId -> count
     const countMap: Record<number, number> = {};
+    const subMap: Record<number, Record<string, number>> = {};
     if (prodRes.ok) {
       const prodData = await prodRes.json();
       for (const p of prodData.docs) {
         const catId = typeof p.category === 'object' && p.category !== null 
           ? p.category.id 
           : p.category;
-        if (catId != null) countMap[catId] = (countMap[catId] || 0) + 1;
+        if (catId != null) {
+          countMap[catId] = (countMap[catId] || 0) + 1;
+          if (p.subCategory) {
+            subMap[catId] = subMap[catId] || {};
+            subMap[catId][p.subCategory] = (subMap[catId][p.subCategory] || 0) + 1;
+          }
+        }
       }
     }
 
     // Map and filter out categories with 0 products
     const mappedCategories = categories
-      .map((cat) => mapCategory(cat, countMap[cat.id] || 0))
+      .map((cat) =>
+        mapCategory(
+          cat,
+          countMap[cat.id] || 0,
+          Object.entries(subMap[cat.id] || {})
+            .map(([name, count]) => ({ name, count }))
+            .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+        ),
+      )
       .filter((cat) => cat.productCount > 0);
       
     // Sort by sortOrder if available in the raw payload category
@@ -150,7 +176,7 @@ export async function getCategories(): Promise<Category[]> {
 
 export async function getProducts(categorySlug?: string): Promise<Product[]> {
   try {
-    const res = await fetch(`${API_URL}/api/products?depth=2&limit=100`, { next: { revalidate: 60 } });
+    const res = await fetch(`${API_URL}/api/products?depth=2&limit=500&sort=name`, { next: { revalidate: 60 } });
     if (!res.ok) return [];
     const data = await res.json();
     let mapped: Product[] = data.docs.map(mapProduct);
@@ -192,7 +218,7 @@ export async function getFeaturedProducts(limit = 6): Promise<Product[]> {
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   try {
-    const res = await fetch(`${API_URL}/api/products?where[slug][equals]=${slug}&depth=2`, { next: { revalidate: 60 } });
+    const res = await fetch(`${API_URL}/api/products?where[slug][equals]=${encodeURIComponent(slug)}&depth=2`, { next: { revalidate: 60 } });
     if (!res.ok) return null;
     const data = await res.json();
     if (data.docs.length === 0) return null;

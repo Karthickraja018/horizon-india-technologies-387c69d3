@@ -1,23 +1,18 @@
-"use client";
+import { type HTMLAttributes, type ReactNode } from "react";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
-import { type ReactNode } from "react";
-
-interface AnimatedSectionProps extends HTMLMotionProps<"div"> {
+interface AnimatedSectionProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
+  /** Kept for API compatibility; sections no longer animate in on scroll. */
   delay?: number;
 }
 
-const AnimatedSection = ({ children, delay = 0, ...props }: AnimatedSectionProps) => (
-  <motion.div
-    initial={{ opacity: 0, y: 30 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-60px" }}
-    transition={{ duration: 0.5, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-    {...props}
-  >
-    {children}
-  </motion.div>
+/**
+ * Section wrapper. Content used to fade in on scroll, which left whole sections
+ * invisible until an IntersectionObserver fired (and for crawlers / reduced-motion users).
+ * Sections now render immediately; motion is reserved for the hero and for user actions.
+ */
+const AnimatedSection = ({ children, delay: _delay, ...props }: AnimatedSectionProps) => (
+  <div {...props}>{children}</div>
 );
 
 export default AnimatedSection;

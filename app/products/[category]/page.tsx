@@ -18,7 +18,13 @@ export async function generateMetadata({ params }: { params: { category: string 
   };
 }
 
-export default async function CategoryPage({ params }: { params: { category: string } }) {
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: {
+  params: { category: string };
+  searchParams?: { type?: string };
+}) {
   const categorySlug = params.category;
   const categories = await getCategories();
   const cat = categories.find(c => c.slug === categorySlug);
@@ -45,7 +51,7 @@ export default async function CategoryPage({ params }: { params: { category: str
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData) }}
       />
-      <CategoryClient category={cat} products={prods} />
+      <CategoryClient category={cat} products={prods} initialType={searchParams?.type} />
     </div>
   );
 }

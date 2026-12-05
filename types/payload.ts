@@ -29,6 +29,7 @@ export interface PayloadProduct {
   id: number;
   name: string;
   category: number | PayloadCategory;
+  subCategory?: string | null;
   modelCode?: string | null;
   slug: string;
   heroImage?: (number | null) | PayloadMedia;

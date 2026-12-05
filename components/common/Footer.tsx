@@ -12,6 +12,7 @@ import { Phone, Mail, MapPin, Linkedin, ExternalLink, ChevronDown } from "lucide
 import { AnimatePresence, motion } from "framer-motion";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import BrandLogo from "@/components/common/BrandLogo";
+import type { Category } from "@/types";
 
 const FooterSection = ({ title, children }: { title: string, children: React.ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,6 +23,7 @@ const FooterSection = ({ title, children }: { title: string, children: React.Rea
         onClick={() => setIsOpen(!isOpen)} 
         className="flex items-center justify-between w-full lg:hidden min-h-[44px] text-left"
         type="button"
+        aria-expanded={isOpen}
       >
         <p className="eyebrow text-foreground m-0">{title}</p>
         <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
@@ -48,7 +50,7 @@ const FooterSection = ({ title, children }: { title: string, children: React.Rea
   );
 };
 
-const Footer = () => (
+const Footer = ({ categories = [] }: { categories?: Category[] }) => (
   <footer className="bg-background border-t border-border mt-auto">
     <div className="container mx-auto px-6 lg:px-12 py-16 md:py-20">
       <AnimatedSection>
@@ -83,13 +85,10 @@ const Footer = () => (
             <FooterSection title="Equipment">
               <ul className="flex flex-col gap-3">
                 {[
-                  { to: "/products/hardness-testing", label: "Hardness Testers" },
-                  { to: "/products/universal-testing-machines", label: "Universal Testing" },
-                  { to: "/products/metrology", label: "Metrology" },
-                  { to: "/products/ndt-equipment", label: "NDT Equipment" },
-                  { to: "/products", label: "View All Products" },
+                  ...categories.map((c) => ({ to: `/products/${c.slug}`, label: c.name })),
+                  { to: "/products", label: "Full catalogue" },
                 ].map((l) => (
-                  <li key={l.to}>
+                  <li key={l.label}>
                     <Link
                       href={l.to}
                       className="text-sm text-muted-foreground hover:text-hero-accent transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm block min-h-[32px] flex items-center"
@@ -109,7 +108,7 @@ const Footer = () => (
                   { to: "/services", label: "Installation & Training" },
                   { to: "/services", label: "Equipment Repair" },
                 ].map((l) => (
-                  <li key={l.to}>
+                  <li key={l.label}>
                     <Link
                       href={l.to}
                       className="text-sm text-muted-foreground hover:text-hero-accent transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm block min-h-[32px] flex items-center"
@@ -130,7 +129,7 @@ const Footer = () => (
                   { to: "/about#clients", label: "Clients" },
                   { to: "/faq", label: "FAQs" },
                 ].map((l) => (
-                  <li key={l.to}>
+                  <li key={l.label}>
                     <Link
                       href={l.to}
                       className="text-sm text-muted-foreground hover:text-hero-accent transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm block min-h-[32px] flex items-center"
