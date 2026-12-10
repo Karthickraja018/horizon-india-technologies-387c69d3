@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import HeroSection from "@/components/home/HeroSection";
 import ManufacturerStrip from "@/components/home/ManufacturerStrip";
 import ExploreEquipment from "@/components/home/ExploreEquipment";
@@ -9,6 +11,7 @@ import { getCategories, getProducts } from "@/lib/api";
 import { curatedSelection, sortCatalogue, toCatalogueItem, type CatalogueItem } from "@/lib/catalogue";
 import { industryShowcase } from "@/lib/industries";
 import { pageMetadata } from "@/lib/seo";
+import { SHOWROOM, modelUrl } from "@/lib/showroom";
 
 export const metadata = {
   ...pageMetadata({
@@ -22,6 +25,15 @@ export const metadata = {
 };
 
 const PER_CATEGORY = 4;
+
+/** Showroom machines that have a 3D model file in public/models. Checked at build time. */
+function availableModels(): Record<string, string> {
+  const found: Record<string, string> = {};
+  for (const m of SHOWROOM) {
+    if (existsSync(path.join(process.cwd(), "public", modelUrl(m.id)))) found[m.id] = modelUrl(m.id);
+  }
+  return found;
+}
 
 export default async function HomePage() {
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
@@ -39,7 +51,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroSection />
+      <HeroSection models={availableModels()} />
       <ManufacturerStrip />
       <ExploreEquipment categories={showcase} curated={curatedSelection(items, showcase, 8)} byCategory={byCategory} />
       <CredibilityStrip />

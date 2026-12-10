@@ -1,0 +1,22 @@
+import { FEATURED_SLIDES, type FeaturedSlide } from "@/lib/featured";
+
+/**
+ * The six machines on the home-page stage, in display order. Each is one of the featured
+ * products (lib/featured). If `public/models/<id>.glb` exists the stage shows that 3D model;
+ * otherwise it shows the product photo. See docs/content-guide.md ("3D models").
+ */
+export const SHOWROOM_IDS = ["utm", "rockwell", "king", "microscope", "projector", "vickers"] as const;
+
+export interface ShowroomMachine extends FeaturedSlide {
+  /** Photo with the background cut out, so the machine can stand on the floor and cast a shadow. */
+  photo: string;
+}
+
+export const SHOWROOM: ShowroomMachine[] = SHOWROOM_IDS.map((id) => {
+  const slide = FEATURED_SLIDES.find((s) => s.id === id);
+  if (!slide) throw new Error(`Showroom machine "${id}" is not in lib/featured.ts`);
+  return { ...slide, photo: `/images/showroom/${id}.png` };
+});
+
+/** Public URL of a machine's 3D model. */
+export const modelUrl = (id: string) => `/models/${id}.glb`;

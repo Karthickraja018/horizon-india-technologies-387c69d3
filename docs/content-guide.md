@@ -111,3 +111,24 @@ setting is noticed rather than silently losing leads.
 The `horizon-india-technologies/` folder (Payload CMS on Supabase) is no longer used by the website.
 It can be archived once you are happy with the new setup; its `scripts/catalog/` files are the
 origin of `content/catalogue.json`.
+
+## 3D models on the home page
+
+The home-page hero shows six machines on a stage. Each can be a photo (the default) or a 3D model that visitors turn with a finger or mouse.
+
+To switch a machine to 3D, save its model in `public/models/` with the machine's id as the name:
+
+| Machine | File name |
+| --- | --- |
+| Universal testing machine | `utm.glb` |
+| Rockwell hardness tester | `rockwell.glb` |
+| KING portable hardness tester | `king.glb` |
+| Metallurgical microscope | `microscope.glb` |
+| Profile projector | `projector.glb` |
+| Vickers hardness tester | `vickers.glb` |
+
+Then rebuild the site. A machine with no file keeps showing its photo, so you can add models one at a time.
+
+Model requirements: `.glb` format, under about 5 MB each (the site loads fast on phones), the machine centred and standing on the ground, with its real colours and materials. Manufacturers' CAD files (STEP) can be converted to GLB in Blender; ask the manufacturer or a 3D artist.
+
+To change which machines appear or their order, edit `SHOWROOM_IDS` in `lib/showroom.ts`. Photos for the stage are the cut-out images in `public/images/showroom/`.
