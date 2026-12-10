@@ -28,7 +28,7 @@ export default function ProductPhoto({ src, alt, sizes, priority, className, ins
           fill
           sizes={sizes}
           priority={priority}
-          className={cn("object-contain mix-blend-multiply", INSET[inset])}
+          className={cn("object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.05]", INSET[inset])}
         />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-muted-foreground">

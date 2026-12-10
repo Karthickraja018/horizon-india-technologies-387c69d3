@@ -14,7 +14,7 @@ function Group({ title, items, icon }: { title: string; items: Accessory[]; icon
   return (
     <div>
       <h3 className="text-base font-semibold text-foreground pb-3 mb-1 border-b border-border">
-        {title} <span className="font-normal text-muted-foreground">({items.length})</span>
+        {title}
       </h3>
       <ul className="divide-y divide-border">
         {visible.map((acc) => (
@@ -34,7 +34,7 @@ function Group({ title, items, icon }: { title: string; items: Accessory[]; icon
           aria-expanded={open}
           className="mt-2 text-sm font-semibold text-hero-accent hover:text-hero-accent-hover rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {open ? "Show fewer" : `Show all ${items.length}`}
+          {open ? "Show fewer" : "Show all"}
         </button>
       )}
     </div>

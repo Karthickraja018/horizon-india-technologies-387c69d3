@@ -73,3 +73,24 @@ export function industriesWithCounts(items: CatalogueItem[]): (Industry & { coun
     (i) => i.count >= MIN_PRODUCTS,
   );
 }
+
+export interface IndustryShowcase extends Industry {
+  /** Photos of up to three instruments used in this industry, distinct across the list where possible. */
+  photos: { src: string; name: string }[];
+}
+
+/**
+ * Industries for the home page: each with photos of the instruments the catalogue lists for it.
+ * Instruments are spread across industries (an instrument already shown for one industry is
+ * used again only when an industry would otherwise have fewer than three photos).
+ */
+export function industryShowcase(items: CatalogueItem[], photosPer = 3): IndustryShowcase[] {
+  const shown = new Set<string>();
+  return industriesWithCounts(items).map(({ count: _count, ...industry }) => {
+    const matches = items.filter((p) => inIndustry(p, industry) && p.image);
+    const fresh = matches.filter((p) => !shown.has(p.id));
+    const picks = [...fresh, ...matches.filter((p) => shown.has(p.id))].slice(0, photosPer);
+    picks.forEach((p) => shown.add(p.id));
+    return { ...industry, photos: picks.map((p) => ({ src: p.image as string, name: p.name })) };
+  });
+}

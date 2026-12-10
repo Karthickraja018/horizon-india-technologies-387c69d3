@@ -1,16 +1,13 @@
 import { createHash } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { formatLeadMessage, validateEnquiry, type EnquiryInput } from "@/lib/enquiry";
+import { validateEnquiry, type EnquiryInput } from "@/lib/enquiry";
+import { deliverLead } from "@/lib/leads";
 
 /**
- * Receives every website enquiry, checks it, and writes it to the CMS `leads` collection
- * server-to-server. Posting from the server means the CMS does not need to allow the
- * website's origin in CORS, and bots that skip the form never reach the CMS.
+ * Receives every website enquiry, checks it, and hands it to lib/leads (email and/or Google
+ * Sheet). Bots that skip the form, or fill the honeypot, never reach either.
  */
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001").replace(/\/+$/, "");
-/** Optional shared key; set the same LEADS_INGEST_KEY on the CMS to accept leads only from here. */
-const INGEST_KEY = process.env.LEADS_INGEST_KEY;
 const MIN_FILL_MS = 2500;
 
 // Best-effort per-instance throttle. Serverless instances do not share it, so it only slows bursts.
@@ -48,12 +45,6 @@ function fingerprint(d: EnquiryInput): string {
   return "fp:" + createHash("sha256").update(basis).digest("hex");
 }
 
-/** Lead reference shown to the visitor, from the CMS record id ("HIT-000123"). */
-function referenceFrom(json: any): string | undefined {
-  const id = json?.doc?.id;
-  return typeof id === "number" || (typeof id === "string" && /^\d+$/.test(id)) ? `HIT-${String(id).padStart(6, "0")}` : undefined;
-}
-
 export async function POST(req: NextRequest) {
   let body: Partial<EnquiryInput>;
   try {
@@ -88,43 +79,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, reference: previous.reference, duplicate: true }, { status: 200 });
   }
 
-  const lead: Record<string, unknown> = {
-    name: data.name,
-    company: data.company || undefined,
-    phone: data.phone,
-    email: data.email,
-    message: formatLeadMessage(data),
-  };
-  // The lead's single "Product interest" link: the product enquired about, or the first quote-list line.
-  const productId = data.product?.id || data.items?.find((i) => i.productId)?.productId;
-  if (productId) lead.product = Number(productId);
-
-  let reference: string | undefined;
-  try {
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (INGEST_KEY) headers["x-leads-key"] = INGEST_KEY;
-
-    let res = await fetch(`${API_URL}/api/leads`, { method: "POST", headers, body: JSON.stringify(lead), cache: "no-store" });
-    // A stale product id should not lose the lead: retry without the relationship.
-    if (!res.ok && lead.product !== undefined && res.status === 400) {
-      delete lead.product;
-      res = await fetch(`${API_URL}/api/leads`, { method: "POST", headers, body: JSON.stringify(lead), cache: "no-store" });
-    }
-    if (!res.ok) {
-      console.error("Lead rejected by CMS", res.status, await res.text().catch(() => ""));
-      return NextResponse.json(
-        { ok: false, error: "We couldn't save your enquiry right now. Please call or WhatsApp us." },
-        { status: 502 },
-      );
-    }
-    reference = referenceFrom(await res.json().catch(() => null));
-  } catch (error) {
-    console.error("Lead forwarding failed", error);
+  const delivery = await deliverLead(data);
+  if (!delivery.ok) {
     return NextResponse.json(
-      { ok: false, error: "We couldn't reach our enquiry system. Please call or WhatsApp us." },
+      { ok: false, error: "We couldn't send your enquiry right now. Please call or WhatsApp us." },
       { status: 502 },
     );
   }
+  const reference = delivery.reference;
 
   const now = Date.now();
   keys.forEach((k) => done.set(k, { at: now, reference }));

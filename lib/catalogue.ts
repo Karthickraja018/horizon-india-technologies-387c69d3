@@ -1,7 +1,7 @@
 import type { Category, Product } from "@/types";
-import { familyKeySpecs, type SummarySpec } from "@/lib/specs";
 import { tally } from "@/lib/counts";
 import { extractStandardCodes } from "@/lib/utils";
+import { manufacturerForBrand } from "@/lib/manufacturers";
 
 /** The slice of a product family that listings, search and cards need. Small enough to ship to the client. */
 export interface CatalogueItem {
@@ -16,8 +16,8 @@ export interface CatalogueItem {
   image?: string;
   /** Model names of the family's models, or its single model code (items, for accessory listings). */
   models: string[];
-  /** Family-level summary: shared values and ranges across models, never one model's figure. */
-  keySpecs: SummarySpec[];
+  /** Slug of the listed manufacturer this product belongs to (see lib/manufacturers). */
+  manufacturerSlug?: string;
   /** Canonical standard codes, e.g. "ASTM E10". */
   standards: string[];
   applications: string[];
@@ -39,7 +39,7 @@ export function toCatalogueItem(p: Product): CatalogueItem {
     brand: p.brand || undefined,
     image: p.image || undefined,
     models: models.length > 0 ? models : p.model ? [p.model] : [],
-    keySpecs: familyKeySpecs(p.specs, p.variants.map((v) => v.specs), 3),
+    manufacturerSlug: manufacturerForBrand(p.brand)?.slug,
     standards: extractStandardCodes(standardsText),
     applications: p.applications,
     isAccessory: p.isAccessory,

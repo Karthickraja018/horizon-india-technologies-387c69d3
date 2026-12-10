@@ -1,5 +1,11 @@
 # Horizon India Technologies: website audit and refinement plan
 
+> **Update, December 2026:** the CMS (Payload on Supabase) has been removed. The site now reads
+> `content/catalogue.json` and `public/images/products/` at build time, and enquiries go to e-mail and
+> a Google Sheet. See `docs/content-guide.md`. Sections below that mention the CMS describe the
+> earlier setup.
+
+
 Audited 2026-12-05 against the local CMS (51 product families, 122 models, 7 categories) and
 production (`horizon-india-technologies.vercel.app`).
 

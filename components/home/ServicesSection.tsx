@@ -8,7 +8,7 @@ export default function ServicesSection() {
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <h2 id="services-title" className="font-heading text-2xl font-bold tracking-tight text-primary md:text-[2rem]">
+            <h2 id="services-title" className="font-heading text-3xl font-bold tracking-tight text-primary md:text-[2.5rem] md:leading-[1.05]">
               Support after the sale
             </h2>
             <p className="mt-2 text-[15px] text-muted-foreground md:text-base">

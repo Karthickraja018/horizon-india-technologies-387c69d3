@@ -1,0 +1,113 @@
+# Content guide: products, photos and enquiries
+
+The website has no CMS and no database. Everything the site shows is a file in this folder, and
+the site is rebuilt and published when those files change. This keeps the site free to host, fast,
+and unaffected by any outside service going down.
+
+| What | Where |
+|---|---|
+| Products, models, accessories, categories | `content/catalogue.json` |
+| Product photos | `public/images/products/` |
+| Manufacturer list and logos | `lib/manufacturers.ts`, `public/images/manufacturers/` |
+| Home-page slider products | `lib/featured.ts`, `public/images/featured/` |
+| Phone, e-mail, addresses | `lib/site.ts` |
+
+## Updating the catalogue (recommended way)
+
+`content/catalogue.json` is generated from the product spreadsheets, so edit the spreadsheet and
+regenerate. Do not edit the JSON by hand unless it is a one-word fix.
+
+1. Edit the product spreadsheet (`HIT_All_Products_Combined_Backend_Upload_Updated (1).xlsx`) and
+   the image list (`HIT_Product_Image_List.xlsx`). Put new photos in `HIT_Product_Images/HIT_Product_Images/`.
+2. From the website folder run:
+
+   ```
+   pip install openpyxl
+   python scripts/build_catalogue.py
+   ```
+
+   This rewrites `content/catalogue.json` and copies the photos used into `public/images/products/`.
+   It stops with a message if two products have the same name.
+3. Check it locally with `npm run dev`, then `npm test` and `npm run build`.
+4. Commit and push; the host rebuilds the site.
+
+`npm test` fails if a product has no photo, a photo file is missing, or two products would share a
+web address, so a broken catalogue is caught before it is published.
+
+### Good to know
+
+- A product's web address comes from its name (`Brinell Hardness Testing Machine` becomes
+  `/products/hardness-testing/brinell-hardness-testing-machine`). Renaming a product changes its
+  address; add a redirect in `next.config.mjs` if the old one has been shared or indexed.
+- Photos: one per product, ideally JPG or PNG on a plain background, at least 800 px wide. The
+  current photos are small (about 40 KB each), so larger ones will look sharper.
+- The brand column decides which manufacturer page a product appears on (see
+  `manufacturerForBrand` in `lib/manufacturers.ts`).
+
+## Enquiries: email and a Google Sheet
+
+Quote requests, calibration requests and contact messages go to `/api/enquiry`, which sends each one to
+the channels you configure. Settings are environment variables: in a `.env` file locally, and in the
+host's project settings (Vercel: Settings, Environment Variables) when published. See `.env.example`.
+
+### Email (Resend)
+
+1. Create a free account at resend.com and an API key. Put it in `RESEND_API_KEY`.
+2. Put the client's address in `LEADS_TO_EMAIL` (comma-separate more than one).
+3. To send from the client's own domain, add and verify the domain in Resend, then set
+   `LEADS_FROM_EMAIL`. Until then the default sender only delivers to the Resend account's own
+   address, which is enough to test.
+
+Each enquiry arrives as a plain-text email with the visitor's address as Reply-To, so the client can
+just press Reply.
+
+### Google Sheet
+
+1. Create a Google Sheet, for example "Website enquiries", signed in as the client (so they own it).
+2. In the sheet choose Extensions, Apps Script. Replace the code with the script below. Change
+   `SECRET` to a long random string.
+3. Choose Deploy, New deployment, type Web app. Execute as: Me. Who has access: Anyone.
+   Authorise when asked, then copy the Web app URL.
+4. Set `GOOGLE_SHEET_WEBHOOK_URL` to that URL and `GOOGLE_SHEET_SECRET` to the same secret.
+
+```js
+const SECRET = "paste-the-same-long-random-string-here";
+
+function doPost(e) {
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (d.secret !== SECRET) return out({ ok: false, error: "forbidden" });
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["Received (IST)", "Reference", "Type", "Name", "Company", "Phone", "Email", "Product", "Details"]);
+      sheet.setFrozenRows(1);
+    }
+    // A leading apostrophe stops Sheets from treating visitor text as a formula.
+    const safe = (v) => (/^[=+\-@]/.test(String(v || "")) ? "'" + v : v || "");
+    sheet.appendRow([d.receivedAt, d.reference, d.type, safe(d.name), safe(d.company), safe(d.phone), safe(d.email), safe(d.product), safe(d.message)]);
+    return out({ ok: true });
+  } catch (err) {
+    return out({ ok: false, error: String(err) });
+  }
+}
+
+function out(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+```
+
+If you change the script later, use Deploy, Manage deployments, edit, New version, or the old
+version keeps running.
+
+### Testing
+
+Run `npm run dev`, send a quote request from the site, and check the inbox and the sheet. With no
+channel configured, development prints the enquiry in the terminal instead. In production an
+unconfigured site refuses enquiries on purpose (the visitor sees "call or WhatsApp us") so a missing
+setting is noticed rather than silently losing leads.
+
+## Old CMS
+
+The `horizon-india-technologies/` folder (Payload CMS on Supabase) is no longer used by the website.
+It can be archived once you are happy with the new setup; its `scripts/catalog/` files are the
+origin of `content/catalogue.json`.

@@ -1,18 +1,13 @@
-import { MapPin, Package, ShieldCheck, Wrench } from "lucide-react";
-import type { CatalogueStats } from "@/lib/catalogue";
+import { Handshake, MapPin, ShieldCheck, Wrench } from "lucide-react";
+import { MANUFACTURERS } from "@/lib/manufacturers";
 
 /**
- * Compact static facts. Every item is either derived from the catalogue data or is a business
- * detail already published on the site; no client counts, response times or accreditations.
+ * Compact static facts about how we work. Every item is a service the business offers or a
+ * location it publishes; no client counts, response times or accreditations.
  */
-export default function CredibilityStrip({ stats }: { stats: CatalogueStats }) {
-  const brands = stats.brands.slice(0, 4);
+export default function CredibilityStrip() {
   const items = [
-    {
-      icon: Package,
-      title: `${stats.models} models, ${stats.categories} categories`,
-      body: brands.length > 0 ? `Including ${brands.join(", ")}${stats.brands.length > brands.length ? " and more" : ""}` : `${stats.categories} equipment categories`,
-    },
+    { icon: Handshake, title: "One local contact", body: `Equipment from ${MANUFACTURERS.length} manufacturers, quoted by us` },
     { icon: Wrench, title: "Installation & training", body: "Commissioned at your facility" },
     { icon: ShieldCheck, title: "Calibration & service", body: "Maintenance contracts and repairs" },
     { icon: MapPin, title: "Karur & Coimbatore", body: "Serving industry across Tamil Nadu" },

@@ -11,16 +11,16 @@ import { industriesWithCounts } from "@/lib/industries";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { categoryCounts } from "@/lib/counts";
+import { MANUFACTURERS } from "@/lib/manufacturers";
 
-type SearchParams = { view?: string; q?: string; category?: string; industry?: string };
+type SearchParams = { view?: string; q?: string; category?: string; industry?: string; brand?: string };
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }) {
-  const filtered = Boolean(searchParams.q || searchParams.category || searchParams.industry);
+  const filtered = Boolean(searchParams.q || searchParams.category || searchParams.industry || searchParams.brand);
   return pageMetadata({
     title: searchParams.view === "all" ? "All Testing Equipment" : "Testing Equipment Catalogue",
     description:
-      "Hardness testers, universal testing machines, impact testers, microscopes, digital microscopes and profile projectors. Search by product, model, brand, application or standard.",
+      "Hardness testers, universal testing machines, impact testers, microscopes, digital microscopes and profile projectors. Search by product, model, manufacturer or application.",
     // Filtered and searched listings point search engines at the plain catalogue.
     path: "/products",
     noIndex: filtered,
@@ -31,7 +31,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
   const items = sortCatalogue(products.filter((p) => p.categorySlug).map(toCatalogueItem));
   const stats = catalogueStats(products, categories);
-  const showAll = searchParams.view === "all" || Boolean(searchParams.q || searchParams.category || searchParams.industry);
+  const showAll = searchParams.view === "all" || Boolean(searchParams.q || searchParams.category || searchParams.industry || searchParams.brand);
 
   const listStructured = {
     "@context": "https://schema.org",
@@ -55,9 +55,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         title="Testing and inspection equipment"
         lead={
           categories.length > 0
-            ? `${stats.models} instrument models in ${stats.instruments} product families across ${stats.categories} categories${
-                stats.accessoryListings > 0 ? `, plus ${stats.accessoryListings} accessory ranges` : ""
-              }.`
+            ? "Browse by category, or search by product, model or manufacturer."
             : undefined
         }
       >
@@ -96,7 +94,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           items={items}
           categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
           industries={industriesWithCounts(items).map(({ slug, name, count }) => ({ slug, name, count }))}
-          initial={{ q: searchParams.q || "", category: searchParams.category || "", industry: searchParams.industry || "" }}
+          initial={{ q: searchParams.q || "", category: searchParams.category || "", industry: searchParams.industry || "", brand: searchParams.brand || "" }}
         />
       ) : (
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -119,9 +117,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                         {cat.name}
                       </Link>
                     </h2>
-                    <p className="mt-1 text-sm tabular-nums text-muted-foreground">
-                      {categoryCounts(cat)}
-                    </p>
                     {cat.description && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted-foreground">{cat.description}</p>}
 
                     {subs.length > 1 && (
@@ -133,7 +128,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm text-foreground hover:border-primary/40"
                             >
                               {s.name}
-                              <span className="tabular-nums text-muted-foreground">{s.count}</span>
                             </Link>
                           </li>
                         ))}

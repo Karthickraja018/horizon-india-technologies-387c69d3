@@ -54,11 +54,10 @@ export function tally(items: Countable[]): CatalogueTally {
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** "11 products · 30 models · 2 accessory ranges" for a category. */
+/** "11 products · 2 accessory ranges" for a category. */
 export function categoryCounts(c: { instrumentCount: number; modelCount: number; accessoryListingCount: number }): string {
   return [
     plural(c.instrumentCount, "product"),
-    plural(c.modelCount, "model"),
     c.accessoryListingCount > 0 ? plural(c.accessoryListingCount, "accessory range") : "",
   ]
     .filter(Boolean)

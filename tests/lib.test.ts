@@ -13,6 +13,7 @@ import {
   unconfirmedLabels,
 } from "@/lib/specs";
 import { isAccessoryListing, tally } from "@/lib/counts";
+import { MANUFACTURERS, manufacturerForBrand } from "@/lib/manufacturers";
 import { formatLeadMessage, isValidPhone, validateEnquiry } from "@/lib/enquiry";
 import { matchesQuery, type CatalogueItem } from "@/lib/catalogue";
 import { INDUSTRIES, inIndustry } from "@/lib/industries";
@@ -138,7 +139,7 @@ describe("catalogue search", () => {
     subCategory: "Brinell Hardness Testers",
     brand: "FMI",
     models: ["TKB-3000"],
-    keySpecs: [],
+    manufacturerSlug: "fmi",
     standards: ["ASTM E10", "IS 2281"],
     applications: ["Foundries", "Forging units"],
     isAccessory: false,
@@ -274,5 +275,30 @@ describe("misaligned spec rows", () => {
       { label: "Display", value: "Analogue" },
     ]);
     expect(keySpecs(rows, 3).map((r) => r.id)).toEqual(["capacity", "display"]);
+  });
+});
+
+describe("manufacturers", () => {
+  it.each([
+    ["FMI", "fmi"],
+    ["Fine Manufacturing Industries", "fmi"],
+    ["KING Tester CORP", "king"],
+    ["dmq", "demeq"],
+    ["Medprime", "medprime"],
+    ["TRUEMET", "truemet"],
+    ["Dynascan", "dynascan"],
+    ["Caltech", "caltech"],
+  ])("maps CMS brand %s to %s", (brand, slug) => {
+    expect(manufacturerForBrand(brand)?.slug).toBe(slug);
+  });
+
+  it("does not match unrelated brands", () => {
+    expect(manufacturerForBrand("Kingfisher Labs")).toBeUndefined();
+    expect(manufacturerForBrand("")).toBeUndefined();
+  });
+
+  it("has unique slugs", () => {
+    const slugs = MANUFACTURERS.map((m) => m.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
   });
 });

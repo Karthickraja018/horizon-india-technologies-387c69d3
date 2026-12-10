@@ -10,7 +10,7 @@ export default function EnquirySuccess({
   resetLabel = "Send another enquiry",
 }: {
   title?: string;
-  /** Lead reference from the CMS, when it returned one. */
+  /** Reference given to the visitor (quote it when calling), e.g. HIT-241210-K7QD. */
   reference?: string;
   /** Message pre-filled if the visitor also wants to follow up on WhatsApp. */
   whatsappText: string;

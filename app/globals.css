@@ -366,3 +366,84 @@
     background-color: hsl(var(--surface));
   }
 }
+
+/* ---------- Motion and measuring-instrument motifs ---------- */
+@layer utilities {
+  /* Entrance: used for the hero load sequence and for results that change after a click. */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  .animate-rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .animate-rise-sm {
+    animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* Hero: the stress-strain curve is drawn once, then the fracture point appears. */
+  @keyframes curve-draw { to { stroke-dashoffset: 0; } }
+  @keyframes point-in {
+    0% { opacity: 0; transform: scale(0.2); }
+    60% { opacity: 1; transform: scale(1.35); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes point-ring {
+    from { opacity: 0.55; transform: scale(0.6); }
+    to { opacity: 0; transform: scale(3.2); }
+  }
+  .curve-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: curve-draw 2.8s cubic-bezier(0.45, 0.05, 0.25, 1) 0.5s forwards;
+  }
+  .curve-point {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: point-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 3.2s forwards;
+  }
+  .curve-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: point-ring 1.4s ease-out 3.3s 1 both;
+  }
+
+  /* Hero slider: the active item's bar fills over the slide's lifetime and then advances it. */
+  @keyframes slide-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .slide-progress {
+    transform-origin: left;
+    animation: slide-progress var(--dur, 6000ms) linear forwards;
+  }
+
+  /* Millimetre paper: faint grid that fades out toward the edges. */
+  .mm-grid {
+    background-image:
+      linear-gradient(hsl(var(--primary) / 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary) / 0.055) 1px, transparent 1px);
+    background-size: 24px 24px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+  }
+
+  /* Ruler edges for the product stage: minor tick every 8px, major every 40px. */
+  .ruler-x {
+    background-image:
+      linear-gradient(90deg, hsl(var(--primary) / 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary) / 0.35) 1px, transparent 1px);
+    background-size: 8px 5px, 40px 10px;
+    background-position: 0 0, 0 0;
+    background-repeat: repeat-x;
+  }
+  .ruler-y {
+    background-image:
+      linear-gradient(hsl(var(--primary) / 0.35) 1px, transparent 1px),
+      linear-gradient(hsl(var(--primary) / 0.35) 1px, transparent 1px);
+    background-size: 5px 8px, 10px 40px;
+    background-position: 0 0, 0 0;
+    background-repeat: repeat-y;
+  }
+}

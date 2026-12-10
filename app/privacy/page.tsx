@@ -12,8 +12,8 @@ export const metadata = pageMetadata({
 
 /**
  * Describes what this website actually does with visitor data. Keep it in step with the code:
- * forms post to /api/enquiry, which stores a lead in the CMS; the quote list and comparison
- * selections stay in the browser; analytics loads only when NEXT_PUBLIC_GA_ID is set.
+ * forms post to /api/enquiry, which sends the lead to our e-mail and a Google Sheet (lib/leads.ts); the quote list
+ * stays in the browser; analytics loads only when NEXT_PUBLIC_GA_ID is set.
  */
 export default function PrivacyPage() {
   const analytics = Boolean(GA_MEASUREMENT_ID);
@@ -51,18 +51,16 @@ export default function PrivacyPage() {
           <section>
             <h2>Where it is kept</h2>
             <p>
-              Enquiries are stored in this website&rsquo;s content management system, which only our staff can sign in to, and
-              may be sent to our business e-mail so we can respond quickly. The services that host this website and its
-              database process the data on our behalf.
+              Each enquiry is e-mailed to our business inbox and added to a private Google Sheet that only our staff can open.
+              The e-mail service, Google, and the service that hosts this website process the data on our behalf.
             </p>
           </section>
 
           <section>
             <h2>Kept in your browser</h2>
             <p>
-              Your quote list and the products you pick for comparison are saved in your own browser, not sent to us, until you
-              submit a quotation request. You can clear them at any time from the quote list and the comparison bar, or by
-              clearing your browser&rsquo;s site data.
+              Your quote list is saved in your own browser, not sent to us, until you submit a quotation request. You can
+              clear it at any time from the quote list, or by clearing your browser&rsquo;s site data.
             </p>
           </section>
 

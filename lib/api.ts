@@ -2,9 +2,7 @@ import type { PayloadProduct, PayloadCategory } from "@/types/payload";
 import type { Product, Category, ProductVariant, ProductImage, Accessory } from "@/types";
 import { builtInVariantRows, canonicalBrand, markVariation, mergeSpecs, normaliseSpecRows, unconfirmedLabels } from "@/lib/specs";
 import { isAccessoryListing, tally, type CatalogueTally } from "@/lib/counts";
-
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001").replace(/\/+$/, "");
-const REVALIDATE = { next: { revalidate: 60 } } as const;
+import { catalogueData } from "@/lib/catalogue-data";
 
 type MediaLike = { url?: string | null; cloudinaryUrl?: string | null; alt?: string | null; width?: number | null; height?: number | null };
 
@@ -17,8 +15,7 @@ function getMediaUrl(media: unknown): string {
   if (typeof media === "string") return media;
   if (!isObject(media)) return ""; // unpopulated id at this depth
   const m = media as MediaLike;
-  const url = m.cloudinaryUrl || m.url || "";
-  return url.startsWith("/") ? `${API_URL}${url}` : url;
+  return m.cloudinaryUrl || m.url || "";
 }
 
 function toImage(media: unknown, fallbackAlt: string): ProductImage | null {
@@ -145,7 +142,7 @@ export function mapProduct(p: PayloadProduct): Product {
     variants,
     accessories: ((p.accessories as any[]) || []).map(mapAccessory).filter((x): x is Accessory => Boolean(x)),
     pdfUrl: getMediaUrl(p.pdf) || undefined,
-    updatedAt: p.updatedAt,
+    updatedAt: p.updatedAt || undefined,
     seo: {
       title: p.metaTitle || "",
       description: p.metaDescription || "",
@@ -155,44 +152,13 @@ export function mapProduct(p: PayloadProduct): Product {
   };
 }
 
-/**
- * Thrown when the CMS cannot be reached or answers with an error. Pages let it propagate:
- * during revalidation Next keeps serving the last good page, and a first render shows the
- * error boundary. Returning empty data instead would turn a short CMS outage into 404s.
- */
-export class CatalogueUnavailableError extends Error {
-  constructor(what: string, cause?: unknown) {
-    super(`Catalogue unavailable: ${what}`);
-    this.name = "CatalogueUnavailableError";
-    if (cause) (this as { cause?: unknown }).cause = cause;
-  }
-}
-
-async function cmsJson(path: string): Promise<any> {
-  let res: Response;
-  try {
-    res = await fetch(`${API_URL}${path}`, REVALIDATE);
-  } catch (error) {
-    throw new CatalogueUnavailableError(path, error);
-  }
-  if (!res.ok) throw new CatalogueUnavailableError(`${path} (HTTP ${res.status})`);
-  return res.json();
-}
-
 /** Categories that have at least one listing, with counts from lib/counts. */
 export async function getCategories(): Promise<Category[]> {
-  const [catData, prodData] = await Promise.all([
-    cmsJson("/api/categories?depth=1&limit=100"),
-    cmsJson(
-      "/api/products?depth=0&limit=1000&select[name]=true&select[category]=true&select[subCategory]=true&select[variants]=true",
-    ),
-  ]);
-
-  const categories: PayloadCategory[] = catData.docs;
+  const { categories: all, products } = catalogueData();
   const members: Record<number, { isAccessory: boolean; variantCount: number }[]> = {};
   const subs: Record<number, Record<string, number>> = {};
 
-  for (const p of prodData.docs as any[]) {
+  for (const p of products) {
     const catId = isObject(p.category) ? p.category.id : p.category;
     if (catId == null) continue;
     const isAccessory = isAccessoryListing(p.name || "", p.subCategory);
@@ -203,7 +169,7 @@ export async function getCategories(): Promise<Category[]> {
     }
   }
 
-  return categories
+  return all
     .filter((c) => (members[c.id]?.length || 0) > 0 && c.status !== "draft")
     .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999))
     .map((c) =>
@@ -212,19 +178,20 @@ export async function getCategories(): Promise<Category[]> {
         tally(members[c.id] || []),
         Object.entries(subs[c.id] || {})
           .map(([name, count]) => ({ name, count }))
-          .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+          .sort((x, y) => y.count - x.count || x.name.localeCompare(y.name)),
       ),
     );
 }
 
+const mappedProducts = () => catalogueData().products.map(mapProduct);
+
 export async function getProducts(categorySlug?: string): Promise<Product[]> {
-  const data = await cmsJson("/api/products?depth=2&limit=1000&sort=name");
-  const mapped: Product[] = data.docs.map(mapProduct);
+  const mapped = mappedProducts();
   return categorySlug ? mapped.filter((p) => p.categorySlug === categorySlug) : mapped;
 }
 
 /** The product with this slug, or null when there is none (a real 404). */
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  const data = await cmsJson(`/api/products?where[slug][equals]=${encodeURIComponent(slug)}&depth=2&limit=1`);
-  return data.docs.length ? mapProduct(data.docs[0]) : null;
+  const found = catalogueData().products.find((p) => p.slug === slug);
+  return found ? mapProduct(found) : null;
 }

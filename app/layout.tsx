@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Inter, Barlow_Semi_Condensed } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import Layout from "@/components/common/Layout";
@@ -9,7 +9,9 @@ import { getCategories } from "@/lib/api";
 import { CONTACT, OFFICES, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
-const manrope = Manrope({ subsets: ["latin"], weight: ["600", "700", "800"], display: "swap", variable: "--font-manrope" });
+// Headings: a semi-condensed grotesque with the feel of engraved machine nameplates.
+// The CSS variable keeps its old name so every `font-heading` use follows without edits.
+const manrope = Barlow_Semi_Condensed({ subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap", variable: "--font-manrope" });
 
 const DESCRIPTION =
   "Hardness testers, universal testing machines, impact testers, microscopes and profile projectors, with installation, calibration and service from Karur and Coimbatore, Tamil Nadu.";
@@ -62,7 +64,7 @@ const organization = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Navigation only: if the CMS is down, render the shell without the category menu
+  // Navigation only: if the catalogue cannot be read, render the shell without the category menu
   // instead of failing every page. Pages handle their own data errors.
   const categories = await getCategories().catch((error) => {
     console.error(error);

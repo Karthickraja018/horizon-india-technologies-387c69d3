@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MANUFACTURERS } from "@/lib/manufacturers";
 import { MapPin } from "lucide-react";
 import PageHeader from "@/components/common/PageHeader";
 import CTABand from "@/components/home/CTABand";
@@ -52,8 +53,12 @@ export default async function AboutPage() {
               <>
                 <h2 className="mt-12 font-heading text-2xl font-bold text-primary">The range</h2>
                 <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-                  {stats.models} models across {stats.categories} categories
-                  {stats.brands.length > 0 && <>, from manufacturers including {stats.brands.slice(0, 5).join(", ")}</>}.
+                  {stats.categories} categories of equipment from {MANUFACTURERS.length} manufacturers, including{" "}
+                  {MANUFACTURERS.slice(0, 4).map((m) => m.name).join(", ")} and more.{" "}
+                  <Link href="/manufacturers" className="font-semibold text-accent hover:text-accent-hover hover:underline underline-offset-2">
+                    See all manufacturers
+                  </Link>
+                  .
                 </p>
                 <ul className="mt-5 flex flex-wrap gap-2">
                   {categories.map((c) => (

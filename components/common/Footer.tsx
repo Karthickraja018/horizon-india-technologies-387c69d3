@@ -3,6 +3,7 @@ import { Mail, Phone } from "lucide-react";
 import BrandLogo from "@/components/common/BrandLogo";
 import { CONTACT, OFFICES, SITE_NAME } from "@/lib/site";
 import { SERVICES } from "@/lib/services";
+import { MANUFACTURERS } from "@/lib/manufacturers";
 import type { Category } from "@/types";
 
 function Column({ title, links }: { title: string; links: { href: string; label: string }[] }) {
@@ -26,7 +27,7 @@ export default function Footer({ categories = [] }: { categories?: Category[] })
   return (
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-5">
             <Link href="/" aria-label={`${SITE_NAME}, home`} className="self-start rounded-sm">
               <BrandLogo size="md" />
@@ -53,6 +54,13 @@ export default function Footer({ categories = [] }: { categories?: Category[] })
             links={[
               ...categories.map((c) => ({ href: `/products/${c.slug}`, label: c.name })),
               { href: "/products?view=all", label: "All equipment" },
+            ]}
+          />
+          <Column
+            title="Manufacturers"
+            links={[
+              ...MANUFACTURERS.map((m) => ({ href: `/manufacturers/${m.slug}`, label: m.legalName ? `${m.name} (${m.legalName})` : m.name })),
+              { href: "/manufacturers", label: "All manufacturers" },
             ]}
           />
           <Column

@@ -18,8 +18,8 @@ const faqs = [
     a: "Analogue testers suit routine checks on a budget. Digital models give a direct numeric reading and better repeatability for quality records. Computerised and motorised models add automatic test cycles, image measurement, statistics and data export, which help higher-volume laboratories. Tell us your test standard, sample size and daily volume and we will recommend a configuration.",
   },
   {
-    q: "Which test standards do your machines support?",
-    a: "Each product page lists the standards given by the manufacturer, for example ASTM E10 or IS 1500 for Brinell testing. You can filter the catalogue by test standard on every category page.",
+    q: "Can you confirm that a machine meets the standard I test to?",
+    a: "Yes. Tell us the standard (for example ASTM E10 or IS 1500 for Brinell testing) and we will confirm it against the manufacturer's documentation and state it in your quotation.",
   },
   {
     q: "Do you supply equipment outside Tamil Nadu?",

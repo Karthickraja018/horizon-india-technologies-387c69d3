@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getProducts } from "@/lib/api";
 import { absoluteUrl } from "@/lib/site";
+import { MANUFACTURERS } from "@/lib/manufacturers";
 
 export const revalidate = 3600;
 
@@ -11,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1, lastModified: latest },
     { url: absoluteUrl("/products"), changeFrequency: "weekly", priority: 0.9, lastModified: latest },
+    { url: absoluteUrl("/manufacturers"), changeFrequency: "monthly", priority: 0.8 },
+    ...MANUFACTURERS.map((m) => ({ url: absoluteUrl(`/manufacturers/${m.slug}`), changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: absoluteUrl("/services"), changeFrequency: "monthly", priority: 0.7 },
     { url: absoluteUrl("/services/calibration-services-chennai"), changeFrequency: "monthly", priority: 0.7 },
     { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.5 },

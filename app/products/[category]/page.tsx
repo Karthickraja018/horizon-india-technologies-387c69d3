@@ -6,20 +6,19 @@ import { getCategories, getProducts } from "@/lib/api";
 import { sortCatalogue, toCatalogueItem } from "@/lib/catalogue";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
-import { categoryCounts } from "@/lib/counts";
 
 type Params = { category: string };
-type SearchParams = { type?: string; std?: string | string[] };
+type SearchParams = { type?: string; brand?: string };
 
 export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const cat = (await getCategories()).find((c) => c.slug === params.category);
   if (!cat) return {};
   return pageMetadata({
-    title: cat.seoTitle || `${cat.name}: ${cat.modelCount} Models`,
+    title: cat.seoTitle || `${cat.name} Supplier in Tamil Nadu`,
     description: cat.seoDescription || cat.description || `${cat.name} from Horizon India Technologies, Tamil Nadu.`,
     path: `/products/${cat.slug}`,
     image: cat.image || undefined,
-    noIndex: Boolean(searchParams.type || searchParams.std),
+    noIndex: Boolean(searchParams.type || searchParams.brand),
   });
 }
 
@@ -29,7 +28,6 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   if (!cat) notFound();
 
   const items = sortCatalogue(products.map(toCatalogueItem));
-  const std = searchParams.std ? (Array.isArray(searchParams.std) ? searchParams.std : [searchParams.std]) : [];
 
   const structured = {
     "@context": "https://schema.org",
@@ -50,11 +48,11 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       <PageHeader
         crumbs={[{ name: "Catalogue", href: "/products" }, { name: cat.name }]}
         path={`/products/${cat.slug}`}
-        eyebrow={categoryCounts(cat)}
+        eyebrow="Category"
         title={cat.name}
         lead={cat.description || undefined}
       />
-      <CategoryClient items={items} categoryName={cat.name} initialType={searchParams.type} initialStandards={std} />
+      <CategoryClient items={items} categoryName={cat.name} initialType={searchParams.type} initialBrand={searchParams.brand} />
     </>
   );
 }

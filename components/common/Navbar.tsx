@@ -14,9 +14,10 @@ import type { Category } from "@/types";
 /** Keep in sync with sticky offsets (`top-[72px]`, `scroll-mt-*`) used by page sub-navigation. */
 export const HEADER_HEIGHT = 72;
 
-const LINKS = [
+const LINKS: { href: string; label: string; wideOnly?: boolean }[] = [
+  { href: "/manufacturers", label: "Manufacturers" },
   { href: "/services", label: "Services" },
-  { href: "/services/calibration-services-chennai", label: "Calibration" },
+  { href: "/services/calibration-services-chennai", label: "Calibration", wideOnly: true },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -27,6 +28,7 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
   const { lines } = useQuoteBasket();
   const [menuOpen, setMenuOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const productsRef = useRef<HTMLDivElement>(null);
   const productsButton = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<number>();
@@ -58,6 +60,13 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
   }, [productsOpen]);
 
   useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
@@ -78,12 +87,12 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
 
   const linkClass = (active: boolean) =>
     cn(
-      "relative inline-flex h-10 items-center rounded-md px-3 text-[15px] font-medium transition-colors",
-      active ? "text-primary after:absolute after:inset-x-3 after:-bottom-[15px] after:h-0.5 after:bg-accent" : "text-foreground/80 hover:text-primary",
+      "relative inline-flex h-10 items-center rounded-md px-3 text-[15px] font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-[15px] after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100",
+      active ? "text-primary after:scale-x-100" : "text-foreground/80 hover:text-primary",
     );
 
   return (
-    <header className="sticky top-0 z-50 h-[72px] border-b border-border bg-background">
+    <header className={cn("sticky top-0 z-50 h-[72px] border-b bg-background transition-shadow duration-300", scrolled ? "border-transparent shadow-[0_10px_28px_-18px_rgba(12,25,43,0.45)]" : "border-border")}>
       <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" aria-label="Horizon India Technologies, home" className="flex shrink-0 items-center rounded-sm">
           <BrandLogo size="lg" />
@@ -117,9 +126,6 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
                           className="flex flex-col rounded-md px-3 py-2.5 hover:bg-surface"
                         >
                           <span className="text-[15px] font-semibold text-foreground">{c.name}</span>
-                          <span className="text-sm text-muted-foreground">
-                            {c.modelCount} {c.modelCount === 1 ? "model" : "models"}
-                          </span>
                         </Link>
                       </li>
                     ))}
@@ -136,7 +142,7 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
               </div>
             </li>
             {LINKS.map((l) => (
-              <li key={l.href}>
+              <li key={l.href} className={l.wideOnly ? "hidden xl:block" : undefined}>
                 <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={linkClass(isActive(l.href) && !(l.href === "/services" && pathname.startsWith("/services/calibration")))}>
                   {l.label}
                 </Link>
@@ -195,9 +201,8 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
           <ul className="grid gap-0.5 sm:grid-cols-2 border-b border-border pb-4">
             {categories.map((c) => (
               <li key={c.slug}>
-                <Link href={`/products/${c.slug}`} className="flex min-h-[48px] items-center justify-between rounded-md px-2 text-base text-foreground hover:bg-surface">
+                <Link href={`/products/${c.slug}`} className="flex min-h-[48px] items-center rounded-md px-2 text-base text-foreground hover:bg-surface">
                   {c.name}
-                  <span className="text-sm text-muted-foreground tabular-nums">{c.modelCount}</span>
                 </Link>
               </li>
             ))}
