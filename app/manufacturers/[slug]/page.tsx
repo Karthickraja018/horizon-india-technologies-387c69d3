@@ -60,7 +60,9 @@ export default async function ManufacturerPage({ params }: { params: Params }) {
         lead={m.description}
       >
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <ManufacturerLogo manufacturer={m} className="max-h-14 max-w-[10rem]" />
+          <span className="flex h-14 w-40 items-center justify-start">
+            <ManufacturerLogo manufacturer={m} className="object-left" />
+          </span>
           {m.location && (
             <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPin className="h-4 w-4 text-accent" aria-hidden /> {m.location}

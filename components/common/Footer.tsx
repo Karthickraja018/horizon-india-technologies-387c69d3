@@ -1,19 +1,30 @@
 import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import BrandLogo from "@/components/common/BrandLogo";
 import { CONTACT, OFFICES, SITE_NAME } from "@/lib/site";
-import { SERVICES } from "@/lib/services";
-import { MANUFACTURERS } from "@/lib/manufacturers";
 import type { Category } from "@/types";
 
-function Column({ title, links }: { title: string; links: { href: string; label: string }[] }) {
+function Column({
+  title,
+  links,
+  wide,
+}: {
+  title: string;
+  links: { href: string; label: string }[];
+  wide?: boolean;
+}) {
   return (
     <nav aria-label={title}>
       <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-      <ul className="mt-3 flex flex-col">
+      <ul
+        className={wide ? "mt-2 flex flex-wrap gap-x-5 sm:block sm:columns-2 sm:gap-x-8" : "mt-2 flex flex-wrap gap-x-5 sm:flex-col"}
+      >
         {links.map((l) => (
-          <li key={l.href + l.label}>
-            <Link href={l.href} className="inline-flex min-h-[36px] items-center text-[15px] text-muted-foreground hover:text-primary hover:underline underline-offset-2">
+          <li key={l.href + l.label} className="break-inside-avoid">
+            <Link
+              href={l.href}
+              className="inline-flex min-h-[32px] items-center text-sm text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+            >
               {l.label}
             </Link>
           </li>
@@ -23,91 +34,93 @@ function Column({ title, links }: { title: string; links: { href: string; label:
   );
 }
 
-export default function Footer({ categories = [] }: { categories?: Category[] }) {
+/** A short footer: who we are, how to reach us, and the main places to go. Detail lives on the pages. */
+export default function Footer({
+  categories = [],
+}: {
+  categories?: Category[];
+}) {
   return (
     <footer className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
-          <div className="flex flex-col gap-5">
-            <Link href="/" aria-label={`${SITE_NAME}, home`} className="self-start rounded-sm">
+      <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6 md:py-10 lg:px-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.2fr_2fr_0.8fr]">
+          <div className="col-span-2 flex flex-col gap-2 lg:col-span-1">
+            <Link
+              href="/"
+              aria-label={`${SITE_NAME}, home`}
+              className="self-start rounded-sm"
+            >
               <BrandLogo size="md" />
             </Link>
-            <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-              Supply, installation, calibration and service of material testing and inspection equipment in Tamil Nadu.
-            </p>
-            <ul className="flex flex-col gap-2 text-[15px]">
+            <ul className="flex flex-col gap-1 text-sm">
               <li>
-                <a href={CONTACT.phoneHref} className="inline-flex items-center gap-2.5 font-semibold text-primary hover:underline underline-offset-2">
-                  <Phone className="h-4 w-4 text-accent" aria-hidden /> {CONTACT.phoneDisplay}
+                <a
+                  href={CONTACT.phoneHref}
+                  className="inline-flex min-h-[32px] items-center gap-2 font-semibold text-primary underline-offset-2 hover:underline"
+                >
+                  <Phone className="h-4 w-4 text-accent" aria-hidden />{" "}
+                  {CONTACT.phoneDisplay}
                 </a>
               </li>
               <li>
-                <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center gap-2.5 break-all text-muted-foreground hover:text-primary hover:underline underline-offset-2">
-                  <Mail className="h-4 w-4 shrink-0 text-accent" aria-hidden /> {CONTACT.email}
+                <a
+                  href={`mailto:${CONTACT.email}`}
+                  className="inline-flex min-h-[32px] items-center gap-2 break-all text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-accent" aria-hidden />{" "}
+                  {CONTACT.email}
                 </a>
+              </li>
+              <li className="inline-flex min-h-[32px] items-center gap-2 text-muted-foreground">
+                <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden />{" "}
+                {OFFICES.map((o) => o.locality).join(" and ")}, Tamil Nadu
               </li>
             </ul>
           </div>
 
-          <Column
-            title="Equipment"
-            links={[
-              ...categories.map((c) => ({ href: `/products/${c.slug}`, label: c.name })),
-              { href: "/products?view=all", label: "All equipment" },
-            ]}
-          />
-          <Column
-            title="Manufacturers"
-            links={[
-              ...MANUFACTURERS.map((m) => ({ href: `/manufacturers/${m.slug}`, label: m.legalName ? `${m.name} (${m.legalName})` : m.name })),
-              { href: "/manufacturers", label: "All manufacturers" },
-            ]}
-          />
-          <Column
-            title="Services"
-            links={[
-              ...SERVICES.map((s) => ({
-                href: s.id === "calibration" ? "/services/calibration-services-chennai" : `/services#${s.id}`,
-                label: s.title,
-              })),
-            ]}
-          />
-          <div className="flex flex-col gap-8">
+          <div className="col-span-2 lg:col-span-1">
             <Column
-              title="Company"
+              wide
+              title="Equipment"
               links={[
-                { href: "/about", label: "About us" },
-                { href: "/contact", label: "Contact" },
-                { href: "/faq", label: "FAQ" },
-                { href: "/privacy", label: "Privacy" },
+                ...categories.map((c) => ({
+                  href: `/products/${c.slug}`,
+                  label: c.name,
+                })),
+                { href: "/products?view=all", label: "All equipment" },
               ]}
             />
-            <section aria-labelledby="footer-offices">
-              <h2 id="footer-offices" className="text-sm font-semibold text-foreground">
-                Offices
-              </h2>
-              <ul className="mt-3 flex flex-col gap-3">
-                {OFFICES.map((o) => (
-                  <li key={o.name}>
-                    <address className="not-italic text-sm leading-relaxed text-muted-foreground">
-                      <span className="block font-semibold text-foreground">{o.name}</span>
-                      {o.street}, {o.locality} {o.postalCode}
-                    </address>
-                  </li>
-                ))}
-              </ul>
-            </section>
           </div>
+          <Column
+            title="Company"
+            links={[
+              { href: "/manufacturers", label: "Manufacturers" },
+              { href: "/services", label: "Services" },
+              { href: "/about", label: "About us" },
+              { href: "/contact", label: "Contact" },
+            ]}
+          />
         </div>
       </div>
 
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-[1320px] flex-col gap-2 px-4 sm:px-6 lg:px-8 py-5 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-1 px-4 py-4 text-[13px] text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
           <p>
-            © {new Date().getFullYear()} {SITE_NAME}
+            © {new Date().getFullYear()} {SITE_NAME}. GSTIN {CONTACT.gstin}
           </p>
-          <p>
-            GSTIN {CONTACT.gstin} · Proprietor {CONTACT.proprietor}
+          <p className="flex gap-4">
+            <Link
+              href="/faq"
+              className="inline-flex min-h-[32px] items-center underline-offset-2 hover:text-primary hover:underline"
+            >
+              FAQ
+            </Link>
+            <Link
+              href="/privacy"
+              className="inline-flex min-h-[32px] items-center underline-offset-2 hover:text-primary hover:underline"
+            >
+              Privacy
+            </Link>
           </p>
         </div>
       </div>

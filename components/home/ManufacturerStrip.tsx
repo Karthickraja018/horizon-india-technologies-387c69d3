@@ -30,8 +30,8 @@ export default function ManufacturerStrip() {
                 href={`/manufacturers/${m.slug}`}
                 className="group flex h-full min-h-[132px] flex-col items-center justify-center gap-3 rounded-lg border border-border bg-background p-5 text-center transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-card-hover"
               >
-                <span className="flex h-14 items-center justify-center">
-                  <ManufacturerLogo manufacturer={m} decorative className="max-h-14 max-w-[9rem] opacity-75 grayscale transition-[filter,opacity] duration-300 group-hover:opacity-100 group-hover:grayscale-0" />
+                <span className="flex h-16 w-full max-w-[11rem] items-center justify-center">
+                  <ManufacturerLogo manufacturer={m} decorative className="opacity-75 grayscale transition-[filter,opacity] duration-300 group-hover:opacity-100 group-hover:grayscale-0" />
                 </span>
                 <span className="text-sm font-medium text-muted-foreground">{m.legalName || m.name}</span>
               </Link>

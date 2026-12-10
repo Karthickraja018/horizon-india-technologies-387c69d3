@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ClipboardList, Menu, Phone, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ClipboardList, Menu, Phone, X } from "lucide-react";
 import BrandLogo from "@/components/common/BrandLogo";
 import { useQuoteModal } from "@/providers/QuoteModalContext";
 import { useQuoteBasket } from "@/providers/QuoteBasketContext";
@@ -21,6 +21,9 @@ const LINKS: { href: string; label: string; wideOnly?: boolean }[] = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
+
+/** Everything reachable from the phone menu, in reading order (Calibration is hidden from the desktop bar on narrow screens). */
+const MOBILE_LINKS = [...LINKS.map(({ href, label }) => ({ href, label })), { href: "/faq", label: "FAQ" }];
 
 export default function Navbar({ categories = [] }: { categories?: Category[] }) {
   const pathname = usePathname() || "/";
@@ -87,7 +90,7 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
 
   const linkClass = (active: boolean) =>
     cn(
-      "relative inline-flex h-10 items-center rounded-md px-3 text-[15px] font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-[15px] after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100",
+      "relative inline-flex whitespace-nowrap h-10 items-center rounded-md px-3 text-[15px] font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-[15px] after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100",
       active ? "text-primary after:scale-x-100" : "text-foreground/80 hover:text-primary",
     );
 
@@ -151,20 +154,20 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <a href={CONTACT.phoneHref} className="hidden xl:inline-flex h-10 items-center gap-2 rounded-md px-3 text-[15px] font-semibold text-primary hover:bg-surface">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <a href={CONTACT.phoneHref} className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-md px-3 xl:inline-flex text-[15px] font-semibold text-primary hover:bg-surface">
             <Phone className="h-4 w-4 text-accent" aria-hidden />
             {CONTACT.phoneDisplay}
           </a>
           <Link
             href="/quote"
             aria-current={pathname === "/quote" ? "page" : undefined}
-            className="relative inline-flex h-10 items-center gap-2 rounded-md px-2.5 text-[15px] font-semibold text-primary hover:bg-surface"
+            className="relative inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-md px-2.5 text-[15px] font-semibold text-primary hover:bg-surface md:h-10"
           >
             <ClipboardList className="h-5 w-5 text-accent" aria-hidden />
-            <span className="sr-only md:not-sr-only">Quote list</span>
+            <span className="sr-only whitespace-nowrap md:not-sr-only">Quote list</span>
             {lines.length > 0 && (
-              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold tabular-nums text-white">
+              <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold tabular-nums text-white md:static">
                 {lines.length}
                 <span className="sr-only"> {lines.length === 1 ? "product" : "products"}</span>
               </span>
@@ -173,7 +176,7 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
           <button
             type="button"
             onClick={() => openQuoteModal()}
-            className="hidden sm:inline-flex h-10 items-center rounded-md bg-primary px-4 text-[15px] font-semibold text-primary-foreground hover:bg-primary/90"
+            className="hidden h-10 items-center whitespace-nowrap rounded-md bg-primary px-4 sm:inline-flex text-[15px] font-semibold text-primary-foreground hover:bg-primary/90"
           >
             Request a quote
           </button>
@@ -183,67 +186,76 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-primary hover:bg-surface lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-primary transition-colors hover:bg-surface lg:hidden"
           >
-            {menuOpen ? <X className="h-6 w-6" aria-hidden /> : <Menu className="h-6 w-6" aria-hidden />}
+            <span className="relative block h-5 w-5" aria-hidden>
+              <Menu className={cn("absolute inset-0 h-5 w-5 transition-[opacity,transform] duration-200", menuOpen ? "rotate-90 opacity-0" : "rotate-0 opacity-100")} />
+              <X className={cn("absolute inset-0 h-5 w-5 transition-[opacity,transform] duration-200", menuOpen ? "rotate-0 opacity-100" : "-rotate-90 opacity-0")} />
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Mobile and tablet menu */}
+      {/* Phone and tablet menu: a panel under the header that fades and slides in. */}
       <div
         id="mobile-menu"
-        hidden={!menuOpen}
-        className="fixed inset-x-0 bottom-0 top-[72px] z-50 overflow-y-auto border-t border-border bg-background lg:hidden"
+        aria-hidden={!menuOpen}
+        className={cn(
+          "absolute inset-x-0 top-full flex h-[calc(100dvh-72px)] flex-col border-t border-border bg-background shadow-[0_24px_40px_-24px_rgba(12,25,43,0.35)] transition-[opacity,transform,visibility] duration-300 ease-out md:h-auto md:max-h-[calc(100dvh-112px)] lg:hidden",
+          menuOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
+        )}
       >
-        <nav aria-label="Main" className="mx-auto max-w-[1320px] px-4 sm:px-6 py-4">
-          <p className="px-2 pb-2 text-sm font-semibold text-muted-foreground">Products</p>
-          <ul className="grid gap-0.5 sm:grid-cols-2 border-b border-border pb-4">
+        <nav aria-label="Main" className="mx-auto w-full max-w-[1320px] flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-5 sm:px-6">
+          <p className="px-1 pb-2 text-sm font-semibold text-muted-foreground">Equipment</p>
+          <ul className="grid gap-x-8 border-b border-border pb-3 sm:grid-cols-2">
             {categories.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/products/${c.slug}`} className="flex min-h-[48px] items-center rounded-md px-2 text-base text-foreground hover:bg-surface">
+              <li key={c.slug} className="border-b border-border/70 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0">
+                <Link href={`/products/${c.slug}`} className="group flex min-h-[52px] items-center justify-between gap-3 px-1 text-[17px] text-foreground">
                   {c.name}
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-active:translate-x-0.5" aria-hidden />
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/products?view=all" className="flex min-h-[48px] items-center rounded-md px-2 text-base font-semibold text-accent hover:bg-surface">
+              <Link href="/products?view=all" className="flex min-h-[52px] items-center px-1 text-[17px] font-semibold text-accent">
                 Search all equipment
               </Link>
             </li>
           </ul>
-          <ul className="pt-2">
-            {[{ href: "/", label: "Home" }, ...LINKS, { href: "/faq", label: "FAQ" }].map((l) => (
-              <li key={l.href}>
+
+          <ul className="mt-2 grid grid-cols-2 gap-x-6">
+            {MOBILE_LINKS.map((l) => (
+              <li key={l.href} className="border-b border-border/70 [&:nth-last-child(-n+2)]:border-b-0">
                 <Link
                   href={l.href}
                   aria-current={isActive(l.href) ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-[48px] items-center rounded-md px-2 text-base font-medium hover:bg-surface",
-                    isActive(l.href) ? "text-primary" : "text-foreground",
-                  )}
+                  className={cn("flex min-h-[52px] items-center justify-between px-1 text-[17px]", isActive(l.href) ? "font-semibold text-primary" : "font-medium text-foreground")}
                 >
                   {l.label}
+                  {isActive(l.href) && <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />}
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                openQuoteModal();
-              }}
-              className="inline-flex h-12 items-center justify-center rounded-md bg-primary text-base font-semibold text-primary-foreground"
-            >
-              Request a quote
-            </button>
-            <a href={CONTACT.phoneHref} className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border text-base font-semibold text-primary">
-              <Phone className="h-4 w-4" aria-hidden /> {CONTACT.phoneDisplay}
-            </a>
-          </div>
         </nav>
+
+        <div className="mobile-safe-bottom grid shrink-0 grid-cols-2 gap-3 border-t border-border bg-background px-4 pt-3 sm:px-6">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              openQuoteModal();
+            }}
+            className="inline-flex h-12 items-center justify-center rounded-md bg-primary text-base font-semibold text-primary-foreground"
+          >
+            Request a quote
+          </button>
+          <a href={CONTACT.phoneHref} className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border text-base font-semibold text-primary">
+            <Phone className="h-4 w-4 text-accent" aria-hidden />
+            <span className="sm:hidden">Call us</span>
+            <span className="hidden sm:inline">{CONTACT.phoneDisplay}</span>
+          </a>
+        </div>
       </div>
     </header>
   );

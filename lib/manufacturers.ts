@@ -34,7 +34,7 @@ export const MANUFACTURERS: Manufacturer[] = [
     description: "Makes material testing machines and Rockwell, Brinell and Vickers hardness testers.",
     location: "Miraj, Maharashtra",
     website: "https://finemanufacturing.com/",
-    logo: { src: "/images/manufacturers/fmi.jpg", width: 120, height: 116 },
+    logo: { src: "/images/manufacturers/fmi.jpg", width: 110, height: 107 },
     match: ["fmi", "fine"],
   },
   {
@@ -54,7 +54,7 @@ export const MANUFACTURERS: Manufacturer[] = [
     description: "Makes CILIKA digital microscopes and MICALYS whole slide scanners.",
     location: "Thane, Maharashtra",
     website: "https://www.medprimetech.com/",
-    logo: { src: "/images/manufacturers/medprime.png", width: 110, height: 110 },
+    logo: { src: "/images/manufacturers/medprime.png", width: 71, height: 78 },
     match: ["medprime", "cilika", "micalys"],
   },
   {
@@ -65,7 +65,7 @@ export const MANUFACTURERS: Manufacturer[] = [
     description: "Makes universal testing machines, hardness testers, impact testers and compression testers.",
     location: "Ichalkaranji, Maharashtra",
     website: "https://www.fietest.com/",
-    logo: { src: "/images/manufacturers/fie.png", width: 189, height: 131 },
+    logo: { src: "/images/manufacturers/fie.png", width: 132, height: 84 },
     match: ["fie", "fuel instruments"],
   },
   {
@@ -73,7 +73,7 @@ export const MANUFACTURERS: Manufacturer[] = [
     name: "KING",
     focus: ["Portable hardness testers"],
     description: "Portable hardness testers.",
-    logo: { src: "/images/manufacturers/king.png", width: 154, height: 154 },
+    logo: { src: "/images/manufacturers/king.png", width: 148, height: 47 },
     match: ["king"],
   },
   {
@@ -94,7 +94,7 @@ export const MANUFACTURERS: Manufacturer[] = [
     focus: ["Profile projectors", "Video measuring machines"],
     description: "Makes optical comparators, profile projectors, video measuring machines and gear inspection systems.",
     website: "http://www.dynascan.info/",
-    logo: { src: "/images/manufacturers/dynascan.png", width: 147, height: 88 },
+    logo: { src: "/images/manufacturers/dynascan.png", width: 147, height: 36 },
     match: ["dynascan"],
   },
   {

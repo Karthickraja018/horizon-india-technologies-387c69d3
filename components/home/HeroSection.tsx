@@ -6,7 +6,6 @@ import Image from "next/image";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useQuoteModal } from "@/providers/QuoteModalContext";
 import { SHOWROOM } from "@/lib/showroom";
-import { manufacturerBySlug } from "@/lib/manufacturers";
 import { cn } from "@/lib/utils";
 
 const AUTO_MS = 6500;
@@ -36,7 +35,6 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
   const stageRef = useRef<HTMLDivElement>(null);
   const swipeFrom = useRef<number | null>(null);
   const active = machines[index];
-  const maker = active.manufacturer ? manufacturerBySlug(active.manufacturer) : undefined;
   const hasModels = Object.keys(models).length > 0;
 
   useEffect(() => {
@@ -90,7 +88,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden border-b border-border bg-surface">
       <div
-        className="mx-auto grid max-w-[1320px] gap-x-14 gap-y-8 px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr] lg:px-8 lg:pb-16 lg:pt-16"
+        className="mx-auto grid max-w-[1320px] gap-x-14 gap-y-8 px-4 pb-8 pt-8 sm:px-6 sm:pb-12 sm:pt-14 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr] lg:px-8 lg:pb-16 lg:pt-16"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
         onFocus={() => setHovering(true)}
@@ -100,7 +98,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
         <div className="min-w-0 lg:self-end">
           <h1
             id="hero-title"
-            className="animate-rise font-heading text-[2.9rem] font-bold leading-[0.96] tracking-[-0.015em] text-primary sm:text-[4rem] lg:text-[4.4rem] [text-wrap:balance]"
+            className="animate-rise font-heading text-[2.7rem] font-bold leading-[1] tracking-[-0.015em] text-primary sm:text-[4rem] lg:text-[4.4rem] [text-wrap:balance]"
           >
             Know what your material can take.
           </h1>
@@ -133,7 +131,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
               swipeFrom.current = null;
               if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
             }}
-            className="relative h-[330px] overflow-hidden [--off:0.92] [--rx:0] [--ry:0] [--w:62%] [touch-action:pan-y] [mask-image:linear-gradient(90deg,transparent_0,#000_9%,#000_91%,transparent_100%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-[420px] sm:[--off:0.78] sm:[--w:50%] lg:h-[500px]"
+            className="relative h-[310px] overflow-hidden [--off:0.92] [--rx:0] [--ry:0] [--w:62%] [touch-action:pan-y] [mask-image:linear-gradient(90deg,transparent_0,#000_9%,#000_91%,transparent_100%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-[420px] sm:[--off:0.78] sm:[--w:50%] lg:h-[500px]"
           >
             {/* a faint pool of light behind the machine: depth without a box */}
             <div
@@ -156,7 +154,8 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
                   onClick={side ? () => setIndex(i) : undefined}
                   className={cn(
                     "absolute bottom-0 left-1/2 top-0 w-[var(--w)] will-change-transform [transition:transform_950ms_cubic-bezier(0.65,0,0.2,1),opacity_950ms_ease]",
-                    side && "cursor-pointer",
+                    // on a phone the neighbours would only show as slivers, so they stay hidden
+                    side && "cursor-pointer max-sm:!pointer-events-none max-sm:!opacity-0",
                   )}
                   style={{
                     ["--d" as string]: d,
@@ -279,12 +278,27 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
 
         {/* The machine on show */}
         <div className="min-w-0 lg:self-start">
-          <div key={active.id} className="animate-rise-sm border-t border-primary/15 pt-6" aria-live="polite">
-            <p className="font-heading text-2xl font-bold leading-tight text-primary sm:text-3xl">{active.title}</p>
-            <p className="mt-2 max-w-[30rem] text-[15px] leading-relaxed text-muted-foreground">
-              {maker && <span className="font-semibold text-foreground">{maker.name}. </span>}
-              {active.blurb}
-            </p>
+          <div className="border-t border-primary/15 pt-6">
+            {/* All six texts share one cell; the active one fades and drifts in while the old one
+                fades out, so nothing is re-created and the block never jumps in height. */}
+            <div className="grid" aria-live="polite">
+              {machines.map((m, i) => {
+                const on = i === index;
+                return (
+                  <div
+                    key={m.id}
+                    aria-hidden={!on}
+                    className={cn(
+                      "col-start-1 row-start-1 transition-[opacity,transform,filter] duration-[650ms] ease-[cubic-bezier(0.65,0,0.2,1)]",
+                      on ? "translate-y-0 opacity-100 blur-0 delay-200" : "pointer-events-none translate-y-2 opacity-0 blur-[3px]",
+                    )}
+                  >
+                    <p className="font-heading text-2xl font-bold leading-tight text-primary sm:text-3xl">{m.title}</p>
+                    <p className="mt-2 max-w-[30rem] text-[15px] leading-relaxed text-muted-foreground">{m.blurb}</p>
+                  </div>
+                );
+              })}
+            </div>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="button"

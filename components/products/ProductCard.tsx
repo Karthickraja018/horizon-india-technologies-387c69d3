@@ -2,7 +2,6 @@ import Link from "next/link";
 import ProductPhoto from "@/components/products/ProductPhoto";
 import QuoteButton from "@/components/products/QuoteButton";
 import type { CatalogueItem } from "@/lib/catalogue";
-import { manufacturerBySlug } from "@/lib/manufacturers";
 
 interface ProductCardProps {
   item: CatalogueItem;
@@ -13,14 +12,13 @@ interface ProductCardProps {
 }
 
 /**
- * One product family: photo, name, manufacturer and a quote button. No specifications on
+ * One product family: photo, name and a quote button. No specifications on
  * purpose: buyers pick the range here and get figures from the product page or the quotation.
  * The whole card links to the product page; the quote button sits above the stretched link.
  */
 export default function ProductCard({ item, showCategory, headingLevel = "h3", priority }: ProductCardProps) {
   const Heading = headingLevel;
   const eyebrow = showCategory ? item.categoryName : item.subCategory;
-  const maker = (item.manufacturerSlug && manufacturerBySlug(item.manufacturerSlug)?.name) || item.brand;
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-card transition-[border-color,box-shadow] duration-150 hover:border-primary/35 hover:shadow-card-hover">
@@ -43,9 +41,6 @@ export default function ProductCard({ item, showCategory, headingLevel = "h3", p
             {item.name}
           </Link>
         </Heading>
-        <p className="mt-1 line-clamp-1 text-[13px] text-muted-foreground sm:text-sm">
-          {maker ? `By ${maker}` : ""}
-        </p>
 
         <div className="relative z-10 mt-auto pt-3">
           <QuoteButton

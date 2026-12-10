@@ -22,8 +22,8 @@ const sizeClasses: Record<BrandLogoSize, { logo: string; wordmark: string }> = {
     wordmark: "h-4 w-auto",
   },
   lg: {
-    logo: "h-7 w-auto",
-    wordmark: "h-[18px] w-auto",
+    logo: "h-8 w-auto sm:h-9 lg:h-7",
+    wordmark: "h-5 w-auto sm:h-[22px] lg:h-[18px]",
   },
 };
 

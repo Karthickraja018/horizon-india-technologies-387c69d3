@@ -44,8 +44,8 @@ export default async function ManufacturersPage() {
           {MANUFACTURERS.map((m) => {
             return (
               <li key={m.slug} className="group relative flex flex-col rounded-lg border border-border bg-card p-5 transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-card-hover md:p-6">
-                <div className="flex h-16 items-center">
-                  <ManufacturerLogo manufacturer={m} decorative className="max-h-16 max-w-[11rem]" />
+                <div className="flex h-16 w-44 items-center justify-start">
+                  <ManufacturerLogo manufacturer={m} decorative className="object-left" />
                 </div>
                 <h2 className="mt-4 font-heading text-lg font-bold text-primary">
                   <Link
