@@ -1,9 +1,9 @@
 import type { Category, Product } from "@/types";
 import { tally } from "@/lib/counts";
 import { extractStandardCodes } from "@/lib/utils";
-import { manufacturerForBrand } from "@/lib/manufacturers";
+import { buildRanges, productHref, type ProductRange } from "@/lib/ranges";
 
-/** The slice of a product family that listings, search and cards need. Small enough to ship to the client. */
+/** One product range, as listings, search and cards need it. Small enough to ship to the client. */
 export interface CatalogueItem {
   id: string;
   name: string;
@@ -12,12 +12,11 @@ export interface CatalogueItem {
   categorySlug: string;
   categoryName: string;
   subCategory?: string;
-  brand?: string;
   image?: string;
-  /** Model names of the family's models, or its single model code (items, for accessory listings). */
+  /** The range's variants, each linking to its block on the range page. */
+  types: { name: string; href: string }[];
+  /** Model names across the range's types (items, for accessory listings). */
   models: string[];
-  /** Slug of the listed manufacturer this product belongs to (see lib/manufacturers). */
-  manufacturerSlug?: string;
   /** Canonical standard codes, e.g. "ASTM E10". */
   standards: string[];
   applications: string[];
@@ -25,41 +24,38 @@ export interface CatalogueItem {
   isFeatured: boolean;
 }
 
-export function toCatalogueItem(p: Product): CatalogueItem {
-  const models = p.variants.map((v) => v.modelName).filter(Boolean);
-  const standardsText = [...p.standardsSupported, ...p.variants.flatMap((v) => v.standards)].join(" ; ");
+const unique = (values: (string | undefined)[]) => Array.from(new Set(values.filter((v): v is string => Boolean(v))));
+
+export function toRangeItem(range: ProductRange): CatalogueItem {
+  const { products } = range;
+  const instruments = products.filter((p) => !p.isAccessory);
+  const standardsText = products.flatMap((p) => [...p.standardsSupported, ...p.variants.flatMap((v) => v.standards)]).join(" ; ");
   return {
-    id: p.id,
-    name: p.name,
-    slug: p.slug,
-    href: `/products/${p.categorySlug}/${p.slug}`,
-    categorySlug: p.categorySlug,
-    categoryName: p.category,
-    subCategory: p.subCategory || undefined,
-    brand: p.brand || undefined,
-    image: p.image || undefined,
-    models: models.length > 0 ? models : p.model ? [p.model] : [],
-    manufacturerSlug: manufacturerForBrand(p.brand)?.slug,
+    id: `range-${range.slug}`,
+    name: range.name,
+    slug: range.slug,
+    href: range.href,
+    categorySlug: range.categorySlug,
+    categoryName: range.category,
+    subCategory: range.name,
+    image: (instruments.find((p) => p.isFeatured && p.image) || products.find((p) => p.image))?.image,
+    types: products.map((p) => ({ name: p.name, href: productHref(p) })),
+    models: unique(products.flatMap((p) => (p.variants.length > 0 ? p.variants.map((v) => v.modelName) : [p.model]))),
     standards: extractStandardCodes(standardsText),
-    applications: p.applications,
-    isAccessory: p.isAccessory,
-    isFeatured: !!p.isFeatured,
+    applications: unique(instruments.flatMap((p) => p.applications)),
+    isAccessory: instruments.length === 0,
+    isFeatured: products.some((p) => p.isFeatured),
   };
 }
 
-/** Instruments before accessory listings, then by name. */
-export function sortCatalogue(items: CatalogueItem[]): CatalogueItem[] {
-  return [...items].sort(
-    (a, b) => Number(a.isAccessory) - Number(b.isAccessory) || a.name.localeCompare(b.name),
-  );
-}
+export const toRangeItems = (products: Product[]): CatalogueItem[] => buildRanges(products).map(toRangeItem);
 
 export function normaliseQuery(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 /**
- * Every term must appear in the item's name, models, brand, type, category, applications or
+ * Every term must appear in the item's name, models, type, category, applications or
  * standards. Model numbers also match without separators ("TKB3000" finds "TKB-3000").
  */
 export function matchesQuery(item: CatalogueItem, query: string): boolean {
@@ -70,7 +66,7 @@ export function matchesQuery(item: CatalogueItem, query: string): boolean {
       item.name,
       item.subCategory,
       item.categoryName,
-      item.brand,
+      ...item.types.map((t) => t.name),
       ...item.models,
       ...item.standards,
       ...item.applications,
@@ -91,12 +87,10 @@ export interface CatalogueStats {
   listings: number;
   accessoryListings: number;
   categories: number;
-  brands: string[];
 }
 
 /** Site-wide numbers, defined in lib/counts so every page states the same figures. */
 export function catalogueStats(products: Product[], categories: Category[]): CatalogueStats {
-  const brands = Array.from(new Set(products.map((p) => p.brand).filter((b): b is string => Boolean(b)))).sort();
   const t = tally(products.map((p) => ({ isAccessory: p.isAccessory, variantCount: p.variants.length })));
   return {
     instruments: t.instruments,
@@ -104,29 +98,19 @@ export function catalogueStats(products: Product[], categories: Category[]): Cat
     listings: t.listings,
     accessoryListings: t.accessoryListings,
     categories: categories.length,
-    brands,
   };
 }
 
 /**
- * Curated home-page selection: the first featured instrument of each category (in category
- * order), so every category is represented once. `isFeatured` is set on many families in the
- * CMS, so it is a candidate flag here, not a list.
+ * Home-page "Popular" row: one instrument range per category, in category order, preferring a
+ * featured one. A category is never shown twice.
  */
-export function curatedSelection(items: CatalogueItem[], categories: Category[], limit = 8): CatalogueItem[] {
-  const picked: CatalogueItem[] = [];
-  const instruments = items.filter((i) => !i.isAccessory && i.image);
-  for (const c of categories) {
-    const inCat = instruments.filter((i) => i.categorySlug === c.slug);
-    const choice = inCat.find((i) => i.isFeatured) || inCat[0];
-    if (choice) picked.push(choice);
-    if (picked.length >= limit) return picked;
-  }
-  for (const i of instruments.filter((x) => x.isFeatured)) {
-    if (picked.length >= limit) break;
-    if (!picked.includes(i)) picked.push(i);
-  }
-  return picked;
+export function curatedSelection(items: CatalogueItem[], categories: Category[]): CatalogueItem[] {
+  return categories.flatMap((c) => {
+    const inCategory = items.filter((i) => i.categorySlug === c.slug && !i.isAccessory && i.image);
+    const choice = inCategory.find((i) => i.isFeatured) || inCategory[0];
+    return choice ? [choice] : [];
+  });
 }
 
 /**

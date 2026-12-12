@@ -6,7 +6,6 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import ProductCard from "@/components/products/ProductCard";
 import { matchesQuery, type CatalogueItem } from "@/lib/catalogue";
 import { inIndustry, industryBySlug } from "@/lib/industries";
-import { MANUFACTURERS } from "@/lib/manufacturers";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -14,17 +13,16 @@ interface Props {
   categories: { slug: string; name: string }[];
   /** Serialisable summary; the matching patterns are looked up on the client. */
   industries: { slug: string; name: string; count: number }[];
-  initial: { q: string; category: string; industry: string; brand: string };
+  initial: { q: string; category: string; industry: string };
 }
 
-/** Every product family in one list: global search plus category and industry filters, all kept in the URL. */
+/** Every product range in one list: global search plus category and industry filters, all kept in the URL. */
 export default function AllEquipment({ items, categories, industries, initial }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [q, setQ] = useState(initial.q);
   const [category, setCategory] = useState(initial.category);
   const [industry, setIndustry] = useState(initial.industry);
-  const [brand, setBrand] = useState(initial.brand);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Reflect filters in the URL (replace, so typing does not flood history).
@@ -39,30 +37,21 @@ export default function AllEquipment({ items, categories, industries, initial }:
       if (q.trim()) params.set("q", q.trim());
       if (category) params.set("category", category);
       if (industry) params.set("industry", industry);
-      if (brand) params.set("brand", brand);
       router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     }, 250);
     return () => window.clearTimeout(t);
-  }, [q, category, industry, brand, pathname, router]);
+  }, [q, category, industry, pathname, router]);
 
   const activeIndustry = industryBySlug(industry);
   const searched = useMemo(() => items.filter((i) => matchesQuery(i, q)), [items, q]);
-  const byBrand = useMemo(() => (brand ? searched.filter((i) => i.manufacturerSlug === brand) : searched), [searched, brand]);
   const byIndustry = useMemo(
-    () => (activeIndustry ? byBrand.filter((i) => inIndustry(i, activeIndustry)) : byBrand),
-    [byBrand, activeIndustry],
+    () => (activeIndustry ? searched.filter((i) => inIndustry(i, activeIndustry)) : searched),
+    [searched, activeIndustry],
   );
-  const brandCounts = useMemo(() => {
-    const m = new Map<string, number>();
-    searched.forEach((i) => i.manufacturerSlug && m.set(i.manufacturerSlug, (m.get(i.manufacturerSlug) || 0) + 1));
-    return m;
-  }, [searched]);
-  const brandOptions = MANUFACTURERS.filter((m) => brandCounts.has(m.slug));
   const results = category ? byIndustry.filter((i) => i.categorySlug === category) : byIndustry;
 
   const activeFilters = [
     category && { key: "category", label: categories.find((c) => c.slug === category)?.name || category, clear: () => setCategory("") },
-    brand && { key: "brand", label: MANUFACTURERS.find((m) => m.slug === brand)?.name || brand, clear: () => setBrand("") },
     activeIndustry && { key: "industry", label: `Used in ${activeIndustry.name.toLowerCase()}`, clear: () => setIndustry("") },
   ].filter(Boolean) as { key: string; label: string; clear: () => void }[];
 
@@ -70,7 +59,6 @@ export default function AllEquipment({ items, categories, industries, initial }:
     setQ("");
     setCategory("");
     setIndustry("");
-    setBrand("");
   };
 
   // Rendered twice (desktop sidebar, phone disclosure). Each copy needs its own radio group
@@ -100,28 +88,6 @@ export default function AllEquipment({ items, categories, industries, initial }:
           })}
         </ul>
       </fieldset>
-      {brandOptions.length > 0 && (
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold text-foreground">Manufacturer</legend>
-          <ul className="flex flex-col">
-            {[{ slug: "", name: "All manufacturers" }, ...brandOptions.map((m) => ({ slug: m.slug, name: m.name }))].map((m) => (
-              <li key={m.slug || "all"}>
-                <label className="flex min-h-[40px] cursor-pointer items-center gap-3 rounded-md px-2 text-[15px] hover:bg-surface has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
-                  <input
-                    type="radio"
-                    name={`${scope}-brand`}
-                    value={m.slug}
-                    checked={brand === m.slug}
-                    onChange={() => setBrand(m.slug)}
-                    className="h-4 w-4 accent-[hsl(var(--primary))]"
-                  />
-                  <span className={cn("flex-1", brand === m.slug ? "font-semibold text-foreground" : "text-foreground/90")}>{m.name}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </fieldset>
-      )}
       {industries.length > 0 && (
         <fieldset>
           <legend className="mb-2 text-sm font-semibold text-foreground">Industry</legend>
@@ -160,7 +126,7 @@ export default function AllEquipment({ items, categories, industries, initial }:
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Product, model, manufacturer or application"
+          placeholder="Product, model or application"
           autoComplete="off"
           className="h-12 w-full rounded-md border border-input bg-background pl-10 pr-11 text-[15px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:border-ring [&::-webkit-search-cancel-button]:hidden"
         />
@@ -233,7 +199,7 @@ export default function AllEquipment({ items, categories, industries, initial }:
           {results.length === 0 ? (
             <div className="mt-6 rounded-lg border border-dashed border-border bg-surface px-6 py-10 text-center">
               <p className="font-medium text-foreground">No equipment matches these filters.</p>
-              <p className="mt-1 text-sm text-muted-foreground">Try a product name, a model number such as TKB-3000, or a manufacturer name.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Try a product name, or a model number such as TKB-3000.</p>
               <button type="button" onClick={clearAll} className="btn-outline mt-5 h-11 px-5 text-sm">
                 Clear search and filters
               </button>

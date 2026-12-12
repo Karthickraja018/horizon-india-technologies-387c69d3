@@ -8,7 +8,7 @@ export default function CatalogueSearch({
   defaultValue = "",
   id = "catalogue-search",
   label = "Search equipment",
-  placeholder = "Product, model, manufacturer or application",
+  placeholder = "Product, model or application",
   className,
 }: {
   defaultValue?: string;

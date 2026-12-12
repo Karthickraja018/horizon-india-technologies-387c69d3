@@ -7,8 +7,6 @@ export interface FeaturedSlide {
   id: string;
   title: string;
   blurb: string;
-  /** Manufacturer slug (lib/manufacturers) when the slide is a specific brand's product. */
-  manufacturer?: string;
   /** One or two photos shown side by side. */
   images: { src: string; alt: string; width: number; height: number }[];
   /** Catalogue search term for "View range". */
@@ -32,10 +30,9 @@ export const FEATURED_SLIDES: FeaturedSlide[] = [
   },
   {
     id: "king",
-    title: "KING Portable Hardness Tester",
+    title: "Portable Brinell Hardness Tester",
     blurb: "Take the test to the part: large castings, forgings and on-site checks.",
-    manufacturer: "king",
-    images: [{ src: "/images/featured/king-portable-hardness-tester.png", alt: "KING portable hardness tester", width: 236, height: 236 }],
+    images: [{ src: "/images/featured/king-portable-hardness-tester.png", alt: "Portable Brinell hardness tester", width: 236, height: 236 }],
     search: "portable hardness",
   },
   {
@@ -62,7 +59,6 @@ export const FEATURED_SLIDES: FeaturedSlide[] = [
     id: "cilika",
     title: "CILIKA Digital Microscopes",
     blurb: "Screen-based digital microscopes for labs and classrooms.",
-    manufacturer: "medprime",
     images: [
       { src: "/images/featured/cilika-microscope.png", alt: "CILIKA digital microscope", width: 86, height: 142 },
       { src: "/images/featured/cilika-stereo-microscope.png", alt: "CILIKA digital stereo microscope", width: 106, height: 141 },

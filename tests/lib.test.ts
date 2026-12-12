@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   builtInVariantRows,
-  canonicalBrand,
   canonicalSpec,
   familyKeySpecs,
   isMisalignedRow,
@@ -13,7 +12,7 @@ import {
   unconfirmedLabels,
 } from "@/lib/specs";
 import { isAccessoryListing, tally } from "@/lib/counts";
-import { MANUFACTURERS, manufacturerForBrand } from "@/lib/manufacturers";
+import { MANUFACTURERS } from "@/lib/manufacturers";
 import { formatLeadMessage, isValidPhone, validateEnquiry } from "@/lib/enquiry";
 import { matchesQuery, type CatalogueItem } from "@/lib/catalogue";
 import { INDUSTRIES, inIndustry } from "@/lib/industries";
@@ -87,11 +86,6 @@ describe("model overrides", () => {
     ]);
     expect(keySpecs(rows, 2).map((r) => r.id)).toEqual(["capacity", "accuracy"]);
   });
-
-  it("normalises brand spellings for display", () => {
-    expect(canonicalBrand("Fine Manufacturing Industries")).toBe("FMI");
-    expect(canonicalBrand("Medprime")).toBe("Medprime");
-  });
 });
 
 describe("enquiry validation", () => {
@@ -137,16 +131,15 @@ describe("catalogue search", () => {
     categorySlug: "hardness-testing",
     categoryName: "Hardness Testing",
     subCategory: "Brinell Hardness Testers",
-    brand: "FMI",
     models: ["TKB-3000"],
-    manufacturerSlug: "fmi",
+    types: [{ name: "Optical Brinell Tester", href: "/products/hardness-testing/brinell#optical" }],
     standards: ["ASTM E10", "IS 2281"],
     applications: ["Foundries", "Forging units"],
     isAccessory: false,
     isFeatured: true,
   };
 
-  it.each(["brinell", "TKB3000", "tkb-3000", "fmi", "astm e10", "foundries", "hardness brinell"])("matches %s", (q) => {
+  it.each(["brinell", "TKB3000", "tkb-3000", "astm e10", "foundries", "hardness brinell", "optical"])("matches %s", (q) => {
     expect(matchesQuery(item, q)).toBe(true);
   });
 
@@ -279,24 +272,6 @@ describe("misaligned spec rows", () => {
 });
 
 describe("manufacturers", () => {
-  it.each([
-    ["FMI", "fmi"],
-    ["Fine Manufacturing Industries", "fmi"],
-    ["KING Tester CORP", "king"],
-    ["dmq", "demeq"],
-    ["Medprime", "medprime"],
-    ["TRUEMET", "truemet"],
-    ["Dynascan", "dynascan"],
-    ["Caltech", "caltech"],
-  ])("maps CMS brand %s to %s", (brand, slug) => {
-    expect(manufacturerForBrand(brand)?.slug).toBe(slug);
-  });
-
-  it("does not match unrelated brands", () => {
-    expect(manufacturerForBrand("Kingfisher Labs")).toBeUndefined();
-    expect(manufacturerForBrand("")).toBeUndefined();
-  });
-
   it("has unique slugs", () => {
     const slugs = MANUFACTURERS.map((m) => m.slug);
     expect(new Set(slugs).size).toBe(slugs.length);

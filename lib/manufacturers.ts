@@ -118,13 +118,3 @@ export const MANUFACTURERS: Manufacturer[] = [
     match: ["caltech"],
   },
 ];
-
-export const manufacturerBySlug = (slug: string) => MANUFACTURERS.find((m) => m.slug === slug);
-
-/** The manufacturer a CMS `brand` value belongs to ("KING Tester CORP" -> KING), if listed. */
-export function manufacturerForBrand(brand?: string | null): Manufacturer | undefined {
-  const b = (brand || "").toLowerCase().trim();
-  if (!b) return undefined;
-  const words = b.split(/[^a-z0-9]+/).filter(Boolean);
-  return MANUFACTURERS.find((m) => m.match.some((frag) => b === frag || words.includes(frag)));
-}

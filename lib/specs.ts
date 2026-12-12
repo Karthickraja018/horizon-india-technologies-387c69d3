@@ -66,7 +66,10 @@ function sentenceCase(label: string): string {
       if (i === 0) return w.charAt(0).toUpperCase() + w.slice(1);
       const upper = (w.match(/[A-Z]/g) || []).length;
       const hasDigit = /\d/.test(w);
-      if (upper >= 2 || hasDigit) return w;
+      // Test methods are people's names.
+      if (upper >= 2 || hasDigit || /^(brinell|charpy|izod|knoop|leeb|rockwell|vickers)$/i.test(w)) {
+        return upper >= 1 || hasDigit ? w : w.charAt(0).toUpperCase() + w.slice(1);
+      }
       return w.toLowerCase();
     })
     .join(" ");
@@ -224,20 +227,6 @@ export function keySpecs(rows: SpecRow[], limit = 4): SpecRow[] {
     if (picked.length >= limit) break;
   }
   return picked;
-}
-
-/** Same brand written several ways in the CMS. Display only; the CMS value is untouched. */
-const BRAND_ALIASES: Record<string, string> = {
-  fine: "FMI",
-  "fine manufacturing": "FMI",
-  "fine manufacturing industries": "FMI",
-  fmi: "FMI",
-};
-
-export function canonicalBrand(brand?: string | null): string {
-  const b = (brand || "").trim();
-  if (!b) return "";
-  return BRAND_ALIASES[b.toLowerCase()] ?? b;
 }
 
 /**

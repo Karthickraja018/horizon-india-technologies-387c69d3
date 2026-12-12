@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getProducts } from "@/lib/api";
 import { absoluteUrl } from "@/lib/site";
-import { MANUFACTURERS } from "@/lib/manufacturers";
+import { buildRanges } from "@/lib/ranges";
 
 export const revalidate = 3600;
 
@@ -12,8 +12,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1, lastModified: latest },
     { url: absoluteUrl("/products"), changeFrequency: "weekly", priority: 0.9, lastModified: latest },
-    { url: absoluteUrl("/manufacturers"), changeFrequency: "monthly", priority: 0.8 },
-    ...MANUFACTURERS.map((m) => ({ url: absoluteUrl(`/manufacturers/${m.slug}`), changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: absoluteUrl("/services"), changeFrequency: "monthly", priority: 0.7 },
     { url: absoluteUrl("/services/calibration-services-chennai"), changeFrequency: "monthly", priority: 0.7 },
     { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.5 },
@@ -31,15 +29,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .reduce<string | undefined>((max, p) => (p.updatedAt && (!max || p.updatedAt > max) ? p.updatedAt : max), undefined),
   }));
 
-  // Model pages (?variant=) canonicalise to the family page, so only families are listed.
-  const productRoutes: MetadataRoute.Sitemap = products
-    .filter((p) => p.categorySlug)
-    .map((p) => ({
-      url: absoluteUrl(`/products/${p.categorySlug}/${p.slug}`),
-      changeFrequency: "monthly",
-      priority: p.isAccessory ? 0.5 : 0.7,
-      lastModified: p.updatedAt,
-    }));
+  // One page per product range; its variants are blocks on that page.
+  const productRoutes: MetadataRoute.Sitemap = buildRanges(products).map((r) => ({
+    url: absoluteUrl(r.href),
+    changeFrequency: "monthly",
+    priority: r.products.every((p) => p.isAccessory) ? 0.5 : 0.7,
+  }));
 
   return [...staticRoutes, ...categoryRoutes, ...productRoutes];
 }

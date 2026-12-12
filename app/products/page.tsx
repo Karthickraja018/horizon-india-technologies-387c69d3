@@ -6,21 +6,20 @@ import CatalogueSearch from "@/components/products/CatalogueSearch";
 import AllEquipment from "@/components/products/AllEquipment";
 import JsonLd from "@/components/common/JsonLd";
 import { getCategories, getProducts } from "@/lib/api";
-import { catalogueStats, sortCatalogue, toCatalogueItem } from "@/lib/catalogue";
+import { catalogueStats, toRangeItems } from "@/lib/catalogue";
 import { industriesWithCounts } from "@/lib/industries";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
-import { cn } from "@/lib/utils";
-import { MANUFACTURERS } from "@/lib/manufacturers";
+import { cn, toSlug } from "@/lib/utils";
 
-type SearchParams = { view?: string; q?: string; category?: string; industry?: string; brand?: string };
+type SearchParams = { view?: string; q?: string; category?: string; industry?: string };
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }) {
-  const filtered = Boolean(searchParams.q || searchParams.category || searchParams.industry || searchParams.brand);
+  const filtered = Boolean(searchParams.q || searchParams.category || searchParams.industry);
   return pageMetadata({
     title: searchParams.view === "all" ? "All Testing Equipment" : "Testing Equipment Catalogue",
     description:
-      "Hardness testers, universal testing machines, impact testers, microscopes, digital microscopes and profile projectors. Search by product, model, manufacturer or application.",
+      "Hardness testers, universal testing machines, impact testers, microscopes, digital microscopes and profile projectors. Search by product, model or application.",
     // Filtered and searched listings point search engines at the plain catalogue.
     path: "/products",
     noIndex: filtered,
@@ -29,9 +28,9 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
-  const items = sortCatalogue(products.filter((p) => p.categorySlug).map(toCatalogueItem));
+  const items = toRangeItems(products);
   const stats = catalogueStats(products, categories);
-  const showAll = searchParams.view === "all" || Boolean(searchParams.q || searchParams.category || searchParams.industry || searchParams.brand);
+  const showAll = searchParams.view === "all" || Boolean(searchParams.q || searchParams.category || searchParams.industry);
 
   const listStructured = {
     "@context": "https://schema.org",
@@ -55,7 +54,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         title="Testing and inspection equipment"
         lead={
           categories.length > 0
-            ? "Browse by category, or search by product, model or manufacturer."
+            ? "Browse by category, or search by product or model."
             : undefined
         }
       >
@@ -94,7 +93,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           items={items}
           categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
           industries={industriesWithCounts(items).map(({ slug, name, count }) => ({ slug, name, count }))}
-          initial={{ q: searchParams.q || "", category: searchParams.category || "", industry: searchParams.industry || "", brand: searchParams.brand || "" }}
+          initial={{ q: searchParams.q || "", category: searchParams.category || "", industry: searchParams.industry || "" }}
         />
       ) : (
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -119,12 +118,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                     </h2>
                     {cat.description && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted-foreground">{cat.description}</p>}
 
-                    {subs.length > 1 && (
+                    {subs.length > 0 && (
                       <ul className="relative z-10 mt-4 flex flex-wrap gap-2" aria-label={`${cat.name} product types`}>
                         {subs.map((s) => (
                           <li key={s.name}>
                             <Link
-                              href={`/products/${cat.slug}?type=${encodeURIComponent(s.name)}`}
+                              href={`/products/${cat.slug}/${toSlug(s.name)}`}
                               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm text-foreground hover:border-primary/40"
                             >
                               {s.name}

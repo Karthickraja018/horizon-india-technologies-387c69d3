@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     q: "Can you confirm that a machine meets the standard I test to?",
-    a: "Yes. Tell us the standard (for example ASTM E10 or IS 1500 for Brinell testing) and we will confirm it against the manufacturer's documentation and state it in your quotation.",
+    a: "Yes. Tell us the standard (for example ASTM E10 or IS 1500 for Brinell testing) and we will confirm it against the product documentation and state it in your quotation.",
   },
   {
     q: "Do you supply equipment outside Tamil Nadu?",
@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: "How often should testing equipment be calibrated?",
-    a: "The interval is set by your quality system, the equipment manufacturer and how heavily the instrument is used; many laboratories calibrate annually and check daily with reference test blocks. We can schedule calibration so certificates are in place before your audits.",
+    a: "The interval is set by your quality system, the type of instrument and how heavily the instrument is used; many laboratories calibrate annually and check daily with reference test blocks. We can schedule calibration so certificates are in place before your audits.",
   },
   {
     q: "Can I see a demonstration before buying?",

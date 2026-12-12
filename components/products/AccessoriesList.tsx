@@ -41,7 +41,7 @@ function Group({ title, items, icon }: { title: string; items: Accessory[]; icon
   );
 }
 
-export default function AccessoriesList({ accessories }: { accessories: Accessory[] }) {
+export default function AccessoriesList({ accessories, hideHeading }: { accessories: Accessory[]; hideHeading?: boolean }) {
   if (!accessories || accessories.length === 0) return null;
 
   const standard = accessories.filter((a) => a.category === "standard");
@@ -49,7 +49,7 @@ export default function AccessoriesList({ accessories }: { accessories: Accessor
 
   return (
     <div>
-      <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground mb-6 md:mb-8">Accessories</h2>
+      {!hideHeading && <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground mb-6 md:mb-8">Accessories</h2>}
       <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
         {standard.length > 0 && <Group title="Included as standard" items={standard} icon="included" />}
         {optional.length > 0 && <Group title="Optional add-ons" items={optional} icon="optional" />}

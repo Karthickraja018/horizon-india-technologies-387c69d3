@@ -12,7 +12,7 @@ import type { ProductImage } from "@/types";
  * Main photo with thumbnails (when there is more than one image) and a full-size view.
  * In the full-size view, clicking or pressing Enter on the photo toggles 2x zoom at that point.
  */
-export default function ProductGallery({ images, title }: { images: ProductImage[]; title: string }) {
+export default function ProductGallery({ images, title, priority }: { images: ProductImage[]; title: string; priority?: boolean }) {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
@@ -36,7 +36,7 @@ export default function ProductGallery({ images, title }: { images: ProductImage
           sizes="(max-width: 1024px) 100vw, 640px"
           className="aspect-[4/3] rounded-lg border border-border"
           inset="md"
-          priority
+          priority={priority}
         />
         {current && (
           <button

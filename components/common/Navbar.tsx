@@ -8,14 +8,13 @@ import BrandLogo from "@/components/common/BrandLogo";
 import { useQuoteModal } from "@/providers/QuoteModalContext";
 import { useQuoteBasket } from "@/providers/QuoteBasketContext";
 import { CONTACT } from "@/lib/site";
-import { cn } from "@/lib/utils";
 import type { Category } from "@/types";
+import { cn, toSlug } from "@/lib/utils";
 
 /** Keep in sync with sticky offsets (`top-[72px]`, `scroll-mt-*`) used by page sub-navigation. */
 export const HEADER_HEIGHT = 72;
 
 const LINKS: { href: string; label: string; wideOnly?: boolean }[] = [
-  { href: "/manufacturers", label: "Manufacturers" },
   { href: "/services", label: "Services" },
   { href: "/services/calibration-services-chennai", label: "Calibration", wideOnly: true },
   { href: "/about", label: "About" },
@@ -24,6 +23,29 @@ const LINKS: { href: string; label: string; wideOnly?: boolean }[] = [
 
 /** Everything reachable from the phone menu, in reading order (Calibration is hidden from the desktop bar on narrow screens). */
 const MOBILE_LINKS = [...LINKS.map(({ href, label }) => ({ href, label })), { href: "/faq", label: "FAQ" }];
+
+/** The pages of one group in the product menus. */
+const pagesOf = (c: Category) => (c.subCategories || []).map((s) => ({ name: s.name, href: `/products/${c.slug}/${toSlug(s.name)}` }));
+
+/** A group in the desktop menu: its name, then its pages. */
+function MenuGroup({ category }: { category: Category }) {
+  return (
+    <div>
+      <Link href={`/products/${category.slug}`} className="block rounded-md px-3 py-1.5 text-[15px] font-bold text-primary hover:bg-surface">
+        {category.name}
+      </Link>
+      <ul>
+        {pagesOf(category).map((page) => (
+          <li key={page.href}>
+            <Link href={page.href} className="block rounded-md px-3 py-1.5 text-sm text-foreground hover:bg-surface hover:text-accent">
+              {page.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function Navbar({ categories = [] }: { categories?: Category[] }) {
   const pathname = usePathname() || "/";
@@ -119,20 +141,17 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
                 <div
                   id="products-menu"
                   hidden={!productsOpen}
-                  className="absolute left-0 top-[calc(100%+15px)] w-[34rem] rounded-b-lg border border-t-0 border-border bg-background p-3 shadow-[0_16px_32px_-12px_rgba(12,25,43,0.18)]"
+                  className="absolute left-0 top-[calc(100%+15px)] max-h-[calc(100dvh-112px)] w-[36rem] overflow-y-auto rounded-b-lg border border-t-0 border-border bg-background p-3 shadow-[0_16px_32px_-12px_rgba(12,25,43,0.18)]"
                 >
-                  <ul className="grid grid-cols-2 gap-1">
-                    {categories.map((c) => (
-                      <li key={c.slug}>
-                        <Link
-                          href={`/products/${c.slug}`}
-                          className="flex flex-col rounded-md px-3 py-2.5 hover:bg-surface"
-                        >
-                          <span className="text-[15px] font-semibold text-foreground">{c.name}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  {/* The largest group has its own column; the others share the second. */}
+                  <div className="grid grid-cols-2 gap-x-3">
+                    {categories[0] && <MenuGroup category={categories[0]} />}
+                    <div className="flex flex-col gap-3">
+                      {categories.slice(1).map((c) => (
+                        <MenuGroup key={c.slug} category={c} />
+                      ))}
+                    </div>
+                  </div>
                   <div className="mt-2 flex items-center justify-between border-t border-border px-3 pt-3">
                     <Link href="/products" className="text-sm font-semibold text-accent hover:text-accent-hover hover:underline underline-offset-2">
                       Browse all categories
@@ -207,13 +226,25 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
       >
         <nav aria-label="Main" className="mx-auto w-full max-w-[1320px] flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-5 sm:px-6">
           <p className="px-1 pb-2 text-sm font-semibold text-muted-foreground">Equipment</p>
-          <ul className="grid gap-x-8 border-b border-border pb-3 sm:grid-cols-2">
+          <ul className="border-b border-border pb-3">
             {categories.map((c) => (
-              <li key={c.slug} className="border-b border-border/70 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0">
-                <Link href={`/products/${c.slug}`} className="group flex min-h-[52px] items-center justify-between gap-3 px-1 text-[17px] text-foreground">
-                  {c.name}
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-active:translate-x-0.5" aria-hidden />
-                </Link>
+              <li key={c.slug} className="border-b border-border/70">
+                <details className="group">
+                  <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-1 text-[17px] text-foreground [&::-webkit-details-marker]:hidden">
+                    {c.name}
+                    <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+                  </summary>
+                  <ul className="pb-2 pl-3">
+                    {[...pagesOf(c), { name: `All ${c.name}`, href: `/products/${c.slug}` }].map((page) => (
+                      <li key={page.href}>
+                        <Link href={page.href} className="flex min-h-[44px] items-center justify-between gap-3 px-1 text-base text-foreground">
+                          {page.name}
+                          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               </li>
             ))}
             <li>

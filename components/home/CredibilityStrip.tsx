@@ -1,5 +1,4 @@
 import { Handshake, MapPin, ShieldCheck, Wrench } from "lucide-react";
-import { MANUFACTURERS } from "@/lib/manufacturers";
 
 /**
  * Compact static facts about how we work. Every item is a service the business offers or a
@@ -7,7 +6,7 @@ import { MANUFACTURERS } from "@/lib/manufacturers";
  */
 export default function CredibilityStrip() {
   const items = [
-    { icon: Handshake, title: "One local contact", body: `Equipment from ${MANUFACTURERS.length} manufacturers, quoted by us` },
+    { icon: Handshake, title: "One local contact", body: "Testing equipment, quoted and supported by us" },
     { icon: Wrench, title: "Installation & training", body: "Commissioned at your facility" },
     { icon: ShieldCheck, title: "Calibration & service", body: "Maintenance contracts and repairs" },
     { icon: MapPin, title: "Karur & Coimbatore", body: "Serving industry across Tamil Nadu" },

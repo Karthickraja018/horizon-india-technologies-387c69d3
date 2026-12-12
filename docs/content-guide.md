@@ -34,15 +34,31 @@ regenerate. Do not edit the JSON by hand unless it is a one-word fix.
 `npm test` fails if a product has no photo, a photo file is missing, or two products would share a
 web address, so a broken catalogue is caught before it is published.
 
+### Product ranges and their variants
+
+`lib/grouping.ts` lists the groups, their pages and which products are on each page, in order. Each
+page (`/products/<group>/<page>`) shows its products as variants, with photo, technical table,
+features and brochure. To move a product, move its name in that file. A new product must be added
+there too, or the build stops and names it. A product's old address redirects to its place on its
+page.
+
+### Brochures
+
+A PDF brochure is generated for every range and every product when the site is built, from the same
+data as the pages. To offer a supplied brochure instead, save it as
+`public/brochures/<name>.pdf`, using the file name of the generated one (for example
+`vickers-hardness-tester.pdf`). Check that it does not name a manufacturer.
+
 ### Good to know
 
-- A product's web address comes from its name (`Brinell Hardness Testing Machine` becomes
-  `/products/hardness-testing/brinell-hardness-testing-machine`). Renaming a product changes its
-  address; add a redirect in `next.config.mjs` if the old one has been shared or indexed.
+- A product's anchor on its range page comes from its name (`Brinell Hardness Testing Machine` becomes
+  `.../brinell-hardness-testers#brinell-hardness-testing-machine`), and a range's address from its
+  page name in `lib/grouping.ts`. Renaming either changes the address; add a redirect in `next.config.mjs` if the old one has been shared or indexed.
 - Photos: one per product, ideally JPG or PNG on a plain background, at least 800 px wide. The
   current photos are small (about 40 KB each), so larger ones will look sharper.
-- The brand column decides which manufacturer page a product appears on (see
-  `manufacturerForBrand` in `lib/manufacturers.ts`).
+- Manufacturer names appear only in the home page's manufacturer section (`lib/manufacturers.ts`).
+  `lib/unbranded.ts` removes them from catalogue text as it loads; add a rule there if a new sheet row
+  names a maker in a new way.
 
 ## Enquiries: email and a Google Sheet
 

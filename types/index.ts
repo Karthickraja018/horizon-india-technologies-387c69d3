@@ -26,7 +26,6 @@ export interface Product {
   gallery: ProductImage[];
   description: string;
   shortDescription?: string;
-  brand?: string;
   series?: string;
   isFeatured?: boolean;
   /** Listing of accessories rather than an instrument (sub-category or name says so). */

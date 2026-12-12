@@ -24,7 +24,6 @@ describe("static catalogue", () => {
   it("attaches models to their family and accessories to models or families", async () => {
     const brinell = await getProductBySlug("brinell-hardness-testing-machine");
     expect(brinell?.variants.length).toBeGreaterThan(0);
-    expect(brinell?.brand).toBe("FMI");
     expect(brinell?.accessories.length + brinell!.variants.reduce((n, v) => n + v.accessories.length, 0)).toBeGreaterThan(0);
   });
 
@@ -34,7 +33,7 @@ describe("static catalogue", () => {
 
   it("lists categories with counts and a picture", async () => {
     const categories = await getCategories();
-    expect(categories.length).toBe(7);
+    expect(categories.length).toBe(4);
     for (const c of categories) {
       expect(c.instrumentCount).toBeGreaterThan(0);
       expect(c.image, `${c.name} has no picture`).toBeTruthy();

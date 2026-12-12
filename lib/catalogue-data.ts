@@ -1,4 +1,6 @@
 import raw from "@/content/catalogue.json";
+import { unbranded } from "@/lib/unbranded";
+import { GROUPS } from "@/lib/grouping";
 import type { PayloadCategory, PayloadProduct } from "@/types/payload";
 
 /**
@@ -8,18 +10,9 @@ import type { PayloadCategory, PayloadProduct } from "@/types/payload";
  * comes from. Everything is computed once per server process.
  */
 
-interface RawCategory {
-  key: string;
-  name: string;
-  description?: string;
-  icon?: string;
-  sortOrder?: number;
-}
 interface RawProduct {
   name: string;
-  category: string;
   subCategory?: string;
-  brand?: string;
   series?: string;
   modelCode?: string;
   isFeatured?: boolean;
@@ -56,8 +49,7 @@ interface RawAccessory {
   variants?: { product: string; modelName: string }[];
 }
 
-const data = raw as unknown as {
-  categories: RawCategory[];
+const data = unbranded(raw, ["brand", "heroImage"]) as unknown as {
   products: RawProduct[];
   variants: RawVariant[];
   accessories: RawAccessory[];
@@ -72,19 +64,24 @@ export const slugify = (s: string) =>
 const photo = (file: string | undefined, alt: string) => (file ? { url: `/images/products/${file}`, alt } : null);
 
 function build() {
-  const categories: PayloadCategory[] = data.categories.map((c, i) => ({
+  const categories: PayloadCategory[] = GROUPS.map((g, i) => ({
     id: i + 1,
-    name: c.name,
-    slug: slugify(c.name),
-    description: c.description || "",
-    icon: c.icon || "Package",
+    name: g.name,
+    slug: slugify(g.name),
+    description: g.description,
+    icon: g.icon,
     status: "active",
-    sortOrder: c.sortOrder ?? i + 1,
+    sortOrder: i + 1,
     heroImage: null,
     updatedAt: "",
     createdAt: "",
   }));
-  const categoryByKey = new Map(data.categories.map((c, i) => [c.key, categories[i]]));
+  // Where lib/grouping.ts puts each product, and in what order.
+  const places = new Map(
+    GROUPS.flatMap((g, i) => g.pages.flatMap((page) => page.products.map((name) => ({ name, category: categories[i], page: page.name })))).map(
+      (place, order) => [place.name, { ...place, order }],
+    ),
+  );
 
   const accessoryRow = (a: RawAccessory, id: number) => ({
     id,
@@ -95,8 +92,9 @@ function build() {
   const accessories = data.accessories.map((a, i) => ({ raw: a, row: accessoryRow(a, i + 1) }));
 
   const products: PayloadProduct[] = data.products.map((p, i) => {
-    const category = categoryByKey.get(p.category);
-    if (!category) throw new Error(`catalogue.json: product "${p.name}" has unknown category "${p.category}"`);
+    const place = places.get(p.name);
+    if (!place) throw new Error(`lib/grouping.ts: product "${p.name}" is not listed on any page`);
+    const { category } = place;
 
     const variants = data.variants
       .filter((v) => v.product === p.name)
@@ -131,13 +129,14 @@ function build() {
       id: i + 1,
       name: p.name,
       category,
-      subCategory: p.subCategory,
+      subCategory: place.page,
+      // The spreadsheet's own type, which marks accessory listings.
+      sheetType: p.subCategory,
       modelCode: p.modelCode,
       slug: slugify(p.name),
       heroImage: heroImage as never,
       shortDescription: p.shortDescription,
       description: p.description,
-      brand: p.brand,
       series: p.series,
       applications: (p.applications || []).join("\n"),
       keyFeatures: (p.keyFeatures || []).map((feature) => ({ feature })),
@@ -167,7 +166,7 @@ function build() {
     seen.add(p.slug);
   }
 
-  products.sort((a, b) => a.name.localeCompare(b.name));
+  products.sort((a, b) => places.get(a.name)!.order - places.get(b.name)!.order);
   return { categories, products };
 }
 

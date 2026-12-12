@@ -2,6 +2,31 @@
 const nextConfig = {
   async redirects() {
     return [
+      // Manufacturer pages were removed; the home page keeps the manufacturer section.
+      { source: '/manufacturers/:path*', destination: '/', permanent: false },
+      // Categories and pages from before the regrouping (lib/grouping.ts).
+      ...[
+        ['hardness-testing', 'testing-machines'],
+        ['material-testing', 'testing-machines'],
+        ['universal-testing-machines', 'testing-machines/universal-testing-machines'],
+        ['impact-testing', 'testing-machines/impact-testing-machines'],
+        ['profile-projectors', 'testing-machines/profile-projectors'],
+        ['microscopes', 'metallurgical-products'],
+      ].map(([from, to]) => ({ source: `/products/${from}`, destination: `/products/${to}`, permanent: true })),
+      ...[
+        ['utm-accessories', 'testing-machines/universal-testing-machines'],
+        ['notch-broaching-machines', 'testing-machines/impact-testing-machines'],
+        ['impact-testing-accessories', 'testing-machines/impact-testing-machines'],
+        ['portable-hardness-testers', 'ndt-products/leeb-portable-hardness-testers'],
+        ['stereo-zoom-microscopes', 'metallurgical-products/stereo-microscopes'],
+        ['microscope-accessories', 'metallurgical-products/stereo-microscopes'],
+      ].map(([from, to]) => ({ source: `/products/:category/${from}`, destination: `/products/${to}`, permanent: true })),
+      // Renamed to leave the manufacturer's name out.
+      {
+        source: '/products/:category/king-portable-brinell-hardness-tester',
+        destination: '/products/:category/portable-brinell-hardness-tester',
+        permanent: true,
+      },
       {
         source: '/products/:category/trs',
         destination: '/products/:category/rockwell-hardness-testers?variant=trs',

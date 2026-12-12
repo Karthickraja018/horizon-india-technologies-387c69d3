@@ -1,6 +1,6 @@
 import type { PayloadProduct, PayloadCategory } from "@/types/payload";
 import type { Product, Category, ProductVariant, ProductImage, Accessory } from "@/types";
-import { builtInVariantRows, canonicalBrand, markVariation, mergeSpecs, normaliseSpecRows, unconfirmedLabels } from "@/lib/specs";
+import { builtInVariantRows, markVariation, mergeSpecs, normaliseSpecRows, unconfirmedLabels } from "@/lib/specs";
 import { isAccessoryListing, tally, type CatalogueTally } from "@/lib/counts";
 import { catalogueData } from "@/lib/catalogue-data";
 
@@ -126,11 +126,10 @@ export function mapProduct(p: PayloadProduct): Product {
     imageAlt: hero?.alt,
     gallery,
     shortDescription: p.shortDescription || "",
-    brand: canonicalBrand(p.brand),
     series: p.series || "",
     description: p.description || "",
     isFeatured: !!(p as any).isFeatured,
-    isAccessory: isAccessoryListing(p.name, p.subCategory),
+    isAccessory: isAccessoryListing(p.name, p.sheetType),
     features: textList(p.keyFeatures, "feature"),
     specs: mergeSpecs(familySpecs, [], { modelName: p.modelCode || undefined, hasModelSelector }),
     unconfirmed: familyUnconfirmed.filter((l) => !familySpecs.some((r) => r.label === l)),
@@ -161,9 +160,9 @@ export async function getCategories(): Promise<Category[]> {
   for (const p of products) {
     const catId = isObject(p.category) ? p.category.id : p.category;
     if (catId == null) continue;
-    const isAccessory = isAccessoryListing(p.name || "", p.subCategory);
+    const isAccessory = isAccessoryListing(p.name || "", p.sheetType);
     (members[catId] ||= []).push({ isAccessory, variantCount: Array.isArray(p.variants) ? p.variants.length : 0 });
-    if (p.subCategory && !isAccessory) {
+    if (p.subCategory) {
       subs[catId] ||= {};
       subs[catId][p.subCategory] = (subs[catId][p.subCategory] || 0) + 1;
     }
@@ -176,9 +175,8 @@ export async function getCategories(): Promise<Category[]> {
       mapCategory(
         c,
         tally(members[c.id] || []),
-        Object.entries(subs[c.id] || {})
-          .map(([name, count]) => ({ name, count }))
-          .sort((x, y) => y.count - x.count || x.name.localeCompare(y.name)),
+        // In the order of lib/grouping.ts.
+        Object.entries(subs[c.id] || {}).map(([name, count]) => ({ name, count })),
       ),
     );
 }

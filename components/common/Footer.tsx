@@ -94,7 +94,6 @@ export default function Footer({
           <Column
             title="Company"
             links={[
-              { href: "/manufacturers", label: "Manufacturers" },
               { href: "/services", label: "Services" },
               { href: "/about", label: "About us" },
               { href: "/contact", label: "Contact" },

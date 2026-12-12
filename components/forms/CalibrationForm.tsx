@@ -64,7 +64,7 @@ export default function CalibrationForm({ equipmentTypes }: { equipmentTypes: st
           ))}
           <option value="Other (see notes)">Other (describe in notes)</option>
         </SelectField>
-        <TextField label="Make and model" value={equipment.make} onChange={setEq("make")} placeholder="e.g. FMI TKB-3000" />
+        <TextField label="Make and model" value={equipment.make} onChange={setEq("make")} placeholder="e.g. TKB-3000" />
         <TextField label="Serial number" value={equipment.serialNumber} onChange={setEq("serialNumber")} />
         <TextField
           label="Number of instruments"

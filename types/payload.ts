@@ -27,6 +27,8 @@ export interface PayloadCategory {
 
 export interface PayloadProduct {
   id: number;
+  /** Product type as typed in the spreadsheet. */
+  sheetType?: string | null;
   name: string;
   category: number | PayloadCategory;
   subCategory?: string | null;

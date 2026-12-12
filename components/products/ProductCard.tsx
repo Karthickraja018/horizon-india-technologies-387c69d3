@@ -8,17 +8,20 @@ interface ProductCardProps {
   /** Show the category above the name (useful in mixed listings). */
   showCategory?: boolean;
   headingLevel?: "h2" | "h3";
+  /** List the range's variants under its name. */
+  showTypes?: boolean;
   priority?: boolean;
 }
 
 /**
- * One product family: photo, name and a quote button. No specifications on
- * purpose: buyers pick the range here and get figures from the product page or the quotation.
- * The whole card links to the product page; the quote button sits above the stretched link.
+ * One product range: photo, name, optionally its variants, and a quote button. No specifications
+ * on purpose: they are on the range page. The whole card links to that page; the variant links and
+ * quote button sit above the stretched link.
  */
-export default function ProductCard({ item, showCategory, headingLevel = "h3", priority }: ProductCardProps) {
+export default function ProductCard({ item, showCategory, headingLevel = "h3", showTypes, priority }: ProductCardProps) {
   const Heading = headingLevel;
-  const eyebrow = showCategory ? item.categoryName : item.subCategory;
+  const count = item.types.length > 1 ? `${item.types.length} types` : "";
+  const eyebrow = showCategory ? item.categoryName : count;
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-card transition-[border-color,box-shadow] duration-150 hover:border-primary/35 hover:shadow-card-hover">
@@ -41,6 +44,18 @@ export default function ProductCard({ item, showCategory, headingLevel = "h3", p
             {item.name}
           </Link>
         </Heading>
+
+        {showTypes && item.types.length > 1 && (
+          <ul className="relative z-10 mt-3 divide-y divide-border border-t border-border" aria-label={`${item.name}: available types`}>
+            {item.types.map((t) => (
+              <li key={t.href}>
+                <Link href={t.href} className="block py-2 text-sm leading-snug text-muted-foreground hover:text-accent hover:underline underline-offset-2">
+                  {t.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="relative z-10 mt-auto pt-3">
           <QuoteButton
