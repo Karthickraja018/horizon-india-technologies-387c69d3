@@ -147,4 +147,4 @@ Then rebuild the site. A machine with no file keeps showing its photo, so you ca
 
 Model requirements: `.glb` format, under about 5 MB each (the site loads fast on phones), the machine centred and standing on the ground, with its real colours and materials. Manufacturers' CAD files (STEP) can be converted to GLB in Blender; ask the manufacturer or a 3D artist.
 
-To change which machines appear or their order, edit `SHOWROOM_IDS` in `lib/showroom.ts`. Photos for the stage are the cut-out images in `public/images/showroom/`.
+To change which machines appear or their order, edit `SHOWROOM_IDS` in `lib/showroom.ts`. Update `SHOWROOM_PHOTOS` in the same file to point to product or showroom photos. Set `photoOnWhite` for a photo with a white background.

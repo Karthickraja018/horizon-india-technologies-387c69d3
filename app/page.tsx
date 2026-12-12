@@ -7,7 +7,7 @@ import CredibilityStrip from "@/components/home/CredibilityStrip";
 import ServicesSection from "@/components/home/ServicesSection";
 import CTABand from "@/components/home/CTABand";
 import { getCategories, getProducts } from "@/lib/api";
-import { curatedSelection, toRangeItems, type CatalogueItem } from "@/lib/catalogue";
+import { toRangeItems, type CatalogueItem } from "@/lib/catalogue";
 import { pageMetadata } from "@/lib/seo";
 import { SHOWROOM, modelUrl } from "@/lib/showroom";
 
@@ -47,7 +47,7 @@ export default async function HomePage() {
   return (
     <>
       <HeroSection models={availableModels()} />
-      <ExploreEquipment categories={showcase} curated={curatedSelection(items, showcase)} byCategory={byCategory} />
+      <ExploreEquipment categories={showcase} byCategory={byCategory} />
       <CredibilityStrip />
       <ServicesSection />
       <ManufacturerStrip />

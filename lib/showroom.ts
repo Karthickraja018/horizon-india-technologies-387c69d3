@@ -8,14 +8,23 @@ import { FEATURED_SLIDES, type FeaturedSlide } from "@/lib/featured";
 export const SHOWROOM_IDS = ["utm", "rockwell", "king", "microscope", "projector", "vickers"] as const;
 
 export interface ShowroomMachine extends FeaturedSlide {
-  /** Photo with the background cut out, so the machine can stand on the floor and cast a shadow. */
   photo: string;
+  photoOnWhite: boolean;
 }
+
+const SHOWROOM_PHOTOS = {
+  utm: { photo: "/images/products/special-purpose-servo-universal-testing-machine.jpg", photoOnWhite: true },
+  rockwell: { photo: "/images/showroom/rockwell.webp", photoOnWhite: true },
+  king: { photo: "/images/showroom/king.webp", photoOnWhite: false },
+  microscope: { photo: "/images/showroom/microscope.webp", photoOnWhite: true },
+  projector: { photo: "/images/showroom/projector.webp", photoOnWhite: true },
+  vickers: { photo: "/images/products/computerised-vickers-hardness-tester.jpg", photoOnWhite: true },
+} satisfies Record<(typeof SHOWROOM_IDS)[number], Pick<ShowroomMachine, "photo" | "photoOnWhite">>;
 
 export const SHOWROOM: ShowroomMachine[] = SHOWROOM_IDS.map((id) => {
   const slide = FEATURED_SLIDES.find((s) => s.id === id);
   if (!slide) throw new Error(`Showroom machine "${id}" is not in lib/featured.ts`);
-  return { ...slide, photo: `/images/showroom/${id}.png` };
+  return { ...slide, ...SHOWROOM_PHOTOS[id] };
 });
 
 /** Public URL of a machine's 3D model. */
