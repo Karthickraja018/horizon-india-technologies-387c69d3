@@ -132,7 +132,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
               swipeFrom.current = null;
               if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
             }}
-            className="relative h-[310px] overflow-hidden bg-surface [--off:0.92] [--rx:0] [--ry:0] [--w:62%] [touch-action:pan-y] [mask-image:linear-gradient(90deg,transparent_0,#000_9%,#000_91%,transparent_100%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-[420px] sm:[--off:0.78] sm:[--w:50%] lg:h-[500px]"
+            className="relative h-[310px] overflow-hidden [--off:0.92] [--rx:0] [--ry:0] [--w:62%] [touch-action:pan-y] [mask-image:linear-gradient(90deg,transparent_0,#000_9%,#000_91%,transparent_100%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-[420px] sm:[--off:0.78] sm:[--w:50%] lg:h-[500px]"
           >
             {/* a faint pool of light behind the machine: depth without a box */}
             <div
@@ -157,7 +157,6 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
                     "absolute bottom-0 left-1/2 top-0 w-[var(--w)] [transition:transform_950ms_cubic-bezier(0.65,0,0.2,1),opacity_950ms_ease]",
                     // on a phone the neighbours would only show as slivers, so they stay hidden
                     side && "cursor-pointer max-sm:!pointer-events-none max-sm:!opacity-0",
-                    !model && m.photoOnWhite && "mix-blend-multiply",
                   )}
                   style={{
                     ["--d" as string]: d,
@@ -213,7 +212,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
                           priority={i === 0}
                           sizes={PHOTO_SIZES}
                           quality={90}
-                          className={cn("object-contain", !m.photoOnWhite && "drop-shadow-[0_14px_16px_rgba(12,25,43,0.16)]")}
+                          className="object-contain object-bottom drop-shadow-[0_14px_16px_rgba(12,25,43,0.16)]"
                           draggable={false}
                         />
                       </div>
