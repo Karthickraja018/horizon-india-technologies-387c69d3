@@ -153,7 +153,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
                   aria-hidden={!on}
                   onClick={side ? () => setIndex(i) : undefined}
                   className={cn(
-                    "absolute bottom-0 left-1/2 top-0 w-[var(--w)] will-change-transform [transition:transform_950ms_cubic-bezier(0.65,0,0.2,1),opacity_950ms_ease]",
+                    "absolute bottom-0 left-1/2 top-0 w-[var(--w)] [transition:transform_950ms_cubic-bezier(0.65,0,0.2,1),opacity_950ms_ease]",
                     // on a phone the neighbours would only show as slivers, so they stay hidden
                     side && "cursor-pointer max-sm:!pointer-events-none max-sm:!opacity-0",
                   )}
@@ -209,7 +209,8 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
                           alt={on ? m.images[0].alt : ""}
                           fill
                           priority={i === 0}
-                          sizes="(max-width: 640px) 62vw, 380px"
+                          sizes="(max-width: 639px) 62vw, (max-width: 1023px) 50vw, 380px"
+                          quality={90}
                           className="object-contain drop-shadow-[0_14px_16px_rgba(12,25,43,0.16)]"
                           draggable={false}
                         />

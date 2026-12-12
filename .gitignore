@@ -30,3 +30,4 @@ dist-ssr
 *.tsbuildinfo
 .code-review-graph/
 scratch/
+.hero-research
