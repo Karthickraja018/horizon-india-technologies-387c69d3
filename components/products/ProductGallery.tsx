@@ -42,7 +42,7 @@ export default function ProductGallery({ images, title, priority }: { images: Pr
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="absolute bottom-3 right-3 inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-semibold text-primary hover:border-primary/40"
+            className="absolute bottom-3 right-3 inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-semibold text-foreground hover:border-primary/40"
           >
             <ZoomIn className="h-4 w-4" aria-hidden /> View larger
           </button>
@@ -100,13 +100,13 @@ export default function ProductGallery({ images, title, priority }: { images: Pr
           )}
           {images.length > 1 && (
             <div className="flex items-center justify-between border-t border-border px-4 py-3 text-sm">
-              <button type="button" onClick={() => setIndex((i) => (i - 1 + images.length) % images.length)} className="h-10 rounded-md px-3 font-semibold text-primary hover:bg-surface">
+              <button type="button" onClick={() => setIndex((i) => (i - 1 + images.length) % images.length)} className="h-10 rounded-md px-3 font-semibold text-foreground hover:bg-surface">
                 Previous
               </button>
               <span className="tabular-nums text-muted-foreground">
                 {index + 1} / {images.length}
               </span>
-              <button type="button" onClick={() => setIndex((i) => (i + 1) % images.length)} className="h-10 rounded-md px-3 font-semibold text-primary hover:bg-surface">
+              <button type="button" onClick={() => setIndex((i) => (i + 1) % images.length)} className="h-10 rounded-md px-3 font-semibold text-foreground hover:bg-surface">
                 Next
               </button>
             </div>

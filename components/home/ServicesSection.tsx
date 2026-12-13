@@ -8,10 +8,10 @@ export default function ServicesSection() {
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <h2 id="services-title" className="font-heading text-3xl font-bold tracking-tight text-primary md:text-[2.5rem] md:leading-[1.05]">
+            <h2 id="services-title" className="type-section">
               Support after the sale
             </h2>
-            <p className="mt-2 text-[15px] text-muted-foreground md:text-base">
+            <p className="mt-2 text-[15px] text-copy md:text-base">
               From choosing a model to keeping it calibrated, one team handles the equipment through its working life.
             </p>
           </div>
@@ -22,7 +22,7 @@ export default function ServicesSection() {
         <ul className="mt-8 grid gap-x-10 gap-y-8 border-t border-border pt-8 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICES.map((s) => (
             <li key={s.id}>
-              <h3 className="font-heading text-lg font-bold text-primary">
+              <h3 className="type-title">
                 <Link
                   href={s.id === "calibration" ? "/services/calibration-services-chennai" : `/services#${s.id}`}
                   className="hover:underline underline-offset-2"
@@ -30,7 +30,7 @@ export default function ServicesSection() {
                   {s.title}
                 </Link>
               </h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{s.summary}</p>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-copy">{s.summary}</p>
             </li>
           ))}
         </ul>

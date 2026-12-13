@@ -185,7 +185,7 @@ export default function AllEquipment({ items, categories, industries, initial }:
                   <button
                     type="button"
                     onClick={f.clear}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm text-foreground hover:border-primary/40"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm text-foreground hover:border-foreground/30"
                   >
                     {f.label}
                     <X className="h-3.5 w-3.5" aria-hidden />

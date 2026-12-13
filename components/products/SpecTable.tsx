@@ -15,12 +15,12 @@ export default function SpecTable({ data, caption }: { data: SpecTableData; capt
         <caption className="sr-only">{caption}</caption>
         {several && (
           <thead>
-            <tr className="bg-primary text-primary-foreground">
-              <th scope="col" className="sticky left-0 bg-primary px-3.5 py-2.5 font-semibold">
+            <tr className="border-b-2 border-foreground/70 bg-muted text-foreground">
+              <th scope="col" className="sticky left-0 bg-muted px-3.5 py-2.5 font-semibold">
                 Model
               </th>
               {columns.map((c) => (
-                <th key={c} scope="col" className="border-l border-white/15 px-3.5 py-2.5 font-semibold">
+                <th key={c} scope="col" className="border-l border-border px-3.5 py-2.5 font-semibold">
                   {c}
                 </th>
               ))}

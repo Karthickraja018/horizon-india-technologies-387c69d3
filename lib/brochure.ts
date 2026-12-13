@@ -14,9 +14,9 @@ const MARGIN = 40;
 const WIDTH = PAGE[0] - MARGIN * 2;
 const BOTTOM = 62;
 
-const NAVY = rgb(0.05, 0.1, 0.17);
-const BLUE = rgb(0.1, 0.4, 0.7);
-const GREY = rgb(0.35, 0.4, 0.46);
+const BLUE = rgb(0.1, 0.4, 0.7); // Horizon blue in app/globals.css
+const TEXT = rgb(0.15, 0.15, 0.15);
+const GREY = rgb(0.36, 0.36, 0.36);
 const LINE = rgb(0.82, 0.84, 0.87);
 const SHADE = rgb(0.95, 0.96, 0.98);
 
@@ -56,7 +56,7 @@ class Writer {
   newPage() {
     this.page = this.doc.addPage(PAGE);
     const top = PAGE[1];
-    this.page.drawRectangle({ x: 0, y: top - 56, width: PAGE[0], height: 56, color: NAVY });
+    this.page.drawRectangle({ x: 0, y: top - 56, width: PAGE[0], height: 56, color: BLUE });
     this.page.drawText(SITE_NAME, { x: MARGIN, y: top - 35, size: 16, font: this.bold, color: rgb(1, 1, 1) });
     const contact = `${CONTACT.phoneDisplay}  |  ${CONTACT.email}`;
     this.page.drawText(contact, {
@@ -99,7 +99,7 @@ class Writer {
     return lines;
   }
 
-  text(value: string, { size = 9.5, font = this.regular, color = NAVY, x = MARGIN, width = WIDTH, gap = 4 } = {}) {
+  text(value: string, { size = 9.5, font = this.regular, color = TEXT, x = MARGIN, width = WIDTH, gap = 4 } = {}) {
     for (const line of this.wrap(value, font, size, width)) {
       this.room(size + 4);
       this.page.drawText(line, { x, y: this.y - size, size, font, color });
@@ -149,7 +149,7 @@ class Writer {
       let x = MARGIN;
       const box = (width: number, lines: string[], f: PDFFont, fill: boolean) => {
         this.page.drawRectangle({ x, y: top - height, width, height, borderColor: LINE, borderWidth: 0.7, color: fill ? SHADE : rgb(1, 1, 1) });
-        lines.forEach((line, i) => this.page.drawText(line, { x: x + pad, y: top - pad - size - i * size * 1.3, size, font: f, color: NAVY }));
+        lines.forEach((line, i) => this.page.drawText(line, { x: x + pad, y: top - pad - size - i * size * 1.3, size, font: f, color: TEXT }));
         x += width;
       };
       box(labelWidth, labelLines, this.bold, true);
@@ -199,10 +199,10 @@ export async function buildBrochure(title: string, products: Product[]): Promise
     const p = products[i];
     w.newPage();
     if (i === 0 && products.length > 1) {
-      w.text(title, { size: 20, font: w.bold, gap: 2 });
+      w.text(title, { size: 20, font: w.bold, color: BLUE, gap: 2 });
       w.text(`In this range: ${products.map((x) => x.name).join("; ")}.`, { color: GREY, gap: 12 });
     }
-    w.text(p.name, { size: 15, font: w.bold, gap: 2 });
+    w.text(p.name, { size: 15, font: w.bold, color: BLUE, gap: 2 });
     const models = p.isAccessory ? [] : p.variants.map((v) => v.modelName);
     const sub = models.length > 0 ? `Model: ${models.join(", ")}` : p.model ? `Model: ${p.model}` : "";
     if (sub) w.text(sub, { color: GREY, gap: 8 });

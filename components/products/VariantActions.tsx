@@ -57,7 +57,7 @@ export default function VariantActions({ productId, productName, category, href,
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackEvent("whatsapp_click", { source: "product_page", product: productName, model })}
-        className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border px-4 text-[15px] font-semibold text-foreground hover:border-primary/40"
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border px-4 text-[15px] font-semibold text-foreground hover:border-foreground/30"
       >
         <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
       </a>

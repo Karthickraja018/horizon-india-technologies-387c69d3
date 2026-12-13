@@ -52,7 +52,6 @@ export default function FAQPage() {
       <PageHeader
         crumbs={[{ name: "FAQ" }]}
         path="/faq"
-        eyebrow="Support"
         title="Frequently asked questions"
         lead={
           <>
@@ -70,9 +69,9 @@ export default function FAQPage() {
             <details key={f.q} className="group">
               <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-semibold text-foreground md:text-lg [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <ChevronDown className="h-5 w-5 shrink-0 text-accent transition-transform group-open:rotate-180" aria-hidden />
+                <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
               </summary>
-              <p className="pb-5 text-[15px] leading-relaxed text-muted-foreground md:text-base">{f.a}</p>
+              <p className="pb-5 text-[15px] leading-relaxed text-copy md:text-base">{f.a}</p>
             </details>
           ))}
         </div>

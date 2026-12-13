@@ -36,7 +36,7 @@ export default function CatalogueSearch({
             className="h-12 w-full rounded-l-md border border-r-0 border-input bg-background pl-10 pr-3 text-[15px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           />
         </div>
-        <button type="submit" className="h-12 shrink-0 rounded-r-md bg-primary px-5 text-[15px] font-semibold text-primary-foreground hover:bg-primary/90">
+        <button type="submit" className="h-12 shrink-0 rounded-r-md border border-input bg-surface px-5 text-[15px] font-semibold text-foreground hover:bg-muted">
           Search
         </button>
       </div>

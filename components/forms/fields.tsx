@@ -176,7 +176,7 @@ export function FormAlert({
 /** Short data-handling notice under every enquiry form. */
 export function PrivacyNote() {
   return (
-    <p className="text-xs leading-relaxed text-muted-foreground">
+    <p className="text-xs leading-relaxed text-copy">
       We use these details only to respond to your enquiry.{" "}
       <Link href="/privacy" className="font-medium text-foreground underline underline-offset-2">
         How we handle enquiry data

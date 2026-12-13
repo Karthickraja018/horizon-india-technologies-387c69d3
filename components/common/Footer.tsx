@@ -15,7 +15,7 @@ function Column({
 }) {
   return (
     <nav aria-label={title}>
-      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+      <h2 className="text-base font-semibold text-foreground">{title}</h2>
       <ul
         className={wide ? "mt-2 flex flex-wrap gap-x-5 sm:block sm:columns-2 sm:gap-x-8" : "mt-2 flex flex-wrap gap-x-5 sm:flex-col"}
       >
@@ -23,7 +23,7 @@ function Column({
           <li key={l.href + l.label} className="break-inside-avoid">
             <Link
               href={l.href}
-              className="inline-flex min-h-[32px] items-center text-sm text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+              className="inline-flex min-h-[32px] items-center text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
             >
               {l.label}
             </Link>
@@ -56,23 +56,23 @@ export default function Footer({
               <li>
                 <a
                   href={CONTACT.phoneHref}
-                  className="inline-flex min-h-[32px] items-center gap-2 font-semibold text-primary underline-offset-2 hover:underline"
+                  className="inline-flex min-h-[32px] items-center gap-2 font-semibold text-foreground underline-offset-2 hover:underline"
                 >
-                  <Phone className="h-4 w-4 text-accent" aria-hidden />{" "}
+                  <Phone className="h-4 w-4 text-muted-foreground" aria-hidden />{" "}
                   {CONTACT.phoneDisplay}
                 </a>
               </li>
               <li>
                 <a
                   href={`mailto:${CONTACT.email}`}
-                  className="inline-flex min-h-[32px] items-center gap-2 break-all text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+                  className="inline-flex min-h-[32px] items-center gap-2 break-all text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
                 >
-                  <Mail className="h-4 w-4 shrink-0 text-accent" aria-hidden />{" "}
+                  <Mail className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />{" "}
                   {CONTACT.email}
                 </a>
               </li>
               <li className="inline-flex min-h-[32px] items-center gap-2 text-muted-foreground">
-                <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden />{" "}
+                <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />{" "}
                 {OFFICES.map((o) => o.locality).join(" and ")}, Tamil Nadu
               </li>
             </ul>
@@ -110,13 +110,13 @@ export default function Footer({
           <p className="flex gap-4">
             <Link
               href="/faq"
-              className="inline-flex min-h-[32px] items-center underline-offset-2 hover:text-primary hover:underline"
+              className="inline-flex min-h-[32px] items-center underline-offset-2 hover:text-foreground hover:underline"
             >
               FAQ
             </Link>
             <Link
               href="/privacy"
-              className="inline-flex min-h-[32px] items-center underline-offset-2 hover:text-primary hover:underline"
+              className="inline-flex min-h-[32px] items-center underline-offset-2 hover:text-foreground hover:underline"
             >
               Privacy
             </Link>

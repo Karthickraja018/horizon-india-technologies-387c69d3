@@ -7,7 +7,7 @@ import CredibilityStrip from "@/components/home/CredibilityStrip";
 import ServicesSection from "@/components/home/ServicesSection";
 import CTABand from "@/components/home/CTABand";
 import { getCategories, getProducts } from "@/lib/api";
-import { toRangeItems, type CatalogueItem } from "@/lib/catalogue";
+import { curatedSelection } from "@/lib/catalogue";
 import { pageMetadata } from "@/lib/seo";
 import { SHOWROOM, modelUrl } from "@/lib/showroom";
 
@@ -33,21 +33,12 @@ function availableModels(): Record<string, string> {
 
 export default async function HomePage() {
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
-  const items = toRangeItems(products);
-
-  // Largest range first: it is the most common enquiry.
-  const showcase = [...categories].sort((a, b) => b.modelCount - a.modelCount);
-
-  // Only what the home page shows is sent to the browser.
-  const byCategory: Record<string, CatalogueItem[]> = {};
-  for (const c of showcase) {
-    byCategory[c.slug] = items.filter((i) => i.categorySlug === c.slug && !i.isAccessory);
-  }
+  const previewGroups = curatedSelection(products, categories);
 
   return (
     <>
       <HeroSection models={availableModels()} />
-      <ExploreEquipment categories={showcase} byCategory={byCategory} />
+      <ExploreEquipment groups={previewGroups} />
       <CredibilityStrip />
       <ServicesSection />
       <ManufacturerStrip />

@@ -31,13 +31,13 @@ const pagesOf = (c: Category) => (c.subCategories || []).map((s) => ({ name: s.n
 function MenuGroup({ category }: { category: Category }) {
   return (
     <div>
-      <Link href={`/products/${category.slug}`} className="block rounded-md px-3 py-1.5 text-[15px] font-bold text-primary hover:bg-surface">
+      <Link href={`/products/${category.slug}`} className="block rounded-md px-3 py-1.5 text-[15px] font-semibold text-foreground hover:bg-surface">
         {category.name}
       </Link>
       <ul>
         {pagesOf(category).map((page) => (
           <li key={page.href}>
-            <Link href={page.href} className="block rounded-md px-3 py-1.5 text-sm text-foreground hover:bg-surface hover:text-accent">
+            <Link href={page.href} className="block rounded-md px-3 py-1.5 text-sm text-foreground hover:bg-surface hover:text-primary">
               {page.name}
             </Link>
           </li>
@@ -113,11 +113,11 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
   const linkClass = (active: boolean) =>
     cn(
       "relative inline-flex whitespace-nowrap h-10 items-center rounded-md px-3 text-[15px] font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-[15px] after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100",
-      active ? "text-primary after:scale-x-100" : "text-foreground/80 hover:text-primary",
+      active ? "text-foreground after:scale-x-100" : "text-copy hover:text-foreground",
     );
 
   return (
-    <header className={cn("sticky top-0 z-50 h-[72px] border-b bg-background transition-shadow duration-300", scrolled ? "border-transparent shadow-[0_10px_28px_-18px_rgba(12,25,43,0.45)]" : "border-border")}>
+    <header className={cn("sticky top-0 z-50 h-[72px] border-b bg-background transition-shadow duration-300", scrolled ? "border-transparent shadow-[0_10px_28px_-18px_hsl(var(--foreground)_/_0.45)]" : "border-border")}>
       <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" aria-label="Horizon India Technologies, home" className="flex shrink-0 items-center rounded-sm">
           <BrandLogo size="lg" />
@@ -141,7 +141,7 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
                 <div
                   id="products-menu"
                   hidden={!productsOpen}
-                  className="absolute left-0 top-[calc(100%+15px)] max-h-[calc(100dvh-112px)] w-[36rem] overflow-y-auto rounded-b-lg border border-t-0 border-border bg-background p-3 shadow-[0_16px_32px_-12px_rgba(12,25,43,0.18)]"
+                  className="absolute left-0 top-[calc(100%+15px)] max-h-[calc(100dvh-112px)] w-[36rem] overflow-y-auto rounded-b-lg border border-t-0 border-border bg-background p-3 shadow-[0_16px_32px_-12px_hsl(var(--foreground)_/_0.18)]"
                 >
                   {/* The largest group has its own column; the others share the second. */}
                   <div className="grid grid-cols-2 gap-x-3">
@@ -174,16 +174,16 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <a href={CONTACT.phoneHref} className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-md px-3 xl:inline-flex text-[15px] font-semibold text-primary hover:bg-surface">
-            <Phone className="h-4 w-4 text-accent" aria-hidden />
+          <a href={CONTACT.phoneHref} className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-md px-3 xl:inline-flex text-[15px] font-semibold text-foreground hover:bg-surface">
+            <Phone className="h-4 w-4 text-muted-foreground" aria-hidden />
             {CONTACT.phoneDisplay}
           </a>
           <Link
             href="/quote"
             aria-current={pathname === "/quote" ? "page" : undefined}
-            className="relative inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-md px-2.5 text-[15px] font-semibold text-primary hover:bg-surface md:h-10"
+            className="relative inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-md px-2.5 text-[15px] font-semibold text-foreground hover:bg-surface md:h-10"
           >
-            <ClipboardList className="h-5 w-5 text-accent" aria-hidden />
+            <ClipboardList className="h-5 w-5 text-muted-foreground" aria-hidden />
             <span className="sr-only whitespace-nowrap md:not-sr-only">Quote list</span>
             {lines.length > 0 && (
               <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold tabular-nums text-white md:static">
@@ -195,7 +195,7 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
           <button
             type="button"
             onClick={() => openQuoteModal()}
-            className="hidden h-10 items-center whitespace-nowrap rounded-md bg-primary px-4 sm:inline-flex text-[15px] font-semibold text-primary-foreground hover:bg-primary/90"
+            className="hidden h-10 items-center whitespace-nowrap rounded-md bg-primary px-4 sm:inline-flex text-[15px] font-semibold text-primary-foreground hover:bg-accent-hover"
           >
             Request a quote
           </button>
@@ -205,7 +205,7 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-primary transition-colors hover:bg-surface lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-foreground transition-colors hover:bg-surface lg:hidden"
           >
             <span className="relative block h-5 w-5" aria-hidden>
               <Menu className={cn("absolute inset-0 h-5 w-5 transition-[opacity,transform] duration-200", menuOpen ? "rotate-90 opacity-0" : "rotate-0 opacity-100")} />
@@ -220,7 +220,7 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
         id="mobile-menu"
         aria-hidden={!menuOpen}
         className={cn(
-          "absolute inset-x-0 top-full flex h-[calc(100dvh-72px)] flex-col border-t border-border bg-background shadow-[0_24px_40px_-24px_rgba(12,25,43,0.35)] transition-[opacity,transform,visibility] duration-300 ease-out md:h-auto md:max-h-[calc(100dvh-112px)] lg:hidden",
+          "absolute inset-x-0 top-full flex h-[calc(100dvh-72px)] flex-col border-t border-border bg-background shadow-[0_24px_40px_-24px_hsl(var(--foreground)_/_0.35)] transition-[opacity,transform,visibility] duration-300 ease-out md:h-auto md:max-h-[calc(100dvh-112px)] lg:hidden",
           menuOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
         )}
       >
@@ -281,8 +281,8 @@ export default function Navbar({ categories = [] }: { categories?: Category[] })
           >
             Request a quote
           </button>
-          <a href={CONTACT.phoneHref} className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border text-base font-semibold text-primary">
-            <Phone className="h-4 w-4 text-accent" aria-hidden />
+          <a href={CONTACT.phoneHref} className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border text-base font-semibold text-foreground">
+            <Phone className="h-4 w-4 text-muted-foreground" aria-hidden />
             <span className="sm:hidden">Call us</span>
             <span className="hidden sm:inline">{CONTACT.phoneDisplay}</span>
           </a>

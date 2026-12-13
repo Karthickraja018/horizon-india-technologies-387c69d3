@@ -99,11 +99,11 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
         <div className="min-w-0 lg:self-end">
           <h1
             id="hero-title"
-            className="animate-rise font-heading text-[2.7rem] font-bold leading-[1] tracking-[-0.015em] text-primary sm:text-[4rem] lg:text-[4.4rem] [text-wrap:balance]"
+            className="animate-rise type-display [text-wrap:balance]"
           >
             Know what your material can take.
           </h1>
-          <p className="animate-rise mt-5 max-w-[30rem] text-base leading-relaxed text-muted-foreground md:text-lg" style={delay(100)}>
+          <p className="animate-rise mt-5 max-w-[30rem] text-base leading-relaxed text-copy md:text-lg" style={delay(100)}>
             Hardness testers, universal testing machines, microscopes and profile projectors. We help you choose, supply, install and service
             them across Tamil Nadu.
           </p>
@@ -197,7 +197,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
                         aria-hidden
                         className="absolute bottom-[10%] left-1/2 h-[7%] w-[88%] rounded-[50%] blur-[8px] transition-transform duration-200 ease-out"
                         style={{
-                          background: "radial-gradient(ellipse at center, rgba(12,25,43,0.4) 0%, rgba(12,25,43,0) 70%)",
+                          background: "radial-gradient(ellipse at center, hsl(var(--foreground) / 0.4) 0%, transparent 70%)",
                           transform: on ? "translateX(calc(-50% + var(--ry) * -18px))" : "translateX(-50%)",
                         }}
                       />
@@ -212,7 +212,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
                           priority={i === 0}
                           sizes={PHOTO_SIZES}
                           quality={90}
-                          className="object-contain object-bottom drop-shadow-[0_14px_16px_rgba(12,25,43,0.16)]"
+                          className="object-contain object-bottom drop-shadow-[0_14px_16px_hsl(var(--foreground)_/_0.16)]"
                           draggable={false}
                         />
                       </div>
@@ -229,7 +229,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
               type="button"
               onClick={() => step(-1)}
               aria-label="Previous machine"
-              className="flex h-11 w-11 items-center justify-center rounded-full text-primary/70 transition-colors hover:bg-primary/5 hover:text-primary"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden />
             </button>
@@ -248,7 +248,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
                       <span
                         className={cn(
                           "relative block h-2 overflow-hidden rounded-full transition-[width,background-color] duration-500 ease-out",
-                          on ? "w-10 bg-primary/20" : "w-2 bg-primary/25 group-hover:bg-primary/50",
+                          on ? "w-10 bg-foreground/15" : "w-2 bg-foreground/20 group-hover:bg-foreground/45",
                         )}
                       >
                         {on &&
@@ -271,7 +271,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
               type="button"
               onClick={() => step(1)}
               aria-label="Next machine"
-              className="flex h-11 w-11 items-center justify-center rounded-full text-primary/70 transition-colors hover:bg-primary/5 hover:text-primary"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
             >
               <ChevronRight className="h-5 w-5" aria-hidden />
             </button>
@@ -280,7 +280,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
 
         {/* The machine on show */}
         <div className="min-w-0 lg:self-start">
-          <div className="border-t border-primary/15 pt-6">
+          <div className="border-t border-border pt-6">
             {/* All six texts share one cell; the active one fades and drifts in while the old one
                 fades out, so nothing is re-created and the block never jumps in height. */}
             <div className="grid" aria-live="polite">
@@ -295,8 +295,8 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
                       on ? "translate-y-0 opacity-100 blur-0 delay-200" : "pointer-events-none translate-y-2 opacity-0 blur-[3px]",
                     )}
                   >
-                    <p className="font-heading text-2xl font-bold leading-tight text-primary sm:text-3xl">{m.title}</p>
-                    <p className="mt-2 max-w-[30rem] text-[15px] leading-relaxed text-muted-foreground">{m.blurb}</p>
+                    <p className="type-subsection">{m.title}</p>
+                    <p className="mt-2 max-w-[30rem] text-[15px] leading-relaxed text-copy">{m.blurb}</p>
                   </div>
                 );
               })}
@@ -311,7 +311,7 @@ export default function HeroSection({ models = {} }: { models?: Record<string, s
               </button>
               <Link
                 href={rangeHref}
-                className="group inline-flex h-12 items-center justify-center gap-2 rounded-md border border-primary/25 bg-background/80 px-6 text-[15px] font-semibold text-primary transition-colors hover:border-primary/50"
+                className="group inline-flex h-12 items-center justify-center gap-2 rounded-md border border-input bg-background/80 px-6 text-[15px] font-semibold text-foreground transition-colors hover:border-foreground/40"
               >
                 View range
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />

@@ -33,7 +33,7 @@ export default function AddToQuoteButton({ item, compact, className }: { item: N
             add(item);
             trackEvent("quote_list_add", { product: item.productName, model: item.model });
           }}
-          className={cn(base, "border-border bg-background text-foreground hover:border-primary/40")}
+          className={cn(base, "border-border bg-background text-foreground hover:border-foreground/30")}
         >
           <ListPlus className="h-4 w-4" aria-hidden />
           Add to quote list

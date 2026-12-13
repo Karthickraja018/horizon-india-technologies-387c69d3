@@ -85,7 +85,7 @@ export default function QuoteFormModal({ categories = [] }: { categories?: Categ
         }}
         className="z-[60] w-full max-w-xl max-h-[92vh] overflow-y-auto border-border !top-auto !bottom-0 !translate-y-0 !rounded-b-none !rounded-t-xl sm:!top-[50%] sm:!bottom-auto sm:!translate-y-[-50%] sm:!rounded-lg">
         <DialogHeader className="pr-10 text-left">
-          <DialogTitle className="font-heading text-xl font-bold text-primary">{title}</DialogTitle>
+          <DialogTitle className="type-title">{title}</DialogTitle>
           <DialogDescription>
             {hasProduct
               ? "Tell us about your application and our engineers will send pricing and configuration options."

@@ -21,7 +21,7 @@ export default function BrochureLink({
       download
       onClick={() => trackEvent("datasheet_download", { product })}
       className={cn(
-        "inline-flex h-11 items-center justify-center gap-2 rounded-md border border-primary/30 bg-background px-5 text-sm font-semibold text-primary hover:border-primary hover:bg-surface",
+        "inline-flex h-11 items-center justify-center gap-2 rounded-md border border-input bg-background px-5 text-sm font-semibold text-foreground hover:border-foreground/40 hover:bg-surface",
         className,
       )}
     >

@@ -17,11 +17,11 @@ export default function MobileCTABar() {
         rel="noopener noreferrer"
         onClick={() => trackEvent("whatsapp_click", { source: "mobile_bar" })}
         aria-label="WhatsApp us"
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border text-primary"
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border text-foreground"
       >
         <MessageCircle className="h-5 w-5" aria-hidden />
       </a>
-      <a href={CONTACT.phoneHref} aria-label={`Call ${CONTACT.phoneDisplay}`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border text-primary">
+      <a href={CONTACT.phoneHref} aria-label={`Call ${CONTACT.phoneDisplay}`} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border text-foreground">
         <Phone className="h-5 w-5" aria-hidden />
       </a>
       <button

@@ -26,7 +26,7 @@ export default function EnquirySuccess({
     >
       <CheckCircle2 className="h-8 w-8 text-success" aria-hidden />
       <div>
-        <h3 className="font-heading text-xl font-bold text-primary">{title}</h3>
+        <h3 className="type-title">{title}</h3>
         {reference && (
           <p className="mt-1.5 text-[15px] text-foreground">
             Reference <span className="font-mono font-semibold tracking-wide">{reference}</span>
@@ -46,13 +46,13 @@ export default function EnquirySuccess({
           href={whatsappLink(reference ? `${whatsappText} Reference ${reference}.` : whatsappText)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-semibold text-foreground hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-semibold text-foreground hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <MessageCircle className="h-4 w-4" aria-hidden /> Follow up on WhatsApp
         </a>
         <a
           href={CONTACT.phoneHref}
-          className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-semibold text-foreground hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-semibold text-foreground hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Phone className="h-4 w-4" aria-hidden /> Call
         </a>

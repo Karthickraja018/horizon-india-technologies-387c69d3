@@ -15,7 +15,6 @@ export default function QuotePage() {
       <PageHeader
         crumbs={[{ name: "Quote list" }]}
         path="/quote"
-        eyebrow="Quotation"
         title="Your quote list"
         lead="Set quantities and optional accessories for each model, then send one request. Our team replies with pricing and configuration options."
       />

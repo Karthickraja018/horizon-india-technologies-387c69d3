@@ -88,7 +88,7 @@ export default function QuoteBasket() {
 
       <section aria-labelledby="lines-title" className="lg:col-span-7">
         <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
-          <h2 id="lines-title" className="font-heading text-xl font-bold text-primary">
+          <h2 id="lines-title" className="type-title">
             {lines.length} {lines.length === 1 ? "product" : "products"}
           </h2>
           <button type="button" onClick={clear} className="rounded-sm text-sm font-medium text-muted-foreground hover:text-foreground">
@@ -183,7 +183,7 @@ export default function QuoteBasket() {
       </section>
 
       <section aria-labelledby="contact-title" className="flex flex-col gap-4 lg:col-span-5">
-        <h2 id="contact-title" className="border-b border-border pb-3 font-heading text-xl font-bold text-primary">
+        <h2 id="contact-title" className="border-b border-border pb-3 type-title">
           Your details
         </h2>
         <TextField label="Name" required autoComplete="name" value={contact.name} onChange={setC("name")} error={errors.name} />

@@ -35,7 +35,6 @@ export default function CalibrationServicesPage() {
       <PageHeader
         crumbs={[{ name: "Services", href: "/services" }, { name: "Calibration" }]}
         path="/services/calibration-services-chennai"
-        eyebrow="Calibration services"
         title="Calibration of testing and measuring equipment in Tamil Nadu"
         lead="For hardness testers, universal testing machines, impact testers and measuring instruments in Chennai, Coimbatore, Karur and surrounding industrial areas."
       />
@@ -44,7 +43,7 @@ export default function CalibrationServicesPage() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5 flex flex-col gap-12">
             <section aria-labelledby="scope-title">
-              <h2 id="scope-title" className="font-heading text-2xl font-bold text-primary">
+              <h2 id="scope-title" className="type-subsection">
                 Scope
               </h2>
               <div className="mt-5 overflow-x-auto rounded-lg border border-border">
@@ -78,13 +77,13 @@ export default function CalibrationServicesPage() {
             </section>
 
             <section aria-labelledby="process-title">
-              <h2 id="process-title" className="font-heading text-2xl font-bold text-primary">
+              <h2 id="process-title" className="type-subsection">
                 How it works
               </h2>
               <ol className="mt-5 flex flex-col">
                 {STEPS.map((s, i) => (
                   <li key={s.title} className="grid grid-cols-[2rem_1fr] gap-3 border-t border-border py-4 first:border-t-0 first:pt-0">
-                    <span className="font-heading text-lg font-bold tabular-nums text-accent">{i + 1}</span>
+                    <span className="font-heading text-lg font-bold tabular-nums text-foreground">{i + 1}</span>
                     <div>
                       <h3 className="text-base font-semibold text-foreground">{s.title}</h3>
                       <p className="mt-0.5 text-[15px] text-muted-foreground">{s.body}</p>
@@ -109,7 +108,7 @@ export default function CalibrationServicesPage() {
 
           <section aria-labelledby="request-title" className="lg:col-span-7">
             <div className="rounded-lg border border-border p-5 sm:p-8">
-              <h2 id="request-title" className="font-heading text-2xl font-bold text-primary">
+              <h2 id="request-title" className="type-subsection">
                 Request a calibration
               </h2>
               <p className="mt-1.5 mb-8 text-[15px] text-muted-foreground">

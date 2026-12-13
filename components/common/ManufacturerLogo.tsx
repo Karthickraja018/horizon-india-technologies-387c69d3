@@ -39,7 +39,7 @@ export default function ManufacturerLogo({
     return (
       <span
         {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": name })}
-        className="flex h-12 w-12 items-center justify-center self-center justify-self-center rounded-md bg-surface font-heading text-xl font-extrabold text-primary"
+        className="flex h-12 w-12 items-center justify-center self-center justify-self-center rounded-md bg-surface font-heading text-xl font-extrabold text-foreground"
       >
         {name.charAt(0)}
       </span>

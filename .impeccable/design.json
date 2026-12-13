@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T08:37:29.139Z",
+  "title": "Design System: Horizon India Technologies",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Deep navy",
+        "canonical": "hsl(215 56% 11%)",
+        "tonalRamp": [
+          "oklch(15% 0.014 257.0)",
+          "oklch(24% 0.025 257.0)",
+          "oklch(34% 0.033 257.0)",
+          "oklch(45% 0.039 257.0)",
+          "oklch(56% 0.041 257.0)",
+          "oklch(68% 0.033 257.0)",
+          "oklch(81% 0.020 257.0)",
+          "oklch(95% 0.007 257.0)"
+        ]
+      },
+      "primary-foreground": {
+        "role": "primary",
+        "displayName": "White on navy",
+        "canonical": "hsl(0 0% 100%)",
+        "tonalRamp": [
+          "oklch(15% 0.000 0.0)",
+          "oklch(24% 0.000 0.0)",
+          "oklch(34% 0.000 0.0)",
+          "oklch(45% 0.000 0.0)",
+          "oklch(56% 0.000 0.0)",
+          "oklch(68% 0.000 0.0)",
+          "oklch(81% 0.000 0.0)",
+          "oklch(95% 0.000 0.0)"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Horizon blue",
+        "canonical": "hsl(210 75% 40%)",
+        "tonalRamp": [
+          "oklch(15% 0.049 252.9)",
+          "oklch(24% 0.084 252.9)",
+          "oklch(34% 0.112 252.9)",
+          "oklch(45% 0.134 252.9)",
+          "oklch(56% 0.141 252.9)",
+          "oklch(68% 0.112 252.9)",
+          "oklch(81% 0.070 252.9)",
+          "oklch(95% 0.025 252.9)"
+        ]
+      },
+      "accent-hover": {
+        "role": "secondary",
+        "displayName": "Horizon blue hover",
+        "canonical": "hsl(210 78% 32%)",
+        "tonalRamp": [
+          "oklch(15% 0.042 253.0)",
+          "oklch(24% 0.073 253.0)",
+          "oklch(34% 0.097 253.0)",
+          "oklch(45% 0.115 253.0)",
+          "oklch(56% 0.121 253.0)",
+          "oklch(68% 0.097 253.0)",
+          "oklch(81% 0.061 253.0)",
+          "oklch(95% 0.022 253.0)"
+        ]
+      },
+      "accent-foreground": {
+        "role": "secondary",
+        "displayName": "White on Horizon blue",
+        "canonical": "hsl(0 0% 100%)",
+        "tonalRamp": [
+          "oklch(15% 0.000 0.0)",
+          "oklch(24% 0.000 0.0)",
+          "oklch(34% 0.000 0.0)",
+          "oklch(45% 0.000 0.0)",
+          "oklch(56% 0.000 0.0)",
+          "oklch(68% 0.000 0.0)",
+          "oklch(81% 0.000 0.0)",
+          "oklch(95% 0.000 0.0)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "hsl(0 0% 100%)",
+        "tonalRamp": [
+          "oklch(15% 0.000 0.0)",
+          "oklch(24% 0.000 0.0)",
+          "oklch(34% 0.000 0.0)",
+          "oklch(45% 0.000 0.0)",
+          "oklch(56% 0.000 0.0)",
+          "oklch(68% 0.000 0.0)",
+          "oklch(81% 0.000 0.0)",
+          "oklch(95% 0.000 0.0)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Pale surface gray",
+        "canonical": "hsl(210 38% 97%)",
+        "tonalRamp": [
+          "oklch(15% 0.002 247.9)",
+          "oklch(24% 0.003 247.9)",
+          "oklch(34% 0.004 247.9)",
+          "oklch(45% 0.005 247.9)",
+          "oklch(56% 0.005 247.9)",
+          "oklch(68% 0.004 247.9)",
+          "oklch(81% 0.002 247.9)",
+          "oklch(95% 0.001 247.9)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted surface gray",
+        "canonical": "hsl(210 35% 96%)",
+        "tonalRamp": [
+          "oklch(15% 0.002 247.9)",
+          "oklch(24% 0.004 247.9)",
+          "oklch(34% 0.005 247.9)",
+          "oklch(45% 0.006 247.9)",
+          "oklch(56% 0.006 247.9)",
+          "oklch(68% 0.005 247.9)",
+          "oklch(81% 0.003 247.9)",
+          "oklch(95% 0.001 247.9)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Charcoal",
+        "canonical": "hsl(210 10% 14.5%)",
+        "tonalRamp": [
+          "oklch(15% 0.003 248.2)",
+          "oklch(24% 0.005 248.2)",
+          "oklch(34% 0.007 248.2)",
+          "oklch(45% 0.008 248.2)",
+          "oklch(56% 0.009 248.2)",
+          "oklch(68% 0.007 248.2)",
+          "oklch(81% 0.004 248.2)",
+          "oklch(95% 0.002 248.2)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Slate text",
+        "canonical": "hsl(215 19% 40%)",
+        "tonalRamp": [
+          "oklch(15% 0.015 256.8)",
+          "oklch(24% 0.025 256.8)",
+          "oklch(34% 0.033 256.8)",
+          "oklch(45% 0.039 256.8)",
+          "oklch(56% 0.041 256.8)",
+          "oklch(68% 0.033 256.8)",
+          "oklch(81% 0.021 256.8)",
+          "oklch(95% 0.007 256.8)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Cool gray border",
+        "canonical": "hsl(220 13% 91%)",
+        "tonalRamp": [
+          "oklch(15% 0.002 264.5)",
+          "oklch(24% 0.003 264.5)",
+          "oklch(34% 0.005 264.5)",
+          "oklch(45% 0.005 264.5)",
+          "oklch(56% 0.006 264.5)",
+          "oklch(68% 0.005 264.5)",
+          "oklch(81% 0.003 264.5)",
+          "oklch(95% 0.001 264.5)"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Success green",
+        "canonical": "hsl(152 62% 30%)",
+        "tonalRamp": [
+          "oklch(15% 0.039 157.8)",
+          "oklch(24% 0.067 157.8)",
+          "oklch(34% 0.089 157.8)",
+          "oklch(45% 0.105 157.8)",
+          "oklch(56% 0.111 157.8)",
+          "oklch(68% 0.089 157.8)",
+          "oklch(81% 0.056 157.8)",
+          "oklch(95% 0.020 157.8)"
+        ]
+      },
+      "destructive": {
+        "role": "semantic",
+        "displayName": "Error red",
+        "canonical": "hsl(0 72% 44%)",
+        "tonalRamp": [
+          "oklch(15% 0.068 27.4)",
+          "oklch(24% 0.117 27.4)",
+          "oklch(34% 0.156 27.4)",
+          "oklch(45% 0.186 27.4)",
+          "oklch(56% 0.195 27.4)",
+          "oklch(68% 0.156 27.4)",
+          "oklch(81% 0.098 27.4)",
+          "oklch(95% 0.035 27.4)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Showroom display",
+        "purpose": "The home-page hero headline."
+      },
+      "headline": {
+        "displayName": "Page headline",
+        "purpose": "Inner-page titles in the shared page header."
+      },
+      "title": {
+        "displayName": "Variant title",
+        "purpose": "Instrument and range variant headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, descriptions and page leads."
+      },
+      "label": {
+        "displayName": "Control label",
+        "purpose": "Labels above enquiry fields."
+      },
+      "eyebrow": {
+        "displayName": "Catalogue eyebrow",
+        "purpose": "Category or variant context on equipment cards."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-hover",
+        "value": "0 12px 32px -12px rgba(15, 23, 42, 0.12)",
+        "purpose": "Hover on equipment cards."
+      },
+      {
+        "name": "navigation-scrolled",
+        "value": "0 10px 28px -18px rgba(12, 25, 43, 0.45)",
+        "purpose": "Sticky navigation after scrolling."
+      },
+      {
+        "name": "navigation-menu",
+        "value": "0 16px 32px -12px rgba(12, 25, 43, 0.18)",
+        "purpose": "Desktop product menu."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Shared dialog shadow."
+      },
+      {
+        "name": "showroom-machine",
+        "value": "0 14px 16px rgba(12, 25, 43, 0.16)",
+        "purpose": "Drop-shadow filter on a showroom photo."
+      }
+    ],
+    "motion": [
+      {
+        "name": "card-hover",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Equipment card border and shadow."
+      },
+      {
+        "name": "navigation-marker",
+        "value": "300ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Desktop navigation underline."
+      },
+      {
+        "name": "product-photo",
+        "value": "500ms cubic-bezier(0, 0, 0.2, 1)",
+        "purpose": "Product photo hover scale."
+      },
+      {
+        "name": "rise",
+        "value": "700ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Showroom entry."
+      },
+      {
+        "name": "showroom-slide",
+        "value": "950ms cubic-bezier(0.65, 0, 0.2, 1)",
+        "purpose": "Machine position and scale changes."
+      },
+      {
+        "name": "showroom-interval",
+        "value": "6500ms",
+        "purpose": "Time between automatic machine changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary quote button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled action for starting a quote on an equipment page.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Request a quote</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border:0;border-radius:6px;background:hsl(var(--accent, 210 75% 40%));color:hsl(var(--accent-foreground, 0 0% 100%));font-family:var(--font-inter, Inter),system-ui,sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .3s ease,transform .25s ease,box-shadow .25s ease}.ds-btn-primary:hover{background:hsl(var(--accent-hover, 210 78% 32%))}.ds-btn-primary:active{transform:translateY(0)}.ds-btn-primary:focus-visible{outline:2px solid hsl(var(--accent, 210 75% 40%));outline-offset:2px;}.ds-btn-primary:disabled{opacity:.6}"
+    },
+    {
+      "name": "Brochure button",
+      "kind": "button",
+      "refersTo": "button-brochure",
+      "description": "Outlined PDF download from a range or individual model.",
+      "html": "<a class=\"ds-brochure\" href=\"#\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M12 15V3\"/></svg>Download brochure (PDF)</a>",
+      "css": ".ds-brochure{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:1px solid hsl(var(--primary, 215 56% 11%) / .3);border-radius:6px;background:hsl(var(--background, 0 0% 100%));color:hsl(var(--primary, 215 56% 11%));font-family:var(--font-inter, Inter),system-ui,sans-serif;font-size:14px;font-weight:600;text-decoration:none}.ds-brochure:hover,.ds-brochure:active{border-color:hsl(var(--primary, 215 56% 11%));background:hsl(var(--surface, 210 38% 97%))}.ds-brochure:focus-visible{outline:2px solid hsl(var(--accent, 210 75% 40%));outline-offset:2px;}"
+    },
+    {
+      "name": "Enquiry field",
+      "kind": "input",
+      "refersTo": "enquiry-input",
+      "description": "Labeled enquiry input with visible keyboard focus and a validation state.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-enquiry-name\">Name <span class=\"ds-required\" aria-hidden=\"true\">*</span></label><input class=\"ds-field-input\" id=\"ds-enquiry-name\" type=\"text\" autocomplete=\"name\" required></div>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;width:100%;font-family:var(--font-inter, Inter),system-ui,sans-serif;color:hsl(var(--foreground, 210 10% 14.5%))}.ds-field-label{font-size:14px;line-height:20px;font-weight:500}.ds-required{color:hsl(var(--destructive, 0 72% 44%))}.ds-field-input{box-sizing:border-box;height:44px;width:100%;padding:0 14px;border:1px solid hsl(var(--border, 220 13% 91%));border-radius:6px;background:hsl(var(--background, 0 0% 100%));color:inherit;font-family:inherit;font-size:15px;transition:border-color .15s ease}.ds-field-input[aria-invalid=\"true\"]{border-color:hsl(var(--destructive, 0 72% 44%))}.ds-field-input:focus-visible{border-color:hsl(var(--accent, 210 75% 40%));outline:none;box-shadow:0 0 0 2px hsl(var(--accent, 210 75% 40%) / .4)}.ds-field-input:disabled{opacity:.6}"
+    },
+    {
+      "name": "Current navigation link",
+      "kind": "nav",
+      "refersTo": "navigation-link",
+      "description": "Desktop navigation with its two-pixel blue current-route underline.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">Products<svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></a><a class=\"ds-nav-link\" href=\"#\">Services</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:4px;min-height:72px;border-bottom:1px solid hsl(var(--border, 220 13% 91%));background:hsl(var(--background, 0 0% 100%))}.ds-nav-link{display:inline-flex;position:relative;align-items:center;gap:4px;height:40px;padding:0 12px;border-radius:6px;color:hsl(var(--foreground, 210 10% 14.5%) / .8);font-family:var(--font-inter, Inter),system-ui,sans-serif;font-size:15px;font-weight:500;text-decoration:none}.ds-nav-link::after{position:absolute;inset-inline:12px;bottom:-15px;height:2px;background:hsl(var(--accent, 210 75% 40%));content:\"\";transform:scaleX(0);transform-origin:left;transition:transform .3s ease}.ds-nav-link:hover,.ds-nav-link:active,.ds-nav-link[aria-current]{color:hsl(var(--primary, 215 56% 11%))}.ds-nav-link:hover::after,.ds-nav-link:active::after,.ds-nav-link[aria-current]::after{transform:scaleX(1)}.ds-nav-link:focus-visible{outline:2px solid hsl(var(--accent, 210 75% 40%));outline-offset:2px;}"
+    },
+    {
+      "name": "Active catalogue filter",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Removable category or industry filter shown with the search results.",
+      "html": "<button class=\"ds-filter-chip\" type=\"button\" aria-label=\"Remove Testing Machines filter\">Testing Machines<svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m18 6-12 12M6 6l12 12\"/></svg></button>",
+      "css": ".ds-filter-chip{box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid hsl(var(--border, 220 13% 91%));border-radius:6px;background:hsl(var(--surface, 210 38% 97%));color:hsl(var(--foreground, 210 10% 14.5%));font-family:var(--font-inter, Inter),system-ui,sans-serif;font-size:14px;cursor:pointer}.ds-filter-chip:hover,.ds-filter-chip:active{border-color:hsl(var(--primary, 215 56% 11%) / .4)}.ds-filter-chip:focus-visible{outline:2px solid hsl(var(--accent, 210 75% 40%));outline-offset:2px;}"
+    },
+    {
+      "name": "Equipment card with photo fallback",
+      "kind": "card",
+      "refersTo": "product-card",
+      "description": "Range card showing the existing neutral fallback for an unavailable photo.",
+      "html": "<article class=\"ds-product-card\"><div class=\"ds-product-stage\">Photo on request</div><div class=\"ds-product-body\"><p class=\"ds-product-category\">Testing Machines</p><h3 class=\"ds-product-title\"><a class=\"ds-product-link\" href=\"#\">Universal Testing Machines</a></h3><button class=\"ds-product-quote\" type=\"button\">Get a quote</button></div></article>",
+      "css": ".ds-product-card{position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid hsl(var(--border, 220 13% 91%));border-radius:6px;background:hsl(var(--background, 0 0% 100%));color:hsl(var(--foreground, 210 10% 14.5%));font-family:var(--font-inter, Inter),system-ui,sans-serif;transition:border-color .15s,box-shadow .15s}.ds-product-card:hover{border-color:hsl(var(--primary, 215 56% 11%) / .35);box-shadow:0 12px 32px -12px rgba(15,23,42,.12)}.ds-product-stage{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border-bottom:1px solid hsl(var(--border, 220 13% 91%));background:hsl(var(--surface, 210 38% 97%));color:hsl(var(--muted-foreground, 215 19% 40%));font-size:14px}.ds-product-body{padding:14px}.ds-product-category{margin:0;color:hsl(var(--accent, 210 75% 40%));font-size:12px;font-weight:600;letter-spacing:.06em;line-height:16px;text-transform:uppercase}.ds-product-title{margin:6px 0 12px;font-family:var(--font-manrope, \"Barlow Semi Condensed\"),Inter,system-ui,sans-serif;font-size:15px;font-weight:600;line-height:1.375}.ds-product-link{color:inherit;text-decoration:none}.ds-product-link::after{position:absolute;inset:0;content:\"\"}.ds-product-link:hover,.ds-product-link:active{color:hsl(var(--primary, 215 56% 11%))}.ds-product-link:focus-visible{outline:none}.ds-product-link:focus-visible::after{border-radius:5px;box-shadow:inset 0 0 0 2px hsl(var(--accent, 210 75% 40%))}.ds-product-quote{box-sizing:border-box;position:relative;z-index:1;width:100%;height:40px;padding:0 12px;border:1px solid hsl(var(--primary, 215 56% 11%) / .25);border-radius:6px;background:transparent;color:hsl(var(--primary, 215 56% 11%));font-family:var(--font-inter, Inter),system-ui,sans-serif;font-size:14px;font-weight:600;cursor:pointer}.ds-product-quote:hover,.ds-product-quote:active{border-color:hsl(var(--primary, 215 56% 11%) / .6);background:hsl(var(--surface, 210 38% 97%))}.ds-product-quote:focus-visible{outline:2px solid hsl(var(--accent, 210 75% 40%));outline-offset:2px;}"
+    },
+    {
+      "name": "Model specification table",
+      "kind": "custom",
+      "refersTo": "spec-table",
+      "description": "Excerpt of the F-series model comparison, showing sticky labels and shared values.",
+      "html": "<div class=\"ds-spec\" role=\"region\" aria-label=\"F-series specifications\" tabindex=\"0\"><table class=\"ds-spec-grid\" aria-label=\"F-series specifications\"><thead><tr><th scope=\"col\">Model</th><th scope=\"col\">F-5</th><th scope=\"col\">F-10</th></tr></thead><tbody><tr><th scope=\"row\">Maximum Test Load</th><td>5 kN</td><td>10 kN</td></tr><tr><th scope=\"row\">Displacement Resolution</th><td colspan=\"2\">0.01 mm</td></tr></tbody></table></div>",
+      "css": ".ds-spec{overflow-x:auto;border:1px solid hsl(var(--border, 220 13% 91%));border-radius:6px;background:hsl(var(--background, 0 0% 100%));color:hsl(var(--foreground, 210 10% 14.5%))}.ds-spec:focus-visible{outline:2px solid hsl(var(--accent, 210 75% 40%));outline-offset:2px;}.ds-spec-grid{width:100%;border-collapse:collapse;text-align:left;font-family:var(--font-inter, Inter),system-ui,sans-serif;font-size:14px;line-height:20px}.ds-spec-grid :is(th,td){padding:10px 14px;vertical-align:top}.ds-spec-grid thead th{background:hsl(var(--primary, 215 56% 11%));color:hsl(var(--primary-foreground, 0 0% 100%));font-weight:600}.ds-spec-grid thead th + th{border-left:1px solid rgb(255 255 255 / .15)}.ds-spec-grid th:first-child{position:sticky;left:0}.ds-spec-grid tbody th{min-width:128px;background:hsl(var(--surface, 210 38% 97%));font-weight:600}.ds-spec-grid td{border-left:1px solid hsl(var(--border, 220 13% 91%))}.ds-spec-grid tbody tr + tr{border-top:1px solid hsl(var(--border, 220 13% 91%))}"
+    },
+    {
+      "name": "Mobile quote action",
+      "kind": "button",
+      "refersTo": "mobile-quote-button",
+      "description": "Flexible navy quote button in the phone action bar.",
+      "html": "<button class=\"ds-mobile-quote\" type=\"button\">Request a quote</button>",
+      "css": ".ds-mobile-quote{box-sizing:border-box;display:flex;width:100%;height:48px;align-items:center;justify-content:center;border:0;border-radius:6px;background:hsl(var(--primary, 215 56% 11%));color:hsl(var(--primary-foreground, 0 0% 100%));font-family:var(--font-inter, Inter),system-ui,sans-serif;font-size:16px;font-weight:600;cursor:pointer}.ds-mobile-quote:focus-visible{outline:2px solid hsl(var(--accent, 210 75% 40%));outline-offset:2px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Industrial equipment showroom",
+    "overview": "The home page gives the instrument the most visual space. The active machine stands on a pale stage with a soft contact shadow. On range pages, contained photography and aligned specifications make the equipment easy to inspect.\n\nSemi-condensed navy headings establish the hierarchy. White surfaces, fine dividers and a single action blue keep the catalogue restrained as the amount of technical detail increases.",
+    "keyCharacteristics": [
+      "Large, uncropped machine photography on neutral stages.",
+      "Barlow Semi Condensed headings paired with Inter for text and controls.",
+      "Fine borders, compact controls and scrollable specification comparisons."
+    ],
+    "rules": [],
+    "dos": [
+      "Do use 4:3 stages and contain the full instrument in range imagery.",
+      "Do pair the main blue or navy fills with white action text.",
+      "Do keep keyboard focus visible with the blue 2px outline or the component's equivalent ring.",
+      "Do let wide model tables scroll inside their own region with row labels in view.",
+      "Do preserve the reduced-motion setting for showroom autoplay and entrance effects."
+    ],
+    "donts": [
+      "Don't crop the instrument to make it fill the product stage.",
+      "Don't apply the showroom's contact shadow to standard range photos or photo panels.",
+      "Don't use the legacy `--accentPrimary` color for current action styling. The semantic `--accent` property supplies the documented blue."
+    ]
+  }
+}

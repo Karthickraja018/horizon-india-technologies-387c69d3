@@ -17,7 +17,7 @@ export default function CredibilityStrip() {
       <ul className="mx-auto grid max-w-[1320px] grid-cols-1 divide-y divide-border px-4 sm:grid-cols-2 sm:divide-y-0 sm:px-6 lg:grid-cols-4 lg:divide-x lg:px-8">
         {items.map((it) => (
           <li key={it.title} className="flex items-start gap-3 py-5 sm:py-6 lg:px-6 lg:first:pl-0 lg:last:pr-0">
-            <it.icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
+            <it.icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             <div className="min-w-0">
               <p className="text-[15px] font-semibold text-foreground">{it.title}</p>
               <p className="text-sm text-muted-foreground">{it.body}</p>

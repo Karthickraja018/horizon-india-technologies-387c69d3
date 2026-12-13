@@ -29,6 +29,7 @@ export default {
         background: "hsl(var(--background))",
         surface: "hsl(var(--surface))",
         foreground: "hsl(var(--foreground))",
+        copy: "hsl(var(--copy))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -117,7 +118,7 @@ export default {
       boxShadow: {
         'mobile-nav': '0 -4px 24px -8px rgba(0, 0, 0, 0.1)',
         'sticky-cta': '0 -8px 32px -12px rgba(0, 0, 0, 0.15)',
-        'card-hover': '0 12px 32px -12px rgba(15, 23, 42, 0.12)',
+        'card-hover': '0 12px 32px -12px hsl(var(--foreground) / 0.12)',
       },
     },
   },

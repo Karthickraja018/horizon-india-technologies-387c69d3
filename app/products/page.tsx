@@ -50,7 +50,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       <PageHeader
         crumbs={[{ name: "Catalogue" }]}
         path="/products"
-        eyebrow="Catalogue"
         title="Testing and inspection equipment"
         lead={
           categories.length > 0
@@ -103,12 +102,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             {categories.map((cat, i) => {
               const subs = cat.subCategories || [];
               return (
-                <li key={cat.slug} className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-[border-color,box-shadow] hover:border-primary/30 hover:shadow-card-hover sm:flex-row">
+                <li key={cat.slug} className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-[border-color,box-shadow] hover:border-foreground/30 hover:shadow-card-hover sm:flex-row">
                   <div className="shrink-0 border-b border-border sm:w-56 sm:border-b-0 sm:border-r">
                     <ProductPhoto src={cat.image} alt="" sizes="(max-width: 640px) 100vw, 224px" className="aspect-[16/9] sm:aspect-auto sm:h-full sm:min-h-[200px]" priority={i < 2} />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col p-5 md:p-6">
-                    <h2 className="font-heading text-xl font-bold tracking-tight text-primary">
+                    <h2 className="type-title">
                       <Link
                         href={`/products/${cat.slug}`}
                         className="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
@@ -116,7 +115,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                         {cat.name}
                       </Link>
                     </h2>
-                    {cat.description && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted-foreground">{cat.description}</p>}
+                    {cat.description && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-copy">{cat.description}</p>}
 
                     {subs.length > 0 && (
                       <ul className="relative z-10 mt-4 flex flex-wrap gap-2" aria-label={`${cat.name} product types`}>
@@ -124,7 +123,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                           <li key={s.name}>
                             <Link
                               href={`/products/${cat.slug}/${toSlug(s.name)}`}
-                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm text-foreground hover:border-primary/40"
+                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm text-foreground hover:border-foreground/30"
                             >
                               {s.name}
                             </Link>

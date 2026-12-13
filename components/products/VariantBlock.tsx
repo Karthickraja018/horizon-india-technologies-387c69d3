@@ -21,7 +21,7 @@ export default function VariantBlock({ product, wanted, first }: { product: Prod
 
   const specs = table.rows.length > 0 && (
     <section aria-label={`${product.name}: ${product.isAccessory ? "items" : "technical specifications"}`}>
-      <h3 className="mb-3 text-base font-semibold text-foreground">{product.isAccessory ? "Items" : "Technical specifications"}</h3>
+      <h3 className="mb-3 text-lg font-semibold text-foreground">{product.isAccessory ? "Items" : "Technical specifications"}</h3>
       <SpecTable data={table} caption={`${product.name} ${product.isAccessory ? "items" : "technical specifications"}`} />
       {table.unconfirmed.length > 0 && (
         <p className="mt-2 text-sm text-muted-foreground">Confirmed with the quotation: {table.unconfirmed.join(", ")}.</p>
@@ -32,7 +32,7 @@ export default function VariantBlock({ product, wanted, first }: { product: Prod
   return (
     <article id={product.slug} aria-labelledby={headingId} className="scroll-mt-[96px] rounded-lg border border-border bg-card">
       <header className="border-b border-border bg-surface px-4 py-4 sm:px-6">
-        <h2 id={headingId} className="font-heading text-2xl font-bold leading-tight tracking-tight text-primary md:text-3xl [text-wrap:balance]">
+        <h2 id={headingId} className="type-subsection [text-wrap:balance]">
           {product.name}
         </h2>
         {modelLine && (
@@ -54,17 +54,17 @@ export default function VariantBlock({ product, wanted, first }: { product: Prod
               <div>
                 {product.shortDescription && <p className="text-base leading-relaxed text-foreground md:text-lg">{product.shortDescription}</p>}
                 {product.description && product.description !== product.shortDescription && (
-                  <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{product.description}</p>
+                  <p className="mt-3 text-[15px] leading-relaxed text-copy">{product.description}</p>
                 )}
               </div>
             )}
             {features.length > 0 && (
               <section aria-label={`${product.name}: features`}>
-                <h3 className="text-base font-semibold text-foreground">Features</h3>
+                <h3 className="text-lg font-semibold text-foreground">Features</h3>
                 <ul className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
                   {features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-foreground">
-                      <Check className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden />
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -72,7 +72,7 @@ export default function VariantBlock({ product, wanted, first }: { product: Prod
               </section>
             )}
             {product.applications.length > 0 && (
-              <p className="text-[15px] leading-relaxed text-muted-foreground">
+              <p className="text-[15px] leading-relaxed text-copy">
                 <span className="font-semibold text-foreground">Used for: </span>
                 {product.applications.join(", ")}
               </p>

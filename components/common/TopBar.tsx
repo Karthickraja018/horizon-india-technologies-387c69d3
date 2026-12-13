@@ -4,9 +4,9 @@ import { CONTACT, whatsappLink } from "@/lib/site";
 /** Contact strip above the header (scrolls away; the header below stays sticky). Hidden on phones, which have the bottom action bar. */
 export default function TopBar() {
   return (
-    <div className="hidden border-b border-border bg-primary text-primary-foreground md:block">
+    <div className="hidden border-b border-border bg-foreground text-background [--ring:var(--background)] md:block">
       <div className="mx-auto flex h-10 max-w-[1320px] items-center justify-between gap-6 px-4 text-sm sm:px-6 lg:px-8">
-        <p className="inline-flex items-center gap-1.5 text-primary-foreground/85">
+        <p className="inline-flex items-center gap-1.5 text-background/75">
           <MapPin className="h-3.5 w-3.5" aria-hidden /> Karur &amp; Coimbatore, Tamil Nadu
         </p>
         <ul className="flex items-center gap-5">

@@ -13,13 +13,13 @@ function Group({ title, items, icon }: { title: string; items: Accessory[]; icon
 
   return (
     <div>
-      <h3 className="text-base font-semibold text-foreground pb-3 mb-1 border-b border-border">
+      <h3 className="text-lg font-semibold text-foreground pb-3 mb-1 border-b border-border">
         {title}
       </h3>
       <ul className="divide-y divide-border">
         {visible.map((acc) => (
           <li key={acc.id} className="flex gap-3 items-start py-3.5">
-            <Icon className={icon === "included" ? "w-4 h-4 mt-0.5 shrink-0 text-hero-accent" : "w-4 h-4 mt-0.5 shrink-0 text-muted-foreground"} aria-hidden />
+            <Icon className={icon === "included" ? "w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" : "w-4 h-4 mt-0.5 shrink-0 text-muted-foreground"} aria-hidden />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-foreground leading-snug">{acc.name}</p>
               {acc.description && <p className="text-sm text-muted-foreground leading-relaxed mt-0.5">{acc.description}</p>}

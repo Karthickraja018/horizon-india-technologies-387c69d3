@@ -87,7 +87,6 @@ export default async function RangePage({ params, searchParams }: { params: Para
       <PageHeader
         crumbs={[{ name: "Catalogue", href: "/products" }, { name: range.category, href: `/products/${range.categorySlug}` }, { name: range.name }]}
         path={range.href}
-        eyebrow={range.category}
         title={range.name}
         lead={summary(range)}
       >
@@ -102,13 +101,13 @@ export default async function RangePage({ params, searchParams }: { params: Para
       <div className="mx-auto max-w-[1320px] px-4 pb-16 pt-8 sm:px-6 md:pt-10 lg:px-8">
         {several && (
           <nav aria-labelledby="range-types" className="mb-10">
-            <h2 id="range-types" className="mb-4 font-heading text-xl font-bold text-primary">
+            <h2 id="range-types" className="mb-4 type-title">
               Available in this range
             </h2>
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
               {range.products.map((p) => (
                 <li key={p.id}>
-                  <a href={`#${p.slug}`} className="group flex h-full items-center gap-3 rounded-md border border-border bg-card p-2.5 hover:border-primary/40">
+                  <a href={`#${p.slug}`} className="group flex h-full items-center gap-3 rounded-md border border-border bg-card p-2.5 hover:border-foreground/30">
                     <ProductPhoto src={p.image} alt="" sizes="64px" inset="sm" className="h-16 w-16 shrink-0 rounded" />
                     <span className="min-w-0 text-sm font-semibold leading-snug text-foreground group-hover:text-primary">{p.name}</span>
                   </a>
@@ -126,7 +125,7 @@ export default async function RangePage({ params, searchParams }: { params: Para
 
         {related.length > 0 && (
           <section aria-labelledby="related-title" className="mt-16 border-t border-border pt-12 md:mt-20 md:pt-14">
-            <h2 id="related-title" className="mb-6 font-heading text-2xl font-bold text-primary md:text-3xl">
+            <h2 id="related-title" className="mb-6 type-subsection">
               More in {range.category}
             </h2>
             <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

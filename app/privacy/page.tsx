@@ -23,12 +23,11 @@ export default function PrivacyPage() {
       <PageHeader
         crumbs={[{ name: "Privacy" }]}
         path="/privacy"
-        eyebrow="Privacy"
         title="How we handle your enquiry data"
         lead="What we collect when you contact us through this website, why, and how to ask us to change or delete it."
       />
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-10 md:py-14">
-        <div className="max-w-3xl space-y-10 text-[15px] leading-relaxed text-foreground [&_h2]:font-heading [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-primary [&_h2]:mb-3 [&_li]:ml-5 [&_li]:list-disc [&_li]:mt-1.5">
+        <div className="max-w-3xl space-y-10 text-[15px] leading-relaxed text-foreground [&_h2]:font-heading [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_h2]:mb-3 [&_li]:ml-5 [&_li]:list-disc [&_li]:mt-1.5">
           <section>
             <h2>What we collect</h2>
             <p>When you send a quotation, calibration, service or contact enquiry, we receive:</p>

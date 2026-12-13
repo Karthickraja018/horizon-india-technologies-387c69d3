@@ -52,7 +52,6 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       <PageHeader
         crumbs={[{ name: "Catalogue", href: "/products" }, { name: cat.name }]}
         path={`/products/${cat.slug}`}
-        eyebrow="Category"
         title={cat.name}
         lead={cat.description || undefined}
       />

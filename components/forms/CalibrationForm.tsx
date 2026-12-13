@@ -48,7 +48,7 @@ export default function CalibrationForm({ equipmentTypes }: { equipmentTypes: st
       <Honeypot value={website} onChange={setWebsite} />
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-4 font-heading text-lg font-bold text-primary">Equipment</legend>
+        <legend className="mb-4 type-title">Equipment</legend>
         <SelectField
           label="Equipment type"
           required
@@ -97,7 +97,7 @@ export default function CalibrationForm({ equipmentTypes }: { equipmentTypes: st
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2 border-t border-border pt-6">
-        <legend className="mb-4 font-heading text-lg font-bold text-primary">Your details</legend>
+        <legend className="mb-4 type-title">Your details</legend>
         <TextField label="Name" required autoComplete="name" value={contact.name} onChange={setC("name")} error={errors.name} />
         <TextField label="Company / institution" autoComplete="organization" value={contact.company} onChange={setC("company")} />
         <TextField label="Phone" required type="tel" autoComplete="tel" value={contact.phone} onChange={setC("phone")} error={errors.phone} />

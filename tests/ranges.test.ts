@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getCategories, getProducts } from "@/lib/api";
-import { curatedSelection, toRangeItems } from "@/lib/catalogue";
+import { curatedSelection } from "@/lib/catalogue";
 import { buildBrochure } from "@/lib/brochure";
 import { buildRanges, productHref } from "@/lib/ranges";
 import { GROUPS } from "@/lib/grouping";
@@ -35,11 +35,17 @@ describe("product ranges", () => {
 });
 
 describe("home page selection", () => {
-  it("shows no category twice", async () => {
+  it("orders each category's instruments with one from each range first", async () => {
     const [categories, products] = await Promise.all([getCategories(), getProducts()]);
-    const picked = curatedSelection(toRangeItems(products), categories).map((i) => i.categorySlug);
-    expect(picked.length).toBe(categories.length);
-    expect(new Set(picked).size).toBe(picked.length);
+    const groups = curatedSelection(products, categories);
+    expect(groups.map(({ category }) => category.slug)).toEqual(categories.map((category) => category.slug));
+
+    for (const { category, items } of groups) {
+      const available = products.filter((product) => product.categorySlug === category.slug && !product.isAccessory);
+      expect(items.map((item) => item.id).sort()).toEqual(available.map((item) => item.id).sort());
+      const firstInEachRange = buildRanges(available).map((range) => range.products[0]);
+      expect(items.slice(0, firstInEachRange.length)).toEqual(firstInEachRange);
+    }
   });
 });
 

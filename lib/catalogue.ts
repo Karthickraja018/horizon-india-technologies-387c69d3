@@ -101,16 +101,22 @@ export function catalogueStats(products: Product[], categories: Category[]): Cat
   };
 }
 
-/**
- * Home-page "Popular" row: one instrument range per category, in category order, preferring a
- * featured one. A category is never shown twice.
- */
-export function curatedSelection(items: CatalogueItem[], categories: Category[]): CatalogueItem[] {
-  return categories.flatMap((c) => {
-    const inCategory = items.filter((i) => i.categorySlug === c.slug && !i.isAccessory && i.image);
-    const choice = inCategory.find((i) => i.isFeatured) || inCategory[0];
-    return choice ? [choice] : [];
-  });
+export interface CataloguePreviewGroup {
+  category: Category;
+  items: Product[];
+}
+
+/** Order the instruments in each category, starting with one from each range. */
+export function curatedSelection(products: Product[], categories: Category[]): CataloguePreviewGroup[] {
+  const ranges = buildRanges(products.filter((product) => !product.isAccessory));
+  return categories
+    .map((category) => {
+      const categoryRanges = ranges.filter((range) => range.categorySlug === category.slug);
+      const firstInEachRange = categoryRanges.map((range) => range.products[0]);
+      const remaining = categoryRanges.flatMap((range) => range.products.slice(1));
+      return { category, items: [...firstInEachRange, ...remaining] };
+    })
+    .filter((group) => group.items.length > 0);
 }
 
 /**

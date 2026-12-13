@@ -28,7 +28,6 @@ export default async function AboutPage() {
       <PageHeader
         crumbs={[{ name: "About" }]}
         path="/about"
-        eyebrow="About us"
         title="Testing equipment, installed and supported locally"
         lead="Horizon India Technologies supplies material testing and inspection equipment to manufacturers, testing laboratories and institutions, and supports it with installation, calibration and service."
       />
@@ -36,7 +35,7 @@ export default async function AboutPage() {
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-10 md:py-16">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <section aria-labelledby="what-title" className="lg:col-span-7">
-            <h2 id="what-title" className="font-heading text-2xl font-bold text-primary">
+            <h2 id="what-title" className="type-subsection">
               What we do
             </h2>
             <ul className="mt-6 divide-y divide-border border-y border-border">
@@ -50,12 +49,12 @@ export default async function AboutPage() {
 
             {stats.categories > 0 && (
               <>
-                <h2 className="mt-12 font-heading text-2xl font-bold text-primary">The range</h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{stats.categories} categories of testing and inspection equipment.</p>
+                <h2 className="mt-12 type-subsection">The range</h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-copy">{stats.categories} categories of testing and inspection equipment.</p>
                 <ul className="mt-5 flex flex-wrap gap-2">
                   {categories.map((c) => (
                     <li key={c.slug}>
-                      <Link href={`/products/${c.slug}`} className="inline-flex h-10 items-center rounded-md border border-border px-3.5 text-sm font-medium text-foreground hover:border-primary/40">
+                      <Link href={`/products/${c.slug}`} className="inline-flex h-10 items-center rounded-md border border-border px-3.5 text-sm font-medium text-foreground hover:border-foreground/30">
                         {c.name}
                       </Link>
                     </li>
@@ -67,14 +66,14 @@ export default async function AboutPage() {
 
           <aside className="lg:col-span-5 flex flex-col gap-6">
             <section aria-labelledby="offices-title" className="rounded-lg border border-border p-6">
-              <h2 id="offices-title" className="font-heading text-lg font-bold text-primary">
+              <h2 id="offices-title" className="type-title">
                 Offices
               </h2>
               <ul className="mt-4 flex flex-col gap-5">
                 {OFFICES.map((o) => (
                   <li key={o.name} className="flex items-start gap-3">
-                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
-                    <address className="not-italic text-[15px] leading-relaxed text-muted-foreground">
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+                    <address className="not-italic text-[15px] leading-relaxed text-copy">
                       <span className="block font-semibold text-foreground">{o.name}</span>
                       {o.street}, {o.locality} {o.postalCode}, {o.region}
                     </address>
@@ -83,7 +82,7 @@ export default async function AboutPage() {
               </ul>
             </section>
             <section aria-labelledby="business-title" className="rounded-lg border border-border p-6">
-              <h2 id="business-title" className="font-heading text-lg font-bold text-primary">
+              <h2 id="business-title" className="type-title">
                 Business details
               </h2>
               <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[15px]">

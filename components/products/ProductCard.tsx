@@ -24,7 +24,7 @@ export default function ProductCard({ item, showCategory, headingLevel = "h3", s
   const eyebrow = showCategory ? item.categoryName : count;
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-card transition-[border-color,box-shadow] duration-150 hover:border-primary/35 hover:shadow-card-hover">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-card transition-[border-color,box-shadow] duration-150 hover:border-foreground/25 hover:shadow-card-hover">
       <ProductPhoto
         src={item.image}
         alt=""
@@ -35,8 +35,8 @@ export default function ProductCard({ item, showCategory, headingLevel = "h3", s
       />
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        {eyebrow && <p className="truncate text-xs font-semibold uppercase tracking-[0.06em] text-accent">{eyebrow}</p>}
-        <Heading className="mt-1.5 text-[15px] font-semibold leading-snug text-foreground sm:text-base [text-wrap:pretty]">
+        {eyebrow && <p className="truncate text-[13px] text-muted-foreground">{eyebrow}</p>}
+        <Heading className="mt-1 text-[15px] font-semibold leading-snug text-foreground sm:text-base [text-wrap:pretty]">
           <Link
             href={item.href}
             className="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring group-hover:text-primary"
@@ -62,7 +62,7 @@ export default function ProductCard({ item, showCategory, headingLevel = "h3", s
             productId={item.id}
             productName={item.name}
             category={item.categoryName}
-            className="inline-flex h-10 w-full items-center justify-center rounded-md border border-primary/25 px-3 text-sm font-semibold text-primary hover:border-primary/60 hover:bg-surface"
+            className="inline-flex h-10 w-full items-center justify-center rounded-md border border-input px-3 text-sm font-semibold text-foreground hover:border-foreground/40 hover:bg-surface"
           >
             Get a quote<span className="sr-only"> for {item.name}</span>
           </QuoteButton>

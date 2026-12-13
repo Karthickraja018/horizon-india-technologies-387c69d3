@@ -4,69 +4,63 @@
 
 @layer base {
   :root {
-    --bgPrimary: #ffffff;
-    --bgSecondary: #ffffff;
-    --textPrimary: #1a2a3a;
-    --textSecondary: #4b6072;
-    --accentPrimary: #287fd1;
-    --accentSecondary: #5b8ab5;
-    --darkPrimary: #0c192b;
-    --border: 220 13% 91%;
-
     --background: 0 0% 100%;
-    --foreground: 210 10% 14.5%;
+    /* Text has three steps: ink for headings, copy for paragraphs, muted for details. */
+    --foreground: 214 45% 14%;
+    --copy: 214 18% 30%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 210 10% 14.5%;
+    --card: var(--background);
+    --card-foreground: var(--foreground);
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 210 10% 14.5%;
+    --popover: var(--background);
+    --popover-foreground: var(--foreground);
 
-    --primary: 215 56% 11%;
+    /* Horizon blue means "you can act on this": main actions, links and selected states.
+       Never headings or decoration. White text has a contrast ratio of 5.85:1 on this fill. */
+    --primary: 210 75% 40%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 98%;
-    --secondary-foreground: 210 10% 14.5%;
+    --secondary: 210 20% 98%;
+    --secondary-foreground: var(--foreground);
 
-    --muted: 210 35% 96%;
-    --muted-foreground: 215 19% 40%;
-    --surface: 210 38% 97%;
+    --muted: 210 18% 95%;
+    --muted-foreground: 214 11% 42%;
+    --surface: 210 20% 97%;
 
-    /* Horizon blue, darkened from 209 68% 49% to pass WCAG AA (5.9:1 on white) for link-size text. */
-    --accent: 210 75% 40%;
-    --accent-hover: 210 78% 32%;
-    --accent-foreground: 0 0% 100%;
+    --accent: var(--primary);
+    --accent-hover: 210 77% 33%;
+    --accent-foreground: var(--primary-foreground);
     --success: 152 62% 30%;
 
     --destructive: 0 72% 44%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 210 75% 40%;
+    --border: 214 15% 90%;
+    --input: 214 14% 85%;
+    --ring: var(--primary);
 
     --radius: 0.5rem;
 
-    --hero-bg: 0 0% 100%;
-    --hero-foreground: 210 10% 14.5%;
-    --hero-headline: 210 10% 14.5%;
-    --hero-accent: 210 75% 40%;
-    --hero-accent-hover: 210 78% 32%;
-    --hero-muted: 211 22% 37%;
-    --hero-frame: 210 40% 98%;
-    --hero-frame-border: 220 13% 91%;
-    --overlay: 215 56% 11%;
-    --whatsapp: 210 75% 40%;
-    --whatsapp-hover: 210 78% 32%;
+    --hero-bg: var(--background);
+    --hero-foreground: var(--foreground);
+    --hero-headline: var(--foreground);
+    --hero-accent: var(--accent);
+    --hero-accent-hover: var(--accent-hover);
+    --hero-muted: var(--muted-foreground);
+    --hero-frame: var(--secondary);
+    --hero-frame-border: var(--border);
+    --overlay: var(--foreground);
+    --whatsapp: var(--accent);
+    --whatsapp-hover: var(--accent-hover);
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 213 29% 14%;
-    --sidebar-primary: 215 56% 11%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 40% 98%;
-    --sidebar-accent-foreground: 213 29% 14%;
-    --sidebar-border: 155 30% 87%;
-    --sidebar-ring: 210 75% 40%;
+    --sidebar-background: var(--background);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--secondary);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
   }
 }
 
@@ -97,16 +91,16 @@
   }
 
   h1, .h1 {
-    @apply text-4xl md:text-5xl font-bold leading-tight text-gray-900 tracking-tight;
+    @apply text-4xl md:text-5xl font-bold leading-tight text-foreground tracking-tight;
   }
   h2, .h2 {
-    @apply text-3xl md:text-4xl font-semibold leading-tight text-gray-900 tracking-tight;
+    @apply text-3xl md:text-4xl font-bold leading-tight text-foreground tracking-tight;
   }
   h3, .h3 {
-    @apply text-xl md:text-2xl font-semibold leading-tight text-gray-900 tracking-tight;
+    @apply text-xl font-semibold leading-snug text-foreground;
   }
   p {
-    @apply text-base leading-relaxed text-gray-600;
+    @apply text-base leading-relaxed text-copy;
   }
 
   html.theme-transition,
@@ -119,6 +113,23 @@
 }
 
 @layer components {
+  /* Heading scale. Each step differs in size, and the lower two also in weight. */
+  .type-display {
+    @apply font-heading text-[2.75rem] font-bold leading-none tracking-[-0.015em] text-foreground sm:text-[4rem] lg:text-[4.5rem];
+  }
+  .type-page {
+    @apply font-heading text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-[2.75rem] md:text-[3.25rem];
+  }
+  .type-section {
+    @apply font-heading text-[2rem] font-bold leading-[1.08] tracking-tight text-foreground md:text-[2.5rem];
+  }
+  .type-subsection {
+    @apply font-heading text-2xl font-semibold leading-[1.15] tracking-tight text-foreground md:text-[1.75rem];
+  }
+  .type-title {
+    @apply font-heading text-xl font-semibold leading-tight text-foreground;
+  }
+
   .section-base {
     @apply bg-background py-16 md:py-20;
   }
@@ -146,17 +157,17 @@
 
   .surface-card {
     @apply rounded-md border border-border bg-card;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 1px 3px hsl(var(--foreground) / 0.05);
     transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
   }
 
   .surface-card:hover {
     border-color: hsl(220 11% 84%);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 4px 12px hsl(var(--foreground) / 0.08);
   }
 
   .eyebrow {
-    @apply text-xs uppercase tracking-wide font-medium text-gray-500;
+    @apply text-xs uppercase tracking-wide font-medium text-muted-foreground;
   }
 
   .label-eyebrow {
@@ -201,12 +212,12 @@
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-hero-accent bg-transparent px-6 py-3 font-semibold text-hero-accent;
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-input bg-background px-6 py-3 font-semibold text-foreground;
     transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.3s ease, color 0.3s ease;
   }
 
   .btn-outline:hover {
-    background-color: hsl(var(--hero-accent) / 0.08);
+    border-color: hsl(var(--foreground) / 0.4);
   }
 
   .btn-outline:active {
@@ -251,7 +262,7 @@
 
   .animate-card-lift:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 8px 16px hsl(var(--foreground) / 0.1);
   }
 
   .animate-button-scale {
@@ -283,13 +294,13 @@
   }
 
   .text-body-lg {
-    @apply text-lg leading-relaxed text-gray-600;
+    @apply text-lg leading-relaxed text-copy;
   }
   .text-body {
-    @apply text-base leading-relaxed text-gray-600;
+    @apply text-base leading-relaxed text-copy;
   }
   .text-body-sm {
-    @apply text-sm leading-relaxed text-gray-500;
+    @apply text-sm leading-relaxed text-copy;
   }
   
   /* Mobile-specific utilities */

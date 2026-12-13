@@ -7,10 +7,10 @@ export default function ManufacturerStrip() {
     <section aria-labelledby="makers-title" className="border-b border-border bg-background py-12 md:py-16">
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <h2 id="makers-title" className="font-heading text-3xl font-bold tracking-tight text-primary md:text-[2.5rem] md:leading-[1.05]">
+          <h2 id="makers-title" className="type-section">
             Manufacturers we supply
           </h2>
-          <p className="mt-2 text-[15px] text-muted-foreground md:text-base">
+          <p className="mt-2 text-[15px] text-copy md:text-base">
             One local contact for equipment from {MANUFACTURERS.length} manufacturers, with installation and after-sales support.
           </p>
         </div>

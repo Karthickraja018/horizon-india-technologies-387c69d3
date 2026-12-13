@@ -13,11 +13,11 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   return (
     <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-16 md:py-24">
       <div className="max-w-xl">
-        <p className="text-sm font-semibold text-accent">Temporarily unavailable</p>
-        <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-primary md:text-4xl">
+        <p className="text-sm font-semibold text-muted-foreground">Temporarily unavailable</p>
+        <h1 className="mt-2 type-page">
           This page could not be loaded
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+        <p className="mt-4 text-base leading-relaxed text-copy">
           Our catalogue service did not respond. Try again in a moment. If you need a quotation or service now, call or
           message us and we will help directly.
         </p>
